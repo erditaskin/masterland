@@ -1,4 +1,4 @@
-import { exchanges } from "../game/engine";
+import type { energyPurchaseOffer } from "../game/engine";
 import { accountText as tx } from "../i18n/locale";
 import { DesignContent } from "./DesignContent";
 import { DesignText } from "./DesignSpace";
@@ -22,9 +22,12 @@ export function EnergyGiftView({
   message?: string;
   onWatch: () => void;
   onCancel: () => void;
-  purchase?: { balance: number; onPress: () => void };
+  purchase?: ReturnType<typeof energyPurchaseOffer> & {
+    balance: number;
+    onPress: () => void;
+  };
 }) {
-  const offer = exchanges.find(({ id }) => id === "energy25")!;
+  const offer = purchase?.offer;
   const offset = purchase ? 170 : 0;
   return (
     <DesignContent end={(message ? 2580 : 2300) + offset}>
@@ -46,7 +49,7 @@ export function EnergyGiftView({
         testID="watchEnergyAd"
         onPress={onWatch}
       />
-      {purchase && (
+      {purchase && offer && (
         <AppButton
           designRect={[90, 1940, 1026, 132]}
           text={tx(
@@ -65,11 +68,19 @@ export function EnergyGiftView({
         tone="secondary"
         onPress={onCancel}
       />
-      <DesignText rect={[110, 2160 + offset, 986, 110]} size={37} align="center">
+      <DesignText
+        rect={[110, 2160 + offset, 986, 110]}
+        size={37}
+        align="center"
+      >
         Reklam tamamlanmadan ödül verilmez.
       </DesignText>
       {message && (
-        <DesignText rect={[110, 2320 + offset, 986, 210]} size={38} align="center">
+        <DesignText
+          rect={[110, 2320 + offset, 986, 210]}
+          size={38}
+          align="center"
+        >
           {message}
         </DesignText>
       )}

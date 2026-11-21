@@ -210,6 +210,8 @@ export interface Save {
   reducedMotion: boolean;
   serial: number;
   rewardQueue?: RewardNotice[];
+  energyPurchases?: { day: number; smallUsed: number };
+  appStoreCreditTotal?: number;
   transactions?: string[];
   testAdRewards?: { day: string; receipts: string[] };
 }
@@ -480,9 +482,17 @@ export const exchanges = [
   {
     id: "energy25",
     title: "25 enerji",
-    gems: 3,
+    gems: 5,
     gold: 0,
     energy: 25,
+    grantGold: 0,
+  },
+  {
+    id: "energy100",
+    title: "100 enerji",
+    gems: 20,
+    gold: 0,
+    energy: 100,
     grantGold: 0,
   },
   {
@@ -494,7 +504,23 @@ export const exchanges = [
     grantGold: 500,
   },
 ];
+export const dailySmallEnergyLimit = 4;
+export const energyPurchaseDay = (now: number) => Math.floor(now / 86_400_000);
+export function energyPurchaseOffer(save: Save, now: number) {
+  const day = energyPurchaseDay(now);
+  const previous = save.energyPurchases;
+  const used = previous && previous.day >= day ? previous.smallUsed : 0;
+  const remaining = dailySmallEnergyLimit - used;
+  return { remaining, offer: exchanges[remaining > 0 ? 0 : 1]! };
+}
+export const gemPacks = [
+  { sku: "com.erditaskin.masterland.gems100", gems: 100, turkeyPrice: 100, globalBasePriceUsd: 2 },
+  { sku: "com.erditaskin.masterland.gems250", gems: 250, turkeyPrice: 200, globalBasePriceUsd: 4 },
+  { sku: "com.erditaskin.masterland.gems600", gems: 600, turkeyPrice: 500, globalBasePriceUsd: 10 },
+  { sku: "com.erditaskin.masterland.gems1500", gems: 1500, turkeyPrice: 1200, globalBasePriceUsd: 24 },
+] as const;
 export const storeProducts = [
+  ...gemPacks.map(({ sku, gems }) => ({ sku, gems, gold: 0, title: `${gems} elmas` })),
   {
     sku: "com.erditaskin.masterland.gems30",
     title: "30 elmas",
@@ -899,6 +925,16 @@ export function transition(
       const offer = exchanges.find((o) => o.id === action.id);
       if (!offer || s.gems < offer.gems || s.gold < offer.gold)
         return blocked("Yeterli bakiye yok.");
+      if (offer.energy) {
+        const energy = energyPurchaseOffer(s, now);
+        if (energy.offer.id !== offer.id) return blocked("Enerji teklifi değişti.");
+        if (offer.id === "energy25") {
+          s.energyPurchases = {
+            day: Math.max(energyPurchaseDay(now), s.energyPurchases?.day ?? 0),
+            smallUsed: dailySmallEnergyLimit - energy.remaining + 1,
+          };
+        }
+      }
       s.gems -= offer.gems;
       s.gold += offer.grantGold - offer.gold;
       grantEnergy(s, 0, offer.energy, now);
@@ -1282,6 +1318,14 @@ export function validateSave(value: unknown): value is Save {
             [q.gold, q.gems, q.energy, q.xp].every(nonNegative) &&
             (!q.itemID || known(q.itemID)),
         ))) ||
+    (s.energyPurchases !== undefined &&
+      (!s.energyPurchases ||
+        !Number.isSafeInteger(s.energyPurchases.day) ||
+        s.energyPurchases.day < 0 ||
+        !Number.isInteger(s.energyPurchases.smallUsed) ||
+        s.energyPurchases.smallUsed < 0 ||
+        s.energyPurchases.smallUsed > dailySmallEnergyLimit)) ||
+    (s.appStoreCreditTotal !== undefined && !nonNegative(s.appStoreCreditTotal)) ||
     (s.transactions !== undefined &&
       (!Array.isArray(s.transactions) ||
         !s.transactions.every((id) => typeof id === "string") ||

@@ -1,4 +1,5 @@
-import { cityAchievementsTitle } from "../i18n/locale";
+import { PurchaseHistory } from "./PurchaseHistory";
+import { accountText as purchaseText, cityAchievementsTitle } from "../i18n/locale";
 import { CloudSyncPanel } from "./CloudSyncPanel";
 import { AccountDeletionPanel } from "./AccountDeletionPanel";
 import { ItemDetails } from "./ItemDetails";
@@ -33,6 +34,7 @@ export type Page = {
     | "storage"
     | "market"
     | "profile"
+    | "purchases"
     | "orders"
     | "order-guide"
     | "producer"
@@ -46,6 +48,7 @@ export type Page = {
   itemID?: string;
   cityID?: string;
   accountDeleted?: boolean;
+  purchaseSKU?: string;
 };
 const titles = {
   cloud: "Bulut kaydı",
@@ -55,6 +58,7 @@ const titles = {
   storage: "Depo",
   market: "Market",
   profile: "Hesap",
+  purchases: "Satın Almalarım",
   orders: "Şehir İlanları",
   "order-guide": "Üretim Rehberi",
   producer: "Üretici",
@@ -64,6 +68,7 @@ const titles = {
   achievements: "Başarılar",
 };
 export const Pages = memo(function Pages({
+  language,
   page,
   save,
   width,
@@ -113,7 +118,9 @@ export const Pages = memo(function Pages({
             ? (cityHeading ?? cityAchievementsTitle(name(save.cityID)))
             : page.kind === "achievements"
               ? cityAchievementsTitle(name(page.cityID ?? save.cityID))
-              : titles[page.kind]
+              : page.kind === "purchases"
+                ? purchaseText("Satın Almalarım", "My purchases")
+                : titles[page.kind]
       }
       width={width}
       height={height}
@@ -145,7 +152,13 @@ export const Pages = memo(function Pages({
         />
       )}
       {page.kind === "order-guide" && page.id && (
-        <OrderGuide key={page.itemID ?? page.id} id={page.id} itemID={page.itemID} save={save} onBoard={close} />
+        <OrderGuide
+          key={page.itemID ?? page.id}
+          id={page.id}
+          itemID={page.itemID}
+          save={save}
+          onBoard={close}
+        />
       )}
       {page.kind === "producer" && (
         <ProducerDetails
@@ -236,6 +249,13 @@ export const Pages = memo(function Pages({
           save={save}
           dispatch={dispatch}
           onDeletion={() => open({ kind: "account-deletion" })}
+          onPurchases={() => open({ kind: "purchases" })}
+        />
+      )}
+      {page.kind === "purchases" && (
+        <PurchaseHistory
+          language={language}
+          onBack={() => open({ kind: "profile" })}
         />
       )}
       {page.kind === "info" &&
@@ -264,9 +284,8 @@ export const Pages = memo(function Pages({
           save={save}
           page
           onCancel={close}
-          onBuy={() => {
-            if (act({ type: "exchange", id: "energy25" })?.kind === "reward")
-              close();
+          onBuy={(id) => {
+            if (act({ type: "exchange", id })?.kind === "reward") close();
           }}
         />
       )}
@@ -275,6 +294,8 @@ export const Pages = memo(function Pages({
           save={save}
           dispatch={dispatch}
           onEnergy={() => open({ kind: "energy" })}
+          selectedSKU={page.purchaseSKU}
+          onSignIn={(purchaseSKU) => open({ kind: "profile", purchaseSKU })}
         />
       )}
     </PageShell>

@@ -7,6 +7,7 @@ import { CityBackdrop, WalletHUD, GameNavigation } from "./ui/GameChrome";
 import { presentationReview, visualReviewCity } from "./ui/visualReview";
 import { CityThemeProvider } from "./ui/CityThemeProvider";
 import { useCloudSyncPrompt } from "./ui/useCloudSyncPrompt";
+import { StorePurchases, useStorePurchases } from "./account/StorePurchases";
 import { startCloudSync } from "./account/cloudSync";
 import { IdleHint } from "./ui/IdleHint";
 import { cityScenes } from "./ui/cityScenes";
@@ -189,6 +190,18 @@ function Game({
       setSelected(null);
       setPresentation(boardPresentation);
     }, [uiSound]);
+  const store = useStorePurchases();
+  const resumeSKU = page?.kind === "profile" ? page.purchaseSKU : undefined;
+  const purchaseReady = store?.ready;
+  useEffect(() => {
+    if (!resumeSKU || !purchaseReady) return;
+    const timer = setTimeout(() => {
+      setPage((current) => current?.kind === "profile" && current.purchaseSKU === resumeSKU
+        ? { kind: "market", purchaseSKU: resumeSKU }
+        : current);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [resumeSKU, purchaseReady]);
   const dismissReward = useCallback(() => {
     const notice = gameStore.get().save.rewardQueue?.[0];
     if (notice) gameStore.dispatch({ type: "dismiss-reward", id: notice.id });
@@ -814,7 +827,9 @@ export default function App() {
     >
       <SafeAreaProvider>
         <StatusBar hidden />
-        <GameTheme />
+        <StorePurchases>
+          <GameTheme />
+        </StorePurchases>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

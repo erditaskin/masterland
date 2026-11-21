@@ -8,6 +8,7 @@ import { accountConfig } from "./client";
 import { deletionStore } from "./deletion";
 import { createCloudOutbox } from "./cloudOutbox";
 import { cloudKeys, readCloudBinding } from "./cloudLocal";
+import { settleApplePurchase } from "./purchaseRepository";
 import { fetchCloudSave, writeCloudSave } from "./cloudRepository";
 import { createCloudSyncController } from "./cloudSyncController";
 import { gameStore } from "../state/store";
@@ -71,6 +72,7 @@ export const cloudSync = createCloudSyncController({
   },
   flushLocal: () => gameStore.flush(),
   redeem: redeemVerifiedEnergyAd,
+  settlePurchase: settleApplePurchase,
 });
 /** One bounded upload timer per active session. Local play never waits for the network. */
 export function startCloudSync() {

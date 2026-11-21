@@ -1,3 +1,4 @@
+import { energyPurchaseOffer } from "../game/engine";
 import { AchievementDetails } from "./Achievements";
 import { ProducerDetails } from "./ProducerDetails";
 import { AppButton } from "./Controls";
@@ -198,7 +199,7 @@ export function PresentationPage({
             disabled={false}
             onWatch={noop}
             onCancel={close}
-            purchase={{ balance: save.gems, onPress: noop }}
+            purchase={{ ...energyPurchaseOffer(save, save.energyAt), balance: save.gems, onPress: noop }}
           />
         )}
       </PageShell>

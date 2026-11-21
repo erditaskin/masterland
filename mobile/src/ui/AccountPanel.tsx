@@ -16,12 +16,14 @@ export function AccountPanel({
   save,
   dispatch,
   onDeletion,
+  onPurchases,
 }: {
   accountDeleted?: boolean;
   onClose: () => void;
   save: Save;
   dispatch: (action: Action) => Result | null;
   onDeletion: () => void;
+  onPurchases: () => void;
 }) {
   const deleting = useSyncExternalStore(
     deletionStore.subscribe,
@@ -108,6 +110,7 @@ export function AccountPanel({
       actions={{
         close: onClose,
         deletion: onDeletion,
+        purchases: onPurchases,
         signIn: (provider) => {
           void signIn(provider);
         },

@@ -29,6 +29,7 @@ export interface AccountViewModel {
 export interface AccountViewActions {
   close: () => void;
   deletion: () => void;
+  purchases?: () => void;
   signOut: () => void;
   signIn: (provider: LoginProvider) => void;
   language: (code: "tr" | "en") => void;
@@ -45,7 +46,7 @@ export function AccountView({
   model: AccountViewModel;
   actions: AccountViewActions;
 }) {
-  const settingsY = model.registered ? 1250 : 1498;
+  const settingsY = model.registered ? (actions.purchases ? 1395 : 1250) : 1498;
   const fields = [
     [tx("Ad soyad", "Full name"), model.name],
     [tx("E-posta", "Email"), model.email],
@@ -108,6 +109,11 @@ export function AccountView({
             disabled={model.accountBusy}
             onPress={actions.signOut}
           />
+          {actions.purchases && (
+            <AppButton designRect={[90, 1250, 1026, 108]} tone="secondary"
+              text={tx("Satın Almalarım", "My purchases")} testID="openPurchaseHistory"
+              disabled={model.blocked} onPress={actions.purchases} />
+          )}
           {model.error && (
             <DesignText rect={[90, 1203, 1026, 43]} size={32} fit align="center">
               {status}

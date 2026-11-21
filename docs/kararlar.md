@@ -734,3 +734,21 @@ Belenyaka Hesap ayarlarından öğretici tekrar açılabilir. Tekrar açma mevcu
 Hesap ayarlarından tekrar açılan öğretici, geçici Belenyaka tahtasında üretim, iki hücre arasında sürükleme ve hazır siparişi teslim etme adımlarını baştan gösterir. Bitirme veya geçme, gerçek kayda döndürür. Alıştırma ayrı ödül, satın alma veya bulut kaydı oluşturmaz. Rehber karakteri karşılama ve kısa yönlendirmelerde görünür. Öğretici ve kutlama kartları ortak modal yüzeyini ve Hareketi Azalt desteğini kullanır.
 
 Tam ekran ödül kutlamalarında Belenyaka rehberi ve zanaatkâr, kartın üstünde sırt sırta görünür. Havai fişekler ödül metni ve düğmesinin üstündeki karanlık alanda kısa bir kez oynar. Hareketi Azalt açıkken karakterler sabit görünür. Keşif bildirimi mevcut kompakt düzenini kullanır.
+
+## 21 Kasım 2026 — Market enerji takası ve elmas paketleri
+
+Enerji takasının ilk dört günlük işlemi 5 elmasa 25 enerji verir. Dördüncü işlemden sonra günün sonuna kadar 20 elmasa 100 enerji alınabilir. Gün sınırı reklam ödülleriyle aynı UTC takvimini kullanır. Sayaç şehirlerden bağımsız oyuncu kaydındadır ve bulut kaydı sözleşmesi tarafından doğrulanır. Çevrimdışı cihazlar arası eşzamanlı kotayı sunucu henüz uygulamaz.
+
+Marketin Enerji Al ve Elmas Al sekmeleri ayrıdır. Elmas paketlerinin Türkiye mağazasındaki manuel fiyat hedefleri 100, 250, 600 ve 1500 elmas için sırasıyla 100, 200, 500 ve 1200 TL'dir. Türkiye dışındaki tüm uygun mağazalar için aynı paketlerin USD baz fiyat hedefleri 2, 4, 10 ve 24 USD'dir. Connect'te USD tabanından otomatik yerelleştirilen bölge fiyatları kullanılır ve yalnız Türkiye fiyatları manuel seçilir. Yayın hedefi Türkiye ve satışa uygun tüm diğer bölgeleri kapsar. Uygulama dili fiyatlandırmayı veya satış bölgesini belirlemez. Satış ekranında Apple'ın mağaza bölgesinden gelen fiyat kullanılmalıdır. Yerel Xcode test paketleri gerçek para çekmez. Canlı satış, App Store Connect yapılandırması ve sunucuda Apple işleminin bir kez doğrulanıp kredilendirilmesi beklenirken kapalıdır.
+
+App Store Connect kontrolünde Paid Apps Agreement durumu New idi. Apple, sözleşme öncesi yasal hesap bilgilerinin güncellenmesini istiyor. AB dağıtımı için DSA tacir durumu da eksik.
+
+### Ücretli satın alma için hesap ve işlem geçmişi
+
+Gerçek parayla elmas almak için kayıtlı Masterland hesabı gerekir. Misafir oyunu ve paketleri inceleyebilir. Misafir paket seçerse mevcut giriş akışı kullanılır, ilerleme eşitlemesi tamamlanır ve seçilen paket tekrar gösterilir. Satın alma ancak kullanıcının yeni dokunuşuyla başlatılır. Elmasla enerji takası için ayrıca kayıtlı hesap şartı uygulanmaz. Güvenilir günlük kota, misafir oturumu dahil aynı sunucu işleminde hesaplanır.
+
+Kayıtlı Hesap ekranında Satın Almalarım bulunur. Geçmiş, sunucunun doğrulanmış Apple işlemlerinden gelir ve ilgili Masterland hesabıyla sınırlıdır. Tarih, paket, yüklenen elmas, işlem durumu ve varsa Apple fiyat bilgisi gösterilir. Bitmemiş işlemleri kontrol etme eylemi yeniden kredi oluşturmaz. Kredi, satın alma sırasında bağlanan hesaba teslim edilir. Hesap değişikliği ve yeniden kurulum bu bağı korur. Satın alınmış elmasın süresi dolmaz. Sandbox geçmişi ve bakiyesi canlı ortamdan ayrıdır.
+
+#### Satın alma yayın kapısı
+
+Ücretli elmas satışı ayrı bir özelliktir. Mobilde `EXPO_PUBLIC_APP_STORE_PURCHASES_ENABLED` ve API'de `APP_STORE_PURCHASE_SETTLEMENT_ENABLED` varsayılan kapalıdır. Kontrollü TestFlight derlemesi ayrı test API'sinde Apple Sandbox ortamını kullanır. Mağaza derlemesi canlı API'de Apple Production ortamını kullanır. Apple iş ayarları bu geliştirmeden ayrı tamamlanır. Ödeme ekranı StoreKit'in mağazaya göre verdiği fiyatı gösterir.

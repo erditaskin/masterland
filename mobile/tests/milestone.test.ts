@@ -215,7 +215,7 @@ test("Belenyaka level six graduates repeat orders to Tier 2 without rewriting th
   assert(tiers.filter((tier) => tier === 1).length <= 1);
   const purchase = run(s, { type: "exchange", id: "energy25" });
   assert.equal(purchase.kind, "blocked");
-  s.gems = 3;
+  s.gems = 5;
   const paid = run(s, { type: "exchange", id: "energy25" });
   assert.equal(paid.state.gems, 0);
   assert.equal(paid.state.stamina, s.stamina + 25);
@@ -255,4 +255,23 @@ test("the real board advances onboarding and skip persists until explicit replay
   assert.equal(replayed.onboarding, "welcome");
   assert.deepEqual(city(replayed).board, city(s).board);
   assert.deepEqual([replayed.gold, replayed.gems, replayed.stamina], [s.gold, s.gems, s.stamina]);
+});
+
+test("energy exchange allows four small packs then only large packs until UTC day rollover", () => {
+  const day = Date.UTC(2026, 10, 21, 23, 59);
+  let save = fresh(day);
+  save.gems = 100;
+  const buy = (id: string, at = day) => transition(save, { type: "exchange", id }, at);
+  assert.equal(buy("energy100").kind, "blocked");
+  for (let i = 0; i < 4; i++) save = buy("energy25").state;
+  assert.equal(save.gems, 80);
+  assert.equal(save.stamina, 200);
+  save = migrateCurrentSave(JSON.parse(JSON.stringify(save)), day);
+  assert.equal(buy("energy25").kind, "blocked");
+  save = buy("energy100").state;
+  assert.equal(save.gems, 60);
+  assert.equal(save.stamina, 300);
+  const tomorrow = Date.UTC(2026, 10, 22);
+  assert.equal(buy("energy100", tomorrow).kind, "blocked");
+  assert.equal(buy("energy25", tomorrow).state.energyPurchases?.smallUsed, 1);
 });

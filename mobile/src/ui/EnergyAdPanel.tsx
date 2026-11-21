@@ -1,3 +1,4 @@
+import { useEnergyOffer } from "./useEnergyOffer";
 import { testModeEnabled } from "../game/testMode";
 import { useEffect, useSyncExternalStore } from "react";
 import { Alert, View } from "react-native";
@@ -35,10 +36,12 @@ export function EnergyAdPanel({
   compact?: boolean;
   page?: boolean;
   onCancel?: () => void;
-  onBuy?: () => void;
+  onBuy?: (id: string) => void;
 }) {
   const ad = useSyncExternalStore(energyAds.subscribe, energyAds.get);
   useSyncExternalStore(languageStore.subscribe, languageStore.get);
+  const { offer, remaining } = useEnergyOffer(save);
+  const purchase = onBuy ? { balance: save.gems, offer, remaining, onPress: () => onBuy(offer.id) } : undefined;
   const day = new Date().toISOString().slice(0, 10);
   const used = !testModeEnabled
     ? ad.dailyUsed
@@ -61,7 +64,7 @@ export function EnergyAdPanel({
         disabled
         onWatch={() => {}}
         onCancel={onCancel}
-        purchase={onBuy ? { balance: save.gems, onPress: onBuy } : undefined}
+        purchase={purchase}
       />
     ) : compact ? (
       <AppButton
@@ -111,7 +114,7 @@ export function EnergyAdPanel({
           void energyAds.watch();
         }}
         onCancel={onCancel}
-        purchase={onBuy ? { balance: save.gems, onPress: onBuy } : undefined}
+        purchase={purchase}
       />
     );
   if (compact)

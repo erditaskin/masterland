@@ -23,6 +23,11 @@ export function createCloudSyncController(deps: {
   adopt(remote: CloudSave): Promise<void>;
   queue(owner: string): Outbox;
   flushLocal(): Promise<void>;
+  settlePurchase?(
+    owner: string,
+    transactionID: string,
+    revision: number,
+  ): Promise<CloudSave | null>;
   redeem?(
     owner: string,
     intentID: string,
@@ -173,6 +178,50 @@ export function createCloudSyncController(deps: {
         await upload(owner, token, deps.queue(owner));
       });
     },
+    settlePurchase: async (owner: string, transactionID: string) => {
+      if (
+        !deps.settlePurchase ||
+        work ||
+        snapshot.ownerID !== owner ||
+        snapshot.phase !== "synced"
+      )
+        return false;
+      let credited = false;
+      await run(async (currentOwner, token) => {
+        if (
+          currentOwner !== owner ||
+          (await deps.binding()) !== owner ||
+          !valid(token)
+        )
+          return;
+        const box = deps.queue(owner);
+        await upload(owner, token, box);
+        if (!valid(token) || snapshot.phase !== "synced") return;
+        const journal = await box.read();
+        if (!valid(token)) return;
+        const before = JSON.stringify(deps.local());
+        const remote = await deps.settlePurchase!(
+          owner,
+          transactionID,
+          journal.baseRevision,
+        );
+        if (!valid(token)) return;
+        if (!remote) {
+          await resolveComparison(token, await deps.fetch(owner));
+          return;
+        }
+        credited = true;
+        if (JSON.stringify(deps.local()) !== before) {
+          publish({ phase: "choice", remote });
+          return;
+        }
+        await deps.adopt(remote);
+        if (!valid(token)) return;
+        uploaded = { owner, payload: JSON.stringify(deps.local()) };
+        publish({ phase: "synced", remote: null });
+      });
+      return credited;
+    },
     redeem: (intentID: string) => {
       if (
         !deps.redeem ||
@@ -234,6 +283,12 @@ export function createCloudSyncController(deps: {
         await deps.flushLocal();
         if (!valid(token)) return;
         const box = deps.queue(owner);
+        if (
+          choice === "device" &&
+          (remote?.payload.appStoreCreditTotal ?? 0) !==
+            (deps.local().appStoreCreditTotal ?? 0)
+        )
+          return;
         if (choice === "cloud") {
           if (!remote) throw Error("No cloud progress");
           await deps.adopt(remote);

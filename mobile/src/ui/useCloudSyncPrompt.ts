@@ -2,6 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Alert } from "react-native";
 import { accountStore } from "../account/auth";
 import { cloudSync } from "../account/cloudSync";
+import { gameStore } from "../state/store";
 import { accountText } from "../i18n/locale";
 
 export function useCloudSyncPrompt() {
@@ -34,12 +35,20 @@ export function useCloudSyncPrompt() {
       )
         void cloudSync.choose(choice);
     };
+    const requiresCloud =
+      (cloud.remote?.payload.appStoreCreditTotal ?? 0) !==
+      (gameStore.get().save.appStoreCreditTotal ?? 0);
     Alert.alert(
       accountText("Bu cihazdaki ilerleme", "Progress on this device"),
-      accountText(
-        "Bu cihazdaki ilerlemeni hesabına aktarmak ister misin?",
-        "Would you like to use this device’s progress on your account?",
-      ),
+      requiresCloud
+        ? accountText(
+            "Satın alınan elmasları korumak için hesaptaki ilerlemeyle devam et.",
+            "Use account progress to preserve purchased gems.",
+          )
+        : accountText(
+            "Bu cihazdaki ilerlemeni hesabına aktarmak ister misin?",
+            "Would you like to use this device’s progress on your account?",
+          ),
       [
         { text: accountText("Şimdi değil", "Not now"), style: "cancel" },
         ...(cloud.remote
@@ -53,10 +62,14 @@ export function useCloudSyncPrompt() {
               },
             ]
           : []),
-        {
-          text: accountText("Evet, aktar", "Yes, transfer"),
-          onPress: () => choose("device"),
-        },
+        ...(!requiresCloud
+          ? [
+              {
+                text: accountText("Evet, aktar", "Yes, transfer"),
+                onPress: () => choose("device"),
+              },
+            ]
+          : []),
       ],
     );
   }, [account.user, cloud]);

@@ -988,9 +988,8 @@ final class MasterlandTests:XCTestCase {
         let session=try SKTestSession(configurationFileNamed:"Masterland")
         session.disableDialogs=true;session.clearTransactions()
         milestone();app.buttons["tab-market"].tap()
-        let page=app.scrollViews.firstMatch
-        page.swipeUp();page.swipeUp()
-        let buy=app.buttons["com.erditaskin.masterland.gems30"]
+        app.buttons["market-gems"].tap()
+        let buy=app.buttons["com.erditaskin.masterland.gems100"]
         XCTAssertTrue(buy.waitForExistence(timeout:10))
         let loaded=XCTNSPredicateExpectation(predicate:NSPredicate {_,_ in buy.label.contains("Test satın al")},object:nil)
         XCTAssertEqual(XCTWaiter.wait(for:[loaded],timeout:15),.completed)
@@ -999,18 +998,18 @@ final class MasterlandTests:XCTestCase {
         shot("milestone-storekit-result")
         XCTAssertTrue(credited,app.debugDescription)
         shot("milestone-storekit-credited");app.buttons["dismissReward"].tap()
-        XCTAssertTrue(app.buttons["gems"].label.contains("42"))
+        XCTAssertTrue(app.buttons["gems"].label.contains("112"))
     }
 
     func testMilestoneMarketExchangesAndAchievement() {
         milestone();app.buttons["tab-market"].tap()
-        app.buttons["exchange-energy25"].tap();energy("125");XCTAssertTrue(app.buttons["gems"].label.contains("9"))
-        app.buttons["exchange-gold500"].tap();XCTAssertTrue(app.buttons["gold"].label.contains("8.500"));XCTAssertTrue(app.buttons["gems"].label.contains("4"))
-        app.buttons["exchange-energy100"].tap();energy("125");XCTAssertTrue(app.buttons["gems"].label.contains("4"))
+        app.buttons["exchange-energy25"].tap();energy("115");XCTAssertTrue(app.buttons["gems"].label.contains("7"))
+        app.buttons["exchange-gold500"].tap();XCTAssertTrue(app.buttons["gold"].label.contains("8.500"));XCTAssertTrue(app.buttons["gems"].label.contains("2"))
+        XCTAssertFalse(app.buttons["exchange-energy100"].exists)
         shot("milestone-game-market")
-        app.buttons["closePage"].tap();app.buttons["tab-cities"].tap();app.buttons["achievement-achievement1"].tap()
+        app.buttons["closePage"].tap();app.buttons["cityAchievementsHUD"].tap();app.buttons["achievement-achievement1"].tap()
         app.buttons["claimAchievement"].tap();XCTAssertTrue(app.buttons["dismissReward"].waitForExistence(timeout:5));shot("milestone-custom-achievement")
-        app.buttons["dismissReward"].tap();XCTAssertFalse(app.buttons["claimAchievement"].exists)
+        app.buttons["dismissReward"].tap();XCTAssertFalse(app.buttons["claimAchievement"].isEnabled)
     }
 
     func testProductionReleasePolicy() {
@@ -1026,10 +1025,10 @@ final class MasterlandTests:XCTestCase {
         XCTAssertEqual(app.buttons["stamina"].label,before)
         shot("production-board-no-test-controls")
         app.buttons["tab-market"].tap()
-        let scroll=app.scrollViews.firstMatch;scroll.swipeUp();scroll.swipeUp()
-        XCTAssertFalse(app.buttons["com.erditaskin.masterland.gems30"].exists)
+        app.buttons["market-gems"].tap()
+        XCTAssertFalse(app.buttons["com.erditaskin.masterland.gems100"].exists)
         XCTAssertFalse(app.buttons["com.erditaskin.masterland.gold2500"].exists)
-        XCTAssertTrue(app.staticTexts["Gerçek para satışı bu sürümde kapalı."].exists)
+        XCTAssertTrue(app.staticTexts["Elmas paketleri yakında."].exists)
         shot("production-market-real-purchases-disabled")
         app.buttons["tab-board"].tap()
         app.buttons["profile-menu"].tap()
@@ -1052,10 +1051,10 @@ final class MasterlandTests:XCTestCase {
         XCTAssertEqual(app.buttons["stamina"].label,before)
         shot("testflight-vps-board-no-test-controls")
         app.buttons["tab-market"].tap()
-        app.scrollViews.firstMatch.swipeUp();app.scrollViews.firstMatch.swipeUp()
-        XCTAssertFalse(app.buttons["com.erditaskin.masterland.gems30"].exists)
+        app.buttons["market-gems"].tap()
+        XCTAssertFalse(app.buttons["com.erditaskin.masterland.gems100"].exists)
         XCTAssertFalse(app.buttons["com.erditaskin.masterland.gold2500"].exists)
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format:"label CONTAINS %@","Bu betada gerçek para")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Elmas paketleri yakında."].exists)
         shot("testflight-vps-real-purchases-disabled")
         app.buttons["tab-board"].tap();app.buttons["profile-menu"].tap()
         XCTAssertTrue(app.buttons["signInGoogle"].waitForExistence(timeout:10))
@@ -1070,10 +1069,10 @@ final class MasterlandTests:XCTestCase {
         XCTAssertEqual(app.buttons["profile"].label,before)
         app.buttons["testEnergyFill"].tap();energy("100")
         app.buttons["tab-market"].tap()
-        let scroll=app.scrollViews.firstMatch;scroll.swipeUp();scroll.swipeUp()
-        XCTAssertFalse(app.buttons["com.erditaskin.masterland.gems30"].exists)
+        app.buttons["market-gems"].tap()
+        XCTAssertFalse(app.buttons["com.erditaskin.masterland.gems100"].exists)
         XCTAssertFalse(app.buttons["com.erditaskin.masterland.gold2500"].exists)
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format:"label CONTAINS 'Bu betada gerçek para'")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Elmas paketleri yakında."].exists)
         shot("testflight-beta-purchases-disabled")
     }
 
@@ -1176,7 +1175,7 @@ final class MasterlandPresentationTests:XCTestCase {
         XCTAssertTrue(app.buttons["exchange-energy25"].waitForExistence(timeout:5))
         app.buttons["exchange-energy25"].tap()
         XCTAssertTrue(app.buttons["stamina"].label.contains("99"))
-        XCTAssertTrue(app.buttons["gems"].label.contains("21"))
+        XCTAssertTrue(app.buttons["gems"].label.contains("19"))
         app.buttons["closePage"].tap()
         app.buttons["profile-menu"].tap()
         let sound = app.descendants(matching:.any).matching(identifier:"setting-sound").firstMatch

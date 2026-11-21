@@ -41,6 +41,86 @@
       "productID": "com.erditaskin.masterland.gold2500",
       "referenceName": "2.500 altın",
       "type": "Consumable"
+    },
+    {
+      "displayPrice": "2",
+      "familyShareable": false,
+      "internalID": "gems100",
+      "localizations": [
+        {
+          "description": "Yerel StoreKit denemesi.",
+          "displayName": "100 elmas",
+          "locale": "tr_TR"
+        },
+        {
+          "description": "Local StoreKit test.",
+          "displayName": "100 gems",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.erditaskin.masterland.gems100",
+      "referenceName": "100 Gems",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4",
+      "familyShareable": false,
+      "internalID": "gems250",
+      "localizations": [
+        {
+          "description": "Yerel StoreKit denemesi.",
+          "displayName": "250 elmas",
+          "locale": "tr_TR"
+        },
+        {
+          "description": "Local StoreKit test.",
+          "displayName": "250 gems",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.erditaskin.masterland.gems250",
+      "referenceName": "250 Gems",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "10",
+      "familyShareable": false,
+      "internalID": "gems600",
+      "localizations": [
+        {
+          "description": "Yerel StoreKit denemesi.",
+          "displayName": "600 elmas",
+          "locale": "tr_TR"
+        },
+        {
+          "description": "Local StoreKit test.",
+          "displayName": "600 gems",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.erditaskin.masterland.gems600",
+      "referenceName": "600 Gems",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "24",
+      "familyShareable": false,
+      "internalID": "gems1500",
+      "localizations": [
+        {
+          "description": "Yerel StoreKit denemesi.",
+          "displayName": "1500 elmas",
+          "locale": "tr_TR"
+        },
+        {
+          "description": "Local StoreKit test.",
+          "displayName": "1500 gems",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.erditaskin.masterland.gems1500",
+      "referenceName": "1500 Gems",
+      "type": "Consumable"
     }
   ],
   "settings": {
