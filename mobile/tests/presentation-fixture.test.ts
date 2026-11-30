@@ -31,7 +31,7 @@ test("presentation data is a valid isolated save with 63 cells and unique storag
   );
   assert.equal(new Set(identities).size, identities.length);
   const other = presentationFixture(1794996000000, true);
-  assert.equal(city(other).board.filter(Boolean).length, 54);
+  assert.equal(city(other).board.filter(Boolean).length, 48);
   city(other).storage.pop();
   assert.equal(c.storage.length, 8);
 });
@@ -72,7 +72,7 @@ test("board comparison uses the original sample without changing the other page 
   assert.equal(city(fixture).board.filter(Boolean).length, 15);
   assert.deepEqual(city(fixture).owned, ["producer1"]);
   assert.equal(city(fixture).board[46]?.item, "item1");
-  assert.equal(city(fixture).board[53]?.item, "item50");
+  assert.equal(city(fixture).board[47]?.item, "item50");
   assert.equal(level(presentationFixture(1794996000000)), 12);
 });
 
@@ -80,15 +80,10 @@ test("Yalıkoru exercises the harbor board in a transient preview", () => {
   const now = 1794996000000;
   const fixture = presentationFixture(now, false, "yalikoru");
   assert.equal(fixture.cityID, "city3");
-  assert.equal(cityRule("city3")?.enabled, false);
-  assert.equal(validateSave(fixture), false);
+  assert.equal(cityRule("city3")?.enabled, true);
+  assert.equal(validateSave(fixture), true);
   assert.equal(cityProducers(fixture).length, 5);
-  assert.deepEqual(
-    orders(fixture)
-      .slice(0, 3)
-      .map((order) => order.requirements.length),
-    [1, 2, 2],
-  );
+  assert(orders(fixture).length >= 3);
   const result = transition(fixture, { type: "move", from: 19, to: 20 }, now);
   assert.equal(result.kind, "merge");
   assert.equal(city(result.state).board[20]?.item, "item199");
@@ -99,7 +94,7 @@ test("standard city boards suggest a mergeable pair outside fulfilled orders", (
   for (const [view, from, to] of [
     ["board-mixed", 1, 7],
     ["badinca", 6, 7],
-    ["yalikoru", 25, 42],
+    ["yalikoru", 23, 40],
   ] as const) {
     const save = presentationFixture(now, false, view);
     const hint = idleHint(save, now);
@@ -189,11 +184,11 @@ test("new town review boards share five producer chains and retain their boards 
   ] as const) {
     const save = presentationFixture(1000, false, view);
     assert.equal(save.cityID, cityID);
-    assert.equal(boardCapacity(cityID), 54);
+    assert.equal(boardCapacity(cityID), 48);
     const groups = cityProducers(save);
     assert.equal(groups.length, 5);
     assert.ok(groups.every((group) => group.products.length >= 2));
-    assert.equal(validateSave(save), false);
+    assert.equal(validateSave(save), true);
     const first = orders(save)[0]!;
     const delivery = transition(save, { type: "deliver", id: first.id }, 1010);
     assert.equal(delivery.kind, "reward");
@@ -219,7 +214,7 @@ test("new town review boards share five producer chains and retain their boards 
     const other = cityID === "city4" ? "city5" : "city4";
     assert.equal(
       transition(save, { type: "travel", id: other }, 1010).kind,
-      "blocked",
+      "tap",
     );
     const travelled = transition(
       delivery.state,

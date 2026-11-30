@@ -1,5 +1,5 @@
 import { fulfilledRequirementColor, fulfilledRequirementBorder } from "../game/orderProgress";
-import { BOARD_ROWS } from "../game/grid";
+import { BOARD_ROWS, SAVED_BOARD_ROWS } from "../game/grid";
 import { displayText } from "../i18n/display";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -12,6 +12,8 @@ import Animated, {
   cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
+  withSequence,
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
@@ -35,7 +37,8 @@ function PieceImage({
   height: number;
 }) {
   const artwork = boardItemArtwork(item);
-  const size = Math.min(width, height) * 0.79;
+  const cellSize = Math.min(width, height);
+  const size = Math.min(cellSize, cellSize * 0.79 + 5);
   return (
     <DesignSpace scale={1}>
       <DesignImage
@@ -112,15 +115,12 @@ const Piece = memo(
     ready: boolean;
     readyPulse: SharedValue<number>;
   }) {
-    const opacity = useSharedValue(reduced ? 1 : 0);
+    const opacity = useSharedValue(reduced ? 1 : 0.72);
     useEffect(() => {
-      opacity.set(withTiming(1, { duration: reduced ? 0 : 130 }));
+      opacity.set(withTiming(1, { duration: reduced ? 0 : 110 }));
     }, [opacity, reduced]);
     const style = useAnimatedStyle(() => ({
       opacity: dragID.get() === tile.id ? 0 : opacity.get(),
-    }));
-    const selectionStyle = useAnimatedStyle(() => ({
-      opacity: dragID.get() === tile.id ? 0 : 1,
     }));
     return (
       <Animated.View
@@ -137,21 +137,6 @@ const Piece = memo(
           },
         ]}
       >
-        {selected && (
-          <Animated.View
-            style={[
-              {
-                position: "absolute",
-                inset: 3,
-                borderWidth: 1.8,
-                borderColor: "#98c86b",
-                borderRadius: 5,
-                backgroundColor: "#dcebb580",
-              },
-              selectionStyle,
-            ]}
-          />
-        )}
         <Animated.View style={style}>
           <ReadyIcon
             pulse={readyPulse}
@@ -169,6 +154,9 @@ const Piece = memo(
             </View>
           </ReadyIcon>
         </Animated.View>
+        {selected && (
+          <SelectionCorners dragID={dragID} tileID={tile.id} reduced={reduced} />
+        )}
       </Animated.View>
     );
   },
@@ -185,6 +173,71 @@ const Piece = memo(
     a.readyPulse === b.readyPulse &&
     a.dragID === b.dragID,
 );
+function SelectionCorners({
+  dragID,
+  tileID,
+  reduced,
+}: {
+  dragID: SharedValue<string>;
+  tileID: string;
+  reduced: boolean;
+}) {
+  const scale = useSharedValue(1);
+  useEffect(() => {
+    if (reduced) {
+      scale.set(1);
+      return;
+    }
+    scale.set(
+      withRepeat(
+        withSequence(
+          withTiming(0.89, { duration: 550 }),
+          withTiming(1, { duration: 550 }),
+        ),
+        2,
+      ),
+    );
+    return () => cancelAnimation(scale);
+  }, [reduced, scale]);
+
+  const style = useAnimatedStyle(() => ({
+    opacity: dragID.get() === tileID ? 0 : 1,
+    transform: [{ scale: scale.get() }],
+  }));
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[{ position: "absolute", inset: 3 }, style]}
+    >
+      {[0, 1, 2, 3].map((corner) => (
+        <View
+          key={corner}
+          style={{
+            position: "absolute",
+            width: 13,
+            height: 13,
+            [corner % 2 ? "right" : "left"]: 0,
+            [corner >= 2 ? "bottom" : "top"]: 0,
+            borderTopWidth: 2.5,
+            borderLeftWidth: 2.5,
+            borderTopLeftRadius: 6,
+            borderColor: "#98c86b",
+            shadowColor: "#315220",
+            shadowOpacity: 0.85,
+            shadowRadius: 1,
+            shadowOffset: { width: 0, height: 0 },
+            transform: [
+              { scaleX: corner % 2 ? -1 : 1 },
+              { scaleY: corner >= 2 ? -1 : 1 },
+            ],
+          }}
+        />
+      ))}
+    </Animated.View>
+  );
+}
+
 function OrderHighlight({
   index,
   ready,
@@ -217,7 +270,7 @@ function OrderHighlight({
           backgroundImage: ready
             ? "linear-gradient(135deg, rgba(109, 232, 46, 0.36) 0%, rgba(187, 255, 120, 0.20) 50%, rgba(109, 232, 46, 0.36) 100%)"
             : undefined,
-          borderWidth: ready ? 1.1 : 0.6,
+          borderWidth: ready ? 1.5 : 1,
           borderColor: ready ? "#96f23b" : fulfilledRequirementBorder,
         },
         visibility,
@@ -249,8 +302,8 @@ function OrderHighlight({
               top: 0,
               width: 10,
               height: 10,
-              borderTopWidth: 1,
-              borderLeftWidth: 1,
+              borderTopWidth: 1.5,
+              borderLeftWidth: 1.5,
               borderTopLeftRadius: 7,
               borderColor: "rgba(71, 112, 34, 0.58)",
             }}
@@ -523,16 +576,21 @@ export const Board = memo(function Board({
     >
       {paintedGrid ? (
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <Image
-            source={paintedBoard}
-            resizeMode="stretch"
-            fadeDuration={0}
-            accessible={false}
-            style={{
-              width: cellWidth * columns + 2 * frameInset,
-              height: cellHeight * BOARD_ROWS + 2 * frameInset,
-            }}
-          />
+          <DesignSpace scale={1}>
+            {(() => {
+              const source = Image.resolveAssetSource(paintedBoard);
+              if (!source?.width || !source.height) return null;
+              const { width, height } = source;
+              const edge = Math.round(height * 0.022);
+              const upper = Math.round(edge + (height - 2 * edge) * BOARD_ROWS / SAVED_BOARD_ROWS);
+              const boardWidth = cellWidth * columns + 2 * frameInset;
+              const bodyHeight = cellHeight * BOARD_ROWS + frameInset;
+              return <>
+                <DesignImage source={paintedBoard} crop={[0, 0, width, upper]} rect={[0, 0, boardWidth, bodyHeight]} />
+                <DesignImage source={paintedBoard} crop={[0, height - edge, width, edge]} rect={[0, bodyHeight, boardWidth, frameInset]} />
+              </>;
+            })()}
+          </DesignSpace>
         </View>
       ) : (
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>

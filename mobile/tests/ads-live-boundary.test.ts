@@ -8,6 +8,7 @@ const intent = "00000000-0000-4000-8000-000000000002";
 function fixture(
   options: {
     consent?: boolean;
+    trackingChoice?: "granted" | "denied" | "undetermined";
     privacyRequired?: boolean;
     verified?: boolean;
     producerUnit?: boolean;
@@ -27,6 +28,8 @@ function fixture(
     cancellations = 0,
     consentRefreshes = 0,
     privacyForms = 0;
+  let trackingStatus = options.trackingChoice ? "undetermined" : "granted";
+  const privacySteps: string[] = [];
   const accountListeners = new Set<() => void>(),
     cloudListeners = new Set<() => void>();
   const events = new Map<string, (error?: { code: string }) => void>();
@@ -35,11 +38,11 @@ function fixture(
   const sdk = {
     __esModule: true,
     default: () => ({
-      initialize: async () => {},
+      initialize: async () => { privacySteps.push("initialize"); },
       setRequestConfiguration: async () => {},
     }),
     AdsConsent: {
-      gatherConsent: async () => { consentRefreshes++; },
+      gatherConsent: async () => { consentRefreshes++; privacySteps.push("ump"); },
       requestInfoUpdate: async () => {
         consentRefreshes++;
         return { privacyOptionsRequirementStatus: options.privacyRequired ? "required" : "none" };
@@ -129,10 +132,20 @@ function fixture(
         addEventListener: () => () => {},
       },
     },
+    "expo-tracking-transparency": {
+      PermissionStatus: { UNDETERMINED: "undetermined" },
+      getTrackingPermissionsAsync: async () => ({ status: trackingStatus, granted: trackingStatus === "granted" }),
+      requestTrackingPermissionsAsync: async () => {
+        privacySteps.push("att");
+        trackingStatus = options.trackingChoice ?? "granted";
+        return { status: trackingStatus };
+      },
+    },
     "expo-crypto": { randomUUID: () => intent },
     "react-native": {
       Platform: { OS: "ios" },
       AppState: {
+        currentState: "active",
         addEventListener: (_: string, listener: (state: string) => void) => {
           appStateChanged = listener;
           return { remove() {} };
@@ -181,6 +194,7 @@ function fixture(
     cancellations: () => cancellations,
     consentRefreshes: () => consentRefreshes,
     privacyForms: () => privacyForms,
+    privacySteps: () => privacySteps,
     background: () => appStateChanged?.("background"),
     event: (event: string) => events.get(event)?.(),
     resync: () => {
@@ -198,6 +212,25 @@ function fixture(
   };
 }
 const settle = () => new Promise((resolve) => setImmediate(resolve));
+test("ATT settles before ads initialize and refusal still allows a non-personalized ad", async () => {
+  for (const trackingChoice of ["granted", "denied"] as const) {
+    const f = fixture({ trackingChoice, verified: false });
+    await f.service.start();
+    assert.deepEqual(f.privacySteps(), ["ump", "att", "initialize"]);
+    assert.equal(await f.service.watch(), true);
+    assert.equal(f.request()!.options.requestNonPersonalizedAdsOnly, trackingChoice === "denied");
+    f.event("closed");
+  }
+});
+
+test("undetermined ATT prevents initialization and ad requests", async () => {
+  const f = fixture({ trackingChoice: "undetermined", verified: false });
+  await f.service.start();
+  assert.deepEqual(f.privacySteps(), ["ump", "att"]);
+  assert.equal(await f.service.watch(), false);
+  assert.equal(f.request(), null);
+});
+
 test("live ad carries the authenticated intent; an earned event without SSV cannot self-credit", async () => {
   const f = fixture({ verified: false });
   await f.service.start();
@@ -205,6 +238,7 @@ test("live ad carries the authenticated intent; an earned event without SSV cann
   assert.deepEqual(f.request(), {
     unit: "live-unit",
     options: {
+      requestNonPersonalizedAdsOnly: false,
       serverSideVerificationOptions: { userId: owner, customData: intent },
     },
   });

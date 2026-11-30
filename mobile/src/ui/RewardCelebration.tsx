@@ -13,7 +13,11 @@ import Animated, {
 import {
   achievementName,
   achievements,
+  cityRule,
+  cityRules,
+  name,
   type RewardNotice,
+  type Save,
 } from "../game/engine";
 import { ActionButton, Label } from "./Controls";
 import { Item, Sprite } from "./Art";
@@ -21,11 +25,17 @@ import { ModalCard } from "./ModalCard";
 export function RewardCelebration({
   notice,
   dismiss,
+  onCityTravel,
+  gold = 0,
+  save,
   reduced,
   hideDiscovery = false,
 }: {
   notice: RewardNotice;
   dismiss: () => void;
+  onCityTravel?: (id: string) => void;
+  gold?: number;
+  save?: Save;
   reduced: boolean;
   hideDiscovery?: boolean;
 }) {
@@ -37,10 +47,16 @@ export function RewardCelebration({
       : undefined;
   const reachedLevel =
     notice.kind === "level" ? notice.id.slice("level-".length) : null;
-  const title = reachedLevel
+  const destination = notice.cityID ? cityRule(notice.cityID, save) : undefined;
+  const visited = notice.id.startsWith("city-visited-");
+  const townGift = visited && notice.gems > 0;
+  const nextCity = reachedLevel ? cityRules.map((rule) => cityRule(rule.id, save)!).find((rule) => rule.level === Number(reachedLevel)) : undefined;
+  const nextCityShortage = nextCity ? Math.max(0, nextCity.gold - gold) : 0;
+  const title = destination ? accountText(`${notice.title} açılmaya hazır!`, `Ready to unlock ${notice.title}!`)
+    : visited ? accountText(`${notice.title} keşfedildi!`, `You discovered ${notice.title}!`) : reachedLevel
     ? accountText(
-        `${reachedLevel}. seviyeye ulaştın!`,
-        `You reached level ${reachedLevel}!`,
+        `Genel seviye ${reachedLevel}!`,
+        `You reached general level ${reachedLevel}!`,
       )
     : achievement
       ? achievementName(achievement)
@@ -146,15 +162,34 @@ export function RewardCelebration({
                     {notice.message}
                   </Label>
                 )}
-                <RewardAmounts
+                {nextCity && nextCityShortage > 0 && (
+                  <Label size={14} style={{ textAlign: "center" }}>
+                    {accountText(`${name(nextCity.id)} için seviyen yeterli. ${nextCityShortage.toLocaleString("tr-TR")} altın daha gerekiyor.`,
+                      `You reached the level for ${name(nextCity.id)}. Earn ${nextCityShortage.toLocaleString("en-US")} more gold to unlock it.`)}
+                  </Label>
+                )}
+                {visited && <Label size={14} style={{ textAlign: "center" }}>
+                  {townGift
+                    ? notice.energy > 0
+                      ? accountText("Yeni şehir hediyen geldi! Enerjin 100’e tamamlandı.", "A new town gift! Your energy was refilled to 100.")
+                      : accountText("Yeni şehir hediyen geldi!", "A new town gift!")
+                    : accountText("Tebrikler! Önceki şehrine dilediğinde dönebilirsin.", "Congratulations! Return to your previous city whenever you like.")}
+                </Label>}
+                {destination && (
+                  <ActionButton testID="visitUnlockedCity"
+                    disabled={gold < destination.gold}
+                    text={accountText(`Aç ve git · ${destination.gold.toLocaleString("tr-TR")} altın`, `Unlock and visit · ${destination.gold.toLocaleString("en-US")} gold`)}
+                    onPress={() => onCityTravel?.(destination.id)} />
+                )}
+                {!destination && (!visited || townGift) && <RewardAmounts
                   reward={notice}
                   size={notice.kind === "level" ? 28 : 16}
-                />
+                />}
                 <ActionButton
                   text={
-                    notice.kind === "level"
+                    notice.cityID ? accountText("Burada kal", "Stay here") : notice.kind === "level"
                       ? accountText("Devam et", "Continue")
-                      : "Harika!"
+                      : accountText("Harika!", "Great!")
                   }
                   testID="dismissReward"
                   onPress={dismiss}

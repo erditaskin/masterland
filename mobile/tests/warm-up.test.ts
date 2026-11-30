@@ -1,0 +1,117 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { activateOrderModel, city, cityProducers, fresh, orders, transition, validateSave } from "../src/game/engine";
+import { planWarmUp, warmUpIntervalMs } from "../src/game/orders/warmUp";
+
+const now = 1_800_000_000_000;
+const fixture = () => {
+  const save = activateOrderModel(fresh(now), false);
+  const town = city(save);
+  const [a, b] = cityProducers(save);
+  assert.ok(a && b && town.arc);
+  town.arc.stage = 4;
+  town.arc.opening = 2;
+  town.arc.entered = [a.id, b.id];
+  town.owned = [a.id, b.id];
+  town.arc.cards = [];
+  town.orderXp = 1400;
+  save.onboarding = "done";
+  return { save, town, a, b };
+};
+
+test("energy-free discovery is offered only when the main order is far", () => {
+  const { save, a, b } = fixture();
+  const main = [{
+    id: "main", gold: 1, xp: 1, titles: [],
+    requirements: [
+      { item_id: a.products[3]!.id, quantity: 2 },
+      { item_id: a.products[4]!.id, quantity: 1 },
+    ],
+  }];
+  const pair = Array.from({ length: 2 }, (_, i) => ({ id: String(i), item: b.products[1]!.id }));
+  const input = {
+    cityID: save.cityID, stage: 4, now, serial: 0, board: [...pair, null, null],
+    storage: [], energy: 0, main, gates: [], discovered: [],
+    groups: [a, b].map((producer) => ({ producer, remaining: 0, sources: [{ tier: 1, energy: 1 }] })),
+  };
+  const result = planWarmUp(input);
+  assert.deepEqual(result?.cards.map((o) => o.requirements), [[{ item_id: b.products[2]!.id, quantity: 1 }]]);
+  assert.equal(planWarmUp({ ...input, board: [null, null] }), undefined);
+  const fourT4 = Array.from({ length: 4 }, (_, i) => ({ id: `a${i}`, item: a.products[3]!.id }));
+  assert.equal(planWarmUp({ ...input, board: [...pair, ...fourT4, null] }), undefined);
+  assert.ok(planWarmUp({ ...input, board: [...pair, ...fourT4.slice(0, 2), null] }));
+});
+
+test("production opens a saved round and warm-up pays standard XP once without mastery or replacing orders", () => {
+  const { save, town, a, b } = fixture();
+  const main = {
+    id: "main-stays", purpose: "normal" as const, stage: 4,
+    requirements: [{ item_id: a.products[3]!.id, quantity: 2 }],
+    gold: 100, xp: 200, titles: [],
+  };
+  town.arc!.cards.push(main);
+  town.board[0] = { id: "ready", item: b.products[2]!.id };
+  save.discoveries = [b.products[2]!.id, a.products[0]!.id];
+  save.stamina = 1;
+  const opened = transition(save, { type: "produce", id: a.id }, now).state;
+  const order = orders(opened).find((o) => o.warmUp);
+  assert.ok(order);
+  assert.equal(order.xp, 190);
+  assert.equal(validateSave(JSON.parse(JSON.stringify(opened))), true);
+  const delivered = transition(opened, { type: "deliver", id: order.id }, now + 1);
+  assert.equal(delivered.kind, "reward");
+  assert.equal(delivered.state.xp - opened.xp, order.xp);
+  assert.equal(city(delivered.state).orderXp! - city(opened).orderXp!, order.xp);
+  assert.equal(delivered.state.gold - opened.gold, order.gold);
+  assert.deepEqual(delivered.state.mastery, opened.mastery);
+  assert.deepEqual(delivered.state.deliveryProgress, opened.deliveryProgress);
+  assert.equal(city(delivered.state).arc?.mixed, false);
+  assert.deepEqual(orders(delivered.state).find((o) => o.id === main.id), main);
+  assert.equal(transition(delivered.state, { type: "deliver", id: order.id }, now + 2).kind, "blocked");
+  assert.equal(transition(opened, { type: "deliver", id: order.id }, now + warmUpIntervalMs).kind, "blocked");
+  const cooling = transition({ ...delivered.state, stamina: 1 }, { type: "produce", id: a.id }, now + 100);
+  assert.equal(cooling.state.warmUp?.cards.length, 0);
+});
+
+test("ready gate wins, storage withdrawals need workspace, and lower tiers cannot substitute", () => {
+  const { save, a, b } = fixture();
+  const first = a.products[0]!.id;
+  const lower = b.products[1]!.id;
+  const tile = (item: string, id: string) => ({ item, id });
+  const base = {
+    cityID: save.cityID, stage: 4, now, serial: 0,
+    board: [tile(lower, "pair1"), null],
+    storage: [tile(lower, "pair2")], energy: 0,
+    main: [], gates: [], discovered: [],
+    groups: [{ producer: b, remaining: 0, sources: [] }],
+  };
+  assert.ok(planWarmUp(base));
+  assert.equal(planWarmUp({ ...base, board: [tile(lower, "pair1")] }), undefined);
+  assert.equal(planWarmUp({ ...base, stage: 5 }), undefined);
+  assert.equal(planWarmUp({
+    ...base, storage: [...base.storage, tile(first, "gate")],
+    gates: [{ id: "gate", gold: 1, xp: 1, titles: [], requirements: [{ item_id: first, quantity: 1 }] }],
+  }), undefined);
+});
+
+test("saved rounds keep their city, survive a clock rollback and hide queued cards", () => {
+  const { save, town, a, b } = fixture();
+  const third = cityProducers(save)[2]!;
+  town.owned.push(third.id);
+  town.arc!.entered.push(third.id);
+  for (const [i, producer] of [a, b, third].entries()) {
+    const item = producer.products[2]!.id;
+    town.board[i] = { id: `stock-${i}`, item };
+    save.discoveries.push(item);
+  }
+  const opened = transition(save, { type: "produce", id: a.id }, now).state;
+  assert.equal(opened.warmUp?.cards.length, 3);
+  assert.equal(orders(opened).filter((o) => o.warmUp).length, 2);
+  const hidden = opened.warmUp!.cards[2]!;
+  assert.equal(transition(opened, { type: "deliver", id: hidden.id }, now + 1).kind, "blocked");
+  const other = activateOrderModel(fresh(now, "city1"), false);
+  const away = { ...opened, cityID: "city1", cities: { ...opened.cities, city1: city(other) } };
+  assert.ok(orders(away).every((o) => !o.warmUp));
+  assert.equal(transition(away, { type: "tick" }, now - 100).state.warmUp?.cards.length, 3);
+  assert.equal(transition(away, { type: "tick" }, now + warmUpIntervalMs).state.warmUp?.cards.length, 0);
+});

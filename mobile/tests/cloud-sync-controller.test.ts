@@ -7,7 +7,7 @@ import type { CloudSave } from "../src/account/cloudProtocol";
 const first = "00000000-0000-4000-8000-000000000001";
 const second = "00000000-0000-4000-8000-000000000002";
 function fixture(guest = false) {
-  let local = fresh(100),
+  let local = fresh(100, "city1"),
     binding: string | null = null,
     online = true;
   let serial = 10,
@@ -138,7 +138,7 @@ function fixture(guest = false) {
     remote: (owner: string, revision: number, gold: number) => {
       remotes.set(owner, {
         user_id: owner,
-        payload: { ...fresh(100), gold },
+        payload: { ...fresh(100, "city1"), gold },
         schema_version: 1,
         revision,
         updated_at: new Date().toISOString(),
@@ -362,7 +362,7 @@ test("guest with existing remote progress still requires an explicit choice", as
 
 test("a cloud save ahead across cities is adopted without confirmation and subsequent play uploads", async () => {
   const f = fixture();
-  const remote = fresh(100);
+  const remote = fresh(100, "city1");
   remote.xp = 500;
   remote.gold = 0;
   remote.cities.city2 = newCity("city2");
@@ -389,11 +389,11 @@ test("a cloud save ahead across cities is adopted without confirmation and subse
 test("local or divergent city progress waits for explicit confirmation", async () => {
   for (const divergent of [false, true]) {
     const f = fixture();
-    const local = fresh(100);
+    const local = fresh(100, "city1");
     local.cities.city2 = newCity("city2");
     local.cities.city2.introIndex = 2;
     f.setLocal(local);
-    const remote = fresh(100);
+    const remote = fresh(100, "city1");
     remote.xp = divergent ? 900 : 0;
     f.remotes.set(first, {
       user_id: first,

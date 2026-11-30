@@ -1,6 +1,8 @@
-import { BOARD_ROWS, boardColumns, usesStandardCityLayout } from "../game/grid";
+import { BOARD_ROWS, SAVED_BOARD_ROWS, boardColumns, usesStandardCityLayout } from "../game/grid";
 import { belenyakaLayout, belenyakaRect } from "./belenyakaLayout";
 import referenceLayout from "../../../data/ui-reference-layout.json";
+
+export const cityNavigationHeight = 64;
 
 /** One measured base; city overrides can change metrics without changing game rules. */
 export function referenceMetrics(cityID: string) {
@@ -96,15 +98,13 @@ export function referenceNavigationRect(
     height,
   );
   const scale = width / 1206;
+  const newHeight = navHeight + 26;
+  const safeBottom = Math.max(7, bottom - 22);
   return [
-    left,
-    Math.min(
-      top,
-      (height - (bottom > 0 ? Math.max(13, bottom - 21) : 0)) / scale -
-        navHeight,
-    ),
-    navWidth,
-    navHeight,
+    left - 25,
+    Math.min(top + 22, (height - safeBottom) / scale - newHeight),
+    navWidth + 50,
+    newHeight,
   ];
 }
 
@@ -155,7 +155,7 @@ export function fitReferenceBoard(
     const boardTop = Math.round(y * scale * pixels) / pixels;
     const topGap = Math.max(0, boardTop - (panelTop + panelHeight) * scale);
     const boardHeight = nav[1] * scale - topGap - boardTop;
-    const cellHeight = (boardHeight - 2 * inset) / BOARD_ROWS;
+    const cellHeight = (boardHeight - 2 * inset) / SAVED_BOARD_ROWS;
     return {
       cell: cellWidth,
       cellWidth,

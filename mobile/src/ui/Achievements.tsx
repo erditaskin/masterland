@@ -87,9 +87,16 @@ export function AchievementDetails({
           })
           .join(" · ")
       : null;
+  const arcAchievement = !!save.cities[a.city_id]?.arc;
+  const mixedTarget = Math.ceil(a.target / 5);
   const details =
     a.metric === "city_mastery_profession"
-      ? accountText(
+      ? arcAchievement && a.target >= 5
+        ? accountText(
+            `Bu meslekte ${a.target} sipariş teslim et. En az ${mixedTarget} tanesi birden fazla üreticiden ürün içermeli.`,
+            `Deliver ${a.target} orders in this profession. At least ${mixedTarget} must use multiple producers.`,
+          )
+        : accountText(
           `${name(a.city_id)} şehrinde bu mesleğe ait ${a.target} ilan teslim et.`,
           `Deliver ${a.target} orders for this profession in ${name(a.city_id)}.`,
         )
@@ -98,7 +105,9 @@ export function AchievementDetails({
             "Şehrin tüm mesleklerinde bu seviyeye ulaş.",
             "Reach this rank in every profession in the city.",
           )
-        : contentText(a.id + "_description");
+        : arcAchievement && a.metric === "intro"
+          ? accountText("Başlangıç siparişlerini ve yeni üreticilerin ilk siparişlerini tamamla.", "Fill the starter orders and the first orders for new producers.")
+          : contentText(a.id + "_description");
   return (
     <DesignContent end={2510}>
       <ChromeSprite index={6} rect={[435, 750, 336, 336]} />

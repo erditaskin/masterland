@@ -64,6 +64,7 @@ export function createAccountClient(deps: {
     removeItem(key: string): Promise<void>;
   };
   fetch: typeof fetch;
+  progressGeneration?: () => number | null;
   device?: () => Promise<{ id: string; os: "ios" | "android" } | null>;
 }) {
   let session: AccountSession | null = null;
@@ -100,15 +101,17 @@ export function createAccountClient(deps: {
     const pinned = options.anonymous ? null : session;
     if (options.ownerID && pinned?.user.id !== options.ownerID)
       throw Error("Account changed");
-    const device = ["/v1/auth/guest", "/v1/auth/me", "/v1/auth/apple", "/v1/auth/oauth/exchange"].includes(path)
+    const device = ["/v1/bootstrap", "/v1/auth/guest", "/v1/auth/me", "/v1/auth/apple", "/v1/auth/oauth/exchange"].includes(path)
       ? await deps.device?.()
       : null;
+    const progressGeneration = deps.progressGeneration?.();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 15000);
     try {
       const response = await deps.fetch(`${deps.url}${path}`, {
         method: options.method ?? "GET",
         headers: {
+          ...(progressGeneration == null ? {} : { "x-masterland-progress-generation": String(progressGeneration) }),
           ...(device ? {
             "x-masterland-device-id": device.id,
             "x-masterland-device-os": device.os,

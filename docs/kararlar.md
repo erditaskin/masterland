@@ -752,3 +752,135 @@ Kayıtlı Hesap ekranında Satın Almalarım bulunur. Geçmiş, sunucunun doğru
 #### Satın alma yayın kapısı
 
 Ücretli elmas satışı ayrı bir özelliktir. Mobilde `EXPO_PUBLIC_APP_STORE_PURCHASES_ENABLED` ve API'de `APP_STORE_PURCHASE_SETTLEMENT_ENABLED` varsayılan kapalıdır. Kontrollü TestFlight derlemesi ayrı test API'sinde Apple Sandbox ortamını kullanır. Mağaza derlemesi canlı API'de Apple Production ortamını kullanır. Apple iş ayarları bu geliştirmeden ayrı tamamlanır. Ödeme ekranı StoreKit'in mağazaya göre verdiği fiyatı gösterir.
+
+### Belenyaka başlangıcının hızlandırılması ve şehir üretim ustalığı
+
+Belenyaka'nın ilk sekiz seviyesinde sipariş XP'si üretim maliyetine göre yükselir ve üreticiler parti bitiminde beklemeden devam eder. Dokuzuncu seviyeden itibaren normal tempo geçerlidir. İlk ürün keşfi bir kez bir elmas verir. Üretim ustalığı şehir bazında mevcut sipariş teslimatlarından ilerler. Kademe 1–3, 4–6 ve 7–9 üretim güçlerini sırayla 2×, 4× ve 8× olarak açar. Normal ilan havuzunda eksik kademe bulunmazsa ustalık ilanı bu kademeyi sunar. Ustalık ilgili şehrin 100 üzeri enerji şartını kaldırır. Ürün keşfi ve üretim başına enerji maliyeti geçerlidir.
+
+İlerleme sıfırlaması için sunucunun yayınladığı nesil doğrulanır. İstemci daha yeni nesle ilk bağlantıda yerel ilerlemeyi yalnız bir kez siler ve eski neslin bulut yazımı kabul edilmez. Canlı kullanıcı ve ilerleme sıfırlaması, sıfırlama protokolünü destekleyen istemciyle birlikte yapılacak bir yayın işlemidir.
+
+### Sipariş çeşitliliği ve şehir açılışları
+
+Kısa siparişler ana görevlerin yerini almaz. Belenyaka'nın ilk seviyesindeki tek kademeli üretim siparişi altın verir, seviye geçişini ilk birleştirme teslimatı sağlar. Dördüncü seviyeden itibaren tek başına birinci kademe isteyen kart gösterilmez. Her şehirde ilerledikçe farklı ürünlerden oluşan iki, üç ve dört ürünlü siparişler gösterilebilir. Aynı ürün seti aynı anda iki kez görünmez. Uygun üreticisi henüz açılmamış bir sipariş görünür ve ilgili üretici detayına götürür. Teslim edilen siparişin yerine yenisi gelir. Oyuncunun diğer aktif siparişleri korunur. Seviye 9 için reklamsız ve beklemesiz ilerleme zorunlu kabul ölçütü değildir.
+
+Badınca seviye 8 ve 4.000 altın, Yalıkoru seviye 15 ve 10.500 altın, Demirdere seviye 24 ve 19.000 altın, İpekyolu seviye 33 ve 30.000 altın ister. Seviye yeterliyken eksik altın gösterilir. Koşullar sağlanınca oyun şehri açıp gitmeyi önerir. Oyuncu kabul ettiğinde altın bir kez harcanır ve şehir keşfi kutlanır. Tahta üzerindeki başarı düğmesi aktif şehre aittir. Üst kaynak çubuğundaki seviye rozeti Hesap ekranını açar. Seviye ilerlemesi Hesap ekranının üst kısmındadır.
+
+### 23 Kasım 2026 — Üst bar, kart aralıkları ve sipariş seçimi
+
+Üst bardaki bilgi simgesi elmas göstergesiyle aynı dikey merkezde durur. Hesap simgesinde rehber ve zanaatkâr yeşil arka planın üstünden taşar. Seviye rozeti okunur kalır. Şehir kartlarının iç boşluğu ve eylem çevresindeki boşluk ile başarı kartları arasındaki mesafe artırılır.
+
+Yeni siparişlerde, mevcut görevlerde daha az kullanılan ürünlere öncelik verilir. Mevcut aktif siparişler, üretici erişimi ve kademe sınırları korunur. Ürün havuzu dar olduğunda bazı ürünler birden fazla görevde yer alabilir.
+
+Üst barda profil görseli ve seviye rozeti birlikte yüzde 20 büyütülür. Enerji, altın ve elmas göstergeleri grup olarak sağa hizalanır. Bilgi simgesi, elmas göstergesinin hemen sağında aynı dikey merkezde durur. Başarılar düğmesinin görseli alt kenardan kısaltılır ve dokunma alanı korunur.
+
+Profilde karakterler daha büyük görünür. Portre alt kenarı profil madalyonunun eğrisine oturur ve seviye rozeti sağ altta kalır.
+
+### 23 Kasım 2026 — Gizli şehir seviyesi ve sipariş ekonomisi
+
+Genel seviye ve mevcut altın bedelleri şehir erişimini belirler. Her şehir, kendi teslimat XP'siyle ilerleyen görünmez bir seviyeye sahiptir. Bir sonraki şehir açıldığında çıkılan şehir için hedef gizli seviye 4–5'tir. Yeni şehir gizli seviye 1'den başlar. Eski kayıtlarda şehir XP'si ilk yeni teslimata kadar yerel teslimat sayaçlarından türetilir.
+
+Belenyaka'da ilk birleştirme siparişinden önce en çok iki adet tek başak siparişi teslim edilebilir. Bunlar XP vermez. İlk birleştirme teslimatı seviye 2'yi ve ikinci üreticiye giden açılışı sağlar. Sonraki şehirlerde ilk siparişler kademe 2 içerebilir. Yerel seviye yükseldikçe kademe tabanı artar, ikili siparişler ağırlıkta kalır. Daha yüksek kademeli bir teslimat, havuzdan emekli olmuş alt kademelerdeki ustalık açığını kapatabilir.
+
+Aktif siparişlerin ürünleri, adetleri ve ödülleri şehirden ayrılınca veya başka bir sipariş teslim edilince korunur. Yalnızca yeni kartlar o şehrin güncel kademesine uyar. Tekrarlanan siparişlerde altın, ürünün birleşim maliyeti ve bir sonraki şehrin açılış bedeli birlikte kullanılarak hesaplanır. Bu oranlara göre gerçek oyuncu temposu TestFlight'ta gözlemlenecektir.
+
+## 25 Kasım 2026 · Mağaza ve tanıtım dili
+
+iOS oyununda kayıtlı dil tercihi önceliklidir. Tercih yoksa Türkiye App Store bölgesinde Türkçe, diğer bölgelerde İngilizce açılır. StoreKit bölge bilgisi sunamazsa cihaz bölgesi kullanılır. Mağaza ekran görüntüleri beş şehrin Türkçe ve İngilizce oyun içi görünümünü ayrı ayrı gösterir. Türkiye'ye yönelik tanıtım kreatifleri Türkçe, diğer pazarlara yönelik kreatifler İngilizce hazırlanır.
+
+## 26 Kasım 2026 · Belenyaka sipariş matrisi
+
+Belenyaka’nın normal siparişleri, uygulama çalışma kitabındaki 10 City Level eşiğini ve zorluk hedeflerini kullanır. Şehir XP’si ve son sekiz teslimat her şehir kaydında ayrı tutulur. Belenyaka’da yeni normal siparişler yalnız açık üreticilerin geçerli kademelerinden gelir. Tek başak yalnız en fazla iki sıfır XP’li ısınma kartında istenir. Build 11’den kalan tek T1 tekrar kartları kaldırılır. Diğer aktif ve sabit kartlar korunur.
+
+Aktif kartlar ürün setiyle, teslimat geçmişi ürün ve adet imzasıyla karşılaştırılır. Havuz daraldığında geçmiş penceresi ve ürün sayısı esneyebilir. Üretici ve kademe koşulları korunur. Badınca, Global Level 8 ve 4.000 altınla açılır. Belenyaka’nın tamamlanması gerekmez.
+
+### 26 Kasım 2026 · Belenyaka üretici kapıları
+
+Belenyaka’da City XP eşikleri korunur. Bir, iki, üç, dört ve beş açık üretici sırasıyla en fazla City Level 3, 5, 7, 9 ve 10’a izin verir. Kapıda kazanılan City XP kayıtta birikir. Global Level ve altın bedelleri üretici açma koşulu olarak kalır.
+
+Global Level koşulunu karşılayan sıradaki kapalı üreticiye açılış siparişi gösterilir. Bir önceki üreticinin açılış siparişi satın alma sonrasında teslimata açık kalabilir. Normal siparişler her üreticiden yalnız bir farklı ürün içerir. Üreticiler açılış sırasına göre kademelenir ve üçüncü kutuda ilk zincir T4’ten başlar. Üretici tabanı şehir bandının üstüne çıktığında o zincirde üst sınır tabana yükseltilir. Yeni kurala uymayan aktif tekrar kartları yeniden oluşturulur. Sabit başlangıç siparişlerinin ve normal ödül formüllerinin değerleri korunur.
+
+## 28 Kasım 2026 · Karbasan, Şekerpınar ve bildirim tetikleri
+
+Karbasan, kar ve Noel temalı yeni başlangıç şehri olacak. Belenyaka ayrı şehir olarak kalacak. Şehir sırası, açılış eşikleri ve mevcut kayıt geçişi üretim tasarımıyla birlikte netleştirilecek. Badınca’nın Türkçe görünen adı Şekerpınar olarak değişir. Şehir kimliği ve İngilizce adı Baker’s Market korunur.
+
+Oyuncuya enerji doğal dolumla yeniden 100’e ulaştığında, üretici beklemesi bittiğinde ve uygulamayı 48 saat açmadığında bildirim gönderilecek. Üretici bildirimi kutunun tekrar üretime hazır olmasını ifade eder.
+
+Karbasan’ın ilk üreticisi Kardan Adam olur. Zincir yedi ürün içerir. Baş, gövde, havuç, kömür ve dal parçaları zincirde görünür. Diğer üretici zincirleri 7–12 ürün içerir.
+
+Karbasan’ın İngilizce adı Frostpine olarak onaylandı. Mevcut şehirlerin görünen adları Yeşildere (Meadowbrook), Mavikoy (Timberbay), Demirocak (Ironforge), Yıldızkapı (Stargate) ve Tılsımada (Charmisle) olarak güncellendi. Konseptler ve mevcut şehir kimlikleri korunur. Ayrıntılar [şehir isimleri ve konseptleri](sehir-isimleri-ve-konseptleri.md) belgesinde yer alır.
+
+### 28 Kasım 2026 · Üretici durum efektleri
+
+Üretime hazır kutunun görselinde küçük, kısa altın yıldızlar belirir. Kilitli kutuda kilit, üretim beklemesindeki açık kutuda küçük Zzz göstergesi ve kalan süre kullanılır. Enerji veya tahta alanı yetersizse hazır görseli gösterilmez. Hareket azaltıldığında hazır kutuda sabit bir yıldız kalır. Rafın animasyonu tek saat kullanır ve uygulama arka plana geçtiğinde durur.
+
+### 28 Kasım 2026 · Alt menü ve tahta rehberi
+
+Şehir temalı alt kütük üç parçadan oluşur. Soldaki menü yukarı açılır ve Tahta, Koleksiyon, Şehirler, Depo ve Market girişlerini içerir. Sağdaki bilgi düğmesi seçili ürünü veya oynama rehberini açar. Ortadaki panel öğretici, seçili ürün, görünür siparişler, üretici kilitleri ve tahta durumundan bir mesaj anahtarı seçer. Mesajlar Türkçe ve İngilizce tutulur. İlgili siparişe dokunarak kaydırmak siparişi teslim etmez. Şehir ve üretici replikleri gerçek teslimat ilerlemesiyle değişir.
+
+Alt kütüğün sol düğmesi doğrudan Şehirler’i, sağ düğmesi Market’i açar. Tahta, Koleksiyon ve Depo kısayolları Şehirler ekranının sabit alt alanında bulunur. Şehir listesi bu alanın üstünde kayar. Rehber paneli ortada kalır. Seçili ürün detayı tahtada ürüne basılı tutularak açılır ve oynama rehberi üst bilgi düğmesinden erişilir.
+
+Tahtanın üst şeridindeki Tümü düğmesinin yerinde Koleksiyon kısayolu bulunur. Düğme aynı yuvayı kullanır ve Türkçe Koleksiyon, İngilizce Collection olarak görünür.
+
+Tahta alt şeridindeki Şehirler, rehber ve Market yuvaları ahşap çerçeve içinde gösterilir. Tam sayfa paneller güvenli alt kenara kadar uzanır ve Tahta, Koleksiyon, Depo kısayollarını panelin altında sabit tutar. Tahtanın üst tabelası çerçeveye ortalanır. Koleksiyon ve Başarılar eşit ölçülerle, ortak yükseklikte ve iki kenarda eşit boşlukla hizalanır. Hazır üreticilerin yıldızları aynı animasyon saatiyle daha sık görünür.
+
+Tahtanın alt şeridindeki dış kütük görseli korunur. Şehirler ve Market düğmeleri ile rehber plakası, kütük üzerine yerleştirilen üç ayrı şeffaf PNG olarak çizilir. Rehber metni uygulamadan gelir.
+
+Sol kütük düğmesi açık şehrin istatistik ekranına gider. Bu ekran şehir seviyesini, kayıtlı teslimatları, açık üreticileri, ürün keşiflerini ve başarı durumunu mevcut kayıttan gösterir. İç sayfa kısayolları Tahta, Şehirler ve Depo’dur. Şehirler kısayolu mevcut seyahat listesini açar. Koleksiyon ve Başarılar üst şeritte köşelere yaklaşır ve eş yüksekliği korur.
+
+Şehir özetinde bir sonraki City Level için kalan şehir XP’si, mevcut seviye ilerlemesi ve varsa üretici açma koşulu birlikte gösterilir. Üretim ustalığı kartları 2×, 4× ve 8× için mevcut oyun kurallarındaki tamamlanan ve eksik Tier’ları kullanır.
+
+28 Kasım 2026. Tahtada seçili ürün, Masterland yeşilinde kalın ve hafifçe hareket eden dört köşeyle işaretlenir. Hareketi azalt ayarında köşeler sabit görünür. Siparişte kullanılabilen ürünlerin yeşil çerçeveleri daha belirgin çizilir.
+
+Oyun bildirimleri tercihi varsayılan açıktır. Oyuncu iOS iznini Hesap → Ayarlar üzerinden kendi isteğiyle verir ve aynı ekrandan bildirimleri kapatabilir. 48 saatlik geri dönüş hatırlatması ayrı ve varsayılan kapalıdır. Enerji ve üretici için 24 saatte en fazla bir yerel bildirim zamanlanır. Birbirine 15 dakika içinde denk gelen iki tetik tek bildirime dönüşür. Geri dönüş bildirimi 48 saat sonunda bir kez gönderilir. Oyuna dönünce bekleyen bildirimler iptal edilir ve bir sonraki arka plana geçişte oyun durumuna göre zamanlanır.
+
+Bir şehir ilk kez açılıp ziyaret edildiğinde oyuncu 5 elmas kazanır. Enerjisi 100’ün altındaysa 100’e tamamlanır. Yeni şehir kutlaması elmas ve verilen enerji miktarını gösterir. Daha önce açılmış şehirlere dönüş tekrar ödül vermez. Tahtadaki ürün görseli ve sürükleme önizlemesi merkezden, en-boy oranı korunarak 5 yerleşim birimi büyütülür.
+
+Sipariş motorunun yenilenmesinde mevcut şehir kimlikleri, oyuncu kayıtları, görsel referansları ve API eşlemeleri korunur. Yeni tasarım City Level, tek sipariş XP’si, üretici açılışları, sipariş zorluğu ve tekrar hatalarına odaklanır.
+
+İlk oyun turu Karbasan’da geçer. Sipariş motoru yenilenirken tur, iki kar topu siparişini, ilk yeni üreticinin açılışını ve doğru anda birleştirmeyi mevcut ahşap tahta rehberiyle öğretir.
+
+Yeni sipariş motorunun temel amacı, oyuncunun tek üreticiyle ilerlemesini engellemektir. Karbasan turu Zencefilli Fırın’ın açılışını ve ilk teslimini gösterir. Şehir başarıları ve ustalık hedefleri yeni sipariş modeline uyarlanır.
+
+İki başlangıç tesliminden sonra sipariş rayı her zaman beş karta tamamlanır. Zorunlu üretici siparişi korunur. İlerleme koşulu nedeniyle normal sipariş havuzu yetmediğinde açık üreticilerin geçerli ürünleriyle altın kazandıran yan siparişler oluşturulur. Yan sipariş City XP ve General XP vermez. Dar havuzda miktar değişebilir, birebir aynı ürün ve miktar kombinasyonu aynı anda gösterilmez. Daha önce oluşturulmuş kartların ödülü korunur.
+
+29 Kasım 2026. Altı şehirde etkin tahta 6 × 8 hücreye indirilir. Kayıt ve API biçimindeki 63 yuvalı dizi korunur. Kaldırılan sıradaki ürünler boş tahta hücrelerine, yer yoksa depoya taşınır. Depo doluysa taşınan ürünlere yetecek kadar dört yuvalık kapasite eklenir. Genel seviye mavi arma, şehir seviyesi şehir paletindeki ikinci armanın içinde gösterilir. Şehir ilerleme şeridi tahta ile genişletilmiş alt menü arasındadır. Rehber mesajları en az 1,8 saniye ekranda kalır.
+
+29 Kasım 2026. Genel seviye arması şehir armasından daha büyük, iki arma profil çerçevesine bitişiktir. Şehir ilerleme şeridi altı aktif şehirde tahta kenarlarına hizalanır. Aynı ölçüler ve katmanlar her şehrin kendi manzarası, ana rengi ve vurgu rengiyle çizilir.
+
+29 Kasım 2026. Profilde yalnız ortalanmış mavi genel seviye arması görünür. Şehir seviyesi, tahta üzerindeki şehir tabelasının içine alınır. Tahtaya hizalı ilerleme tabelası 44 pt hedef yüksekliği, 7 pt köşe yarıçapı ve şehir temasından türetilen opak yüzey kullanır. Kısa ekranlarda tabela tahta ve alt menü arasında kalan alana uyarlanır.
+
+29 Kasım 2026. Beş kartlık rayda aynı ürün kümesi tekrar etmez. Dar havuzda yan siparişler adet varyantı yerine açık üreticilerin farklı ürünlerini kullanır. Normal havuz daralırsa yan siparişler komşu ürün seviyelerinden tek adet isteyebilir, ancak XP vermez. Eski kayıt açıldığında aynı ürün için sadece adet farkı olan yan kartlar yenilenir. Şehir adı tabelasındaki seviye, sağ alt köşede yalnız sayı gösteren temalı kalkan kullanır.
+
+Tahta ve depo doluyken hazır sipariş, yapılabilir birleşim ve karşılanabilir depo genişletmesi yoksa oyuncu bir ürüne basılı tutup onay vererek bir yer açabilir. Onay, ürünün kalıcı olarak kaldırılacağını söyler; motor işlem sırasında ürünün kimliğini ve kilitlenme durumunu yeniden kontrol eder.
+
+29 Kasım 2026. Şehir seviyesi kalkanı şehir adı tabelasından çıkarılıp büyütüldü ve tahta altındaki şehir ilerleme şeridinin soluna alındı. Şehir adı üst tabelada yeniden ortalandı. Mavi genel seviye arması profilde kalır.
+
+## 29 Kasım 2026 — Masterland kale ikonu
+
+Masterland’ın uygulama simgesi, kırmızı çatılı iki kuleye oturan kalın altın M’li kale kapısıdır. Varsayılan mobil açılış sahnesi ve web marka görselleri aynı tasarım dilini kullanır. Kullanıcı, 1.0.3 (16) için bekleyen App Store ve TestFlight incelemelerini geri çekip sonraki derlemede devam etmeyi istedi.
+
+## 29 Kasım 2026 — Isınma siparişleri
+
+Eğitim sonrasında şehir seviyesi en az 3 iken, üretim veya birleştirme hamlesiyle çok uzak kalan normal siparişlere karşı ısınma turu açılabilir. Hesap genelinde 10 dakika geçmesi gerekir. Her tur en fazla beş kalıcı aday içerir ve iki kart gösterir. Her açık üreticiden en fazla bir aday seçilir. En düşük kademe, 3 veya şehir seviyesi eksi 1 değerinden büyük olanıdır. Uygulanabilir bir ana teslimat varken tur açılmaz. Isınma kartları standart altın, genel XP ve şehir XP’si verir. Üretici ve çeşitlilik kapıları, teslimat başarıları ve ustalık sayaçları ayrı kalır.
+
+## 29 Kasım 2026 — Sezon sistemi ve ilk etkinlik
+
+Altı şehrin ortak Sezon ekranındaki ilk etkinlik Yılbaşı Panayırı / Christmas Market olarak açılır. Kapanış tarihi girilmez. Sonraki etkinliğe geçince eski biletler Biletlerim ekranında saklanır. Beş kutu biletle tekrar açılabilir. Her açılış enerji ve elmas verir, kutuya bağlı olasılıkla tek bir sürpriz kutu eklenir. Gerçek para seçeneği bu sürüme dahil değildir. Depo kullanıcı arayüzünden ve aktif oynanıştan kaldırılır. Eski depodaki eşyalar aktif kayda taşınmaz. Tahta dolduğunda uygulanabilir bir teslimat veya birleştirme yoksa onaylı ürün kaldırma seçeneği kullanılabilir.
+
+29 Kasım 2026 tarihinde Yılbaşı Panayırı kutu sunumu, özel çizilmiş panayır sahnesi ve uygulama içi animasyonlarla güncellendi. Enerji ve elmas sırayla ödül rafına gelir. Sürpriz kutu çıkınca Aç düğmesi aynı sahnede ikinci açılışı başlatır. Bilet, kırmızı şeritle sarılmış kâğıt bilet tomarı olarak gösterilir.
+
+29 Kasım 2026 — Panayır sekmesine karlı Noel Baba görseli eklendi. Bilet kazanma rehberi bakiye yanındaki bilgi düğmesinden açılır. Açılan kutu kısa bir salınım ve sönümlenen ışıkla sahnede canlanır. Hareket azaltma ayarı açıkken bu efektler oynatılmaz.
+
+29 Kasım 2026 — Alt gezinme ikonları ortak ölçekte yeniden çizildi. Tahta oymalı birleştirme panosu, Şehirler kale kapısı, Yılbaşı Panayırı Noel Baba şapkalı ve karla örtülü hediye tezgâhı kullanır.
+
+29 Kasım 2026 — Panayır, Biletlerim ve kutu açılışı için onaylanan ahşap tasarım ortak sayfa geometrisine uyarlanır. Panayırda bir öne çıkan kutu ve dört kutuluk iki sütunlu raf kullanılır. Aktif bilet bakiyesi ile arşiv bakiyeleri ayrı gösterilir. Ortak sayfa menüsünde üç oyma düğme kullanılır. Panayır düğmesinde kar ve kırmızı zemin kullanılır. İlk bilet, ilk ziyaret ve ilk satın alma eşiğinde rehberin sezon başına bir kez gösterilmesi hedeflenir.
+
+29 Kasım 2026 — Panayır yerleşiminde onaylanan görsel referansı esas alınır. Alt rafta kutular kartın ortasında büyük görünür, fiyat ve satın alma düğmesi ayrı yerleştirilir. Öne çıkan kutu, ayakları ve rafıyla birlikte çizilmiş tenteli tezgâhta gösterilir. Ortak menü sade oval köşeli ahşap plakalar kullanır. Ödül aralıkları ve sürpriz oranları bilet bilgi penceresinden okunabilir.
+
+30 Kasım 2026 — Panayır iç çerçevesi ahşap dokuyla kaplanır. Panayır sayfasının altındaki anlatıcı kartı kaldırılır. Ortak alt menü, ana tahta menüsündeki halatlı kütük çerçeve ve gömme ahşap düğme dilini kullanır. Panayır başlığı çerçevenin üzerine oturur ve ahşap kapatma düğmesi kullanır.
+
+30 Kasım 2026 — Şehirler ve Panayır dahil, ortak sayfa menüsünü kullanan ekranlarda alt menü içerik panelinden ayrılır. İçerik paneli menünün üstünde biter. Menü, alt güvenli alanı koruyarak doğrudan şehir arka planı üzerinde durur.
+
+30 Kasım 2026 — Kar yağışı, Karbasan arka planı görünen ortak sayfalarda da sürer. Köşelerdeki kar birikimi Panayır ve Biletlerim’in ortak ahşap çerçevesine özeldir. Panayır kutu yerleşimi ve ayrı alt menü korunur. Biletlerim, aktif bakiye ve geçmiş sezonlar için sade bir arşiv kullanır.
+
+30 Kasım 2026 — Onaylanan Panayır ve Biletlerim konsepti, iki ekranın içerik tasarımını belirler. Panayır tek bir tenteli tezgâh ve iki raf kullanır. Biletlerim tek parşömen defteridir. İki ekranda küçük tek bilet ikonu kullanılır. Mevcut ayrı alt menü korunur.

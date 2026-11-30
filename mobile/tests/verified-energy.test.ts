@@ -24,7 +24,7 @@ test("ad intent requires server-authorized amount, receipt and daily quota", () 
     assert.throws(() => readPreparedEnergyAd(value));
 });
 test("only an exact server reward delta is accepted; JSONB key ordering is irrelevant", () => {
-  const before = fresh(100);
+  const before = fresh(100, "city1");
   const payload = { ...before, stamina: 125, transactions: [`ad:${id}`] };
   const reversed = Object.fromEntries(Object.entries(payload).reverse());
   const response = {
@@ -55,7 +55,7 @@ test("only an exact server reward delta is accepted; JSONB key ordering is irrel
   );
 });
 test("pending, conflict and already-redeemed responses never contain a new credit", () => {
-  const before = fresh(100);
+  const before = fresh(100, "city1");
   for (const kind of ["already_redeemed", "conflict"] as const)
     assert.deepEqual(
       readEnergyRedemption({ kind, revision: 3 }, id, before, 1),
@@ -67,7 +67,7 @@ test("pending, conflict and already-redeemed responses never contain a new credi
 });
 
 test("producer redemption resets only the owned producer and never credits energy", () => {
-  const before = fresh(100),
+  const before = fresh(100, "city1"),
     producer = before.cities.city1!.owned[0]!;
   before.cities.city1!.batches[producer] = {
     remaining: 0,

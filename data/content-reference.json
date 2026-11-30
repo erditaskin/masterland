@@ -2,10 +2,65 @@
   "version": 31,
   "locales": {
     "tr": {
-      "city1_name_tr": "Belenyaka",
-      "city2_name_tr": "Badınca",
-      "city3_name_tr": "Yalıkoru",
-      "city4_name_tr": "Demirdere",
+      "frostpine-decorator_name_tr": "Kış Süslemecisi",
+      "frostpine-maker_name_tr": "Noel Ustası",
+      "frostpine-winter-artisan_name_tr": "Kış Zanaatkârı",
+      "city6_name_tr": "Karbasan",
+      "frostpine-producer-1_name_tr": "Kardan Adam",
+      "frostpine-item-1-1_name_tr": "Kar topu",
+      "frostpine-item-1-2_name_tr": "Kardan adam gövdesi",
+      "frostpine-item-1-3_name_tr": "Kardan adam başı",
+      "frostpine-item-1-4_name_tr": "Havuç burun",
+      "frostpine-item-1-5_name_tr": "Kömür gözler",
+      "frostpine-item-1-6_name_tr": "Dal kollar",
+      "frostpine-item-1-7_name_tr": "Tamamlanmış kardan adam",
+      "frostpine-producer-2_name_tr": "Zencefilli Fırın",
+      "frostpine-item-2-1_name_tr": "Baharat karışımı",
+      "frostpine-item-2-2_name_tr": "Kurabiye hamuru",
+      "frostpine-item-2-3_name_tr": "Zencefilli kurabiye",
+      "frostpine-item-2-4_name_tr": "Şekerli kurabiye",
+      "frostpine-item-2-5_name_tr": "Kurabiye kutusu",
+      "frostpine-item-2-6_name_tr": "Noel kurabiyesi tabağı",
+      "frostpine-item-2-7_name_tr": "Kurabiye duvarları",
+      "frostpine-item-2-8_name_tr": "Zencefilli ev",
+      "frostpine-item-2-9_name_tr": "Işıklı kurabiye köyü",
+      "frostpine-producer-3_name_tr": "Noel Baba’nın Atölyesi",
+      "frostpine-item-3-1_name_tr": "Baston şeker",
+      "frostpine-item-3-2_name_tr": "Baston şeker demeti",
+      "frostpine-item-3-3_name_tr": "Noel Baba şapkası",
+      "frostpine-item-3-4_name_tr": "Noel çorabı",
+      "frostpine-item-3-5_name_tr": "Noel hediyesi",
+      "frostpine-item-3-6_name_tr": "Hediye çuvalı",
+      "frostpine-item-3-7_name_tr": "Ren geyiği",
+      "frostpine-item-3-8_name_tr": "Noel Baba’nın kızağı",
+      "frostpine-producer-4_name_tr": "Noel Süsü Tezgâhı",
+      "frostpine-item-4-1_name_tr": "Renkli boncuk",
+      "frostpine-item-4-2_name_tr": "Kurdele",
+      "frostpine-item-4-3_name_tr": "Cam top",
+      "frostpine-item-4-4_name_tr": "Kar tanesi süsü",
+      "frostpine-item-4-5_name_tr": "Yıldız süsü",
+      "frostpine-item-4-6_name_tr": "Çan süsü",
+      "frostpine-item-4-7_name_tr": "Kapı çelengi",
+      "frostpine-item-4-8_name_tr": "Çam girlandı",
+      "frostpine-item-4-9_name_tr": "Işık dizisi",
+      "frostpine-item-4-10_name_tr": "Çam tepeliği",
+      "frostpine-item-4-11_name_tr": "Süs seti",
+      "frostpine-item-4-12_name_tr": "Süslenmiş Noel ağacı",
+      "frostpine-producer-5_name_tr": "Oyuncak Atölyesi",
+      "frostpine-item-5-1_name_tr": "Ahşap parça",
+      "frostpine-item-5-2_name_tr": "Tekerlek seti",
+      "frostpine-item-5-3_name_tr": "Oyuncak araba",
+      "frostpine-item-5-4_name_tr": "Oyuncak vagon",
+      "frostpine-item-5-5_name_tr": "Lokomotif",
+      "frostpine-item-5-6_name_tr": "Oyuncak tren",
+      "frostpine-item-5-7_name_tr": "Ray seti",
+      "frostpine-item-5-8_name_tr": "Tren istasyonu",
+      "frostpine-item-5-9_name_tr": "Kış tren seti",
+      "frostpine-item-5-10_name_tr": "Noel ekspresi",
+      "city1_name_tr": "Yeşildere",
+      "city2_name_tr": "Şekerpınar",
+      "city3_name_tr": "Mavikoy",
+      "city4_name_tr": "Demirocak",
       "collection1_name_tr": "Tahıl ve ekmek",
       "collection2_name_tr": "Sebze hasadı",
       "collection3_name_tr": "Balıkçılık",
@@ -316,7 +371,7 @@
       "city3_map_role_tr": "Balıkçılık · Marangozluk",
       "title15_name_tr": "Tarla Kâşifi",
       "title16_name_tr": "Fırın Dostu",
-      "title17_name_tr": "Belenyaka Gezgini",
+      "title17_name_tr": "Yeşildere Gezgini",
       "achievement1_name_tr": "İlk Işık",
       "achievement1_description_tr": "İlk ilanını teslim et. Gezgin sandığını aç.",
       "achievement2_name_tr": "İki Tezgâh",
@@ -327,14 +382,14 @@
       "achievement4_description_tr": "Somun ekmeği ilk kez keşfet.",
       "achievement5_name_tr": "Gezginin Kesesi",
       "achievement5_description_tr": "On farklı ürün keşfet.",
-      "achievement6_name_tr": "Belenyaka Hatırası",
-      "achievement6_description_tr": "Belenyaka’nın altı başlangıç ilanını teslim et.",
+      "achievement6_name_tr": "Yeşildere Hatırası",
+      "achievement6_description_tr": "Yeşildere’nın altı başlangıç ilanını teslim et.",
       "achievement7_name_tr": "Pastanenin Daveti",
-      "achievement7_description_tr": "Badınca’da ilk başlangıç ilanını teslim et.",
+      "achievement7_description_tr": "Şekerpınar’da ilk başlangıç ilanını teslim et.",
       "achievement8_name_tr": "Tatlı Koleksiyon",
-      "achievement8_description_tr": "Badınca’da sekiz farklı ürün keşfet.",
+      "achievement8_description_tr": "Şekerpınar’da sekiz farklı ürün keşfet.",
       "achievement9_name_tr": "Ustanın İmzası",
-      "achievement9_description_tr": "Badınca’da dört üretici aç.",
+      "achievement9_description_tr": "Şekerpınar’da dört üretici aç.",
       "achievement10_name_tr": "İlk Ağ",
       "achievement10_description_tr": "Şehir açıldığında koşulları belli olacak.",
       "achievement11_name_tr": "Ahşabın Dili",
@@ -424,13 +479,26 @@
   },
   "cities": [
     {
-      "id": "city1",
+      "id": "city6",
       "order": 1,
-      "name_key": "city1_name_tr",
-      "theme": "Ekin, değirmen ve fırın",
+      "name_key": "city6_name_tr",
+      "theme": "Kar ve Noel",
       "status": "Onaylı",
       "unlock_level": 1,
       "unlock_level_status": "Başlangıç",
+      "profession_ids": [
+        "frostpine-decorator",
+        "frostpine-maker"
+      ]
+    },
+    {
+      "id": "city1",
+      "order": 2,
+      "name_key": "city1_name_tr",
+      "theme": "Ekin, değirmen ve fırın",
+      "status": "Onaylı",
+      "unlock_level": 4,
+      "unlock_level_status": "Oyun eşiği",
       "profession_ids": [
         "profession1",
         "profession2"
@@ -438,24 +506,24 @@
     },
     {
       "id": "city2",
-      "order": 2,
+      "order": 3,
       "name_key": "city2_name_tr",
       "theme": "İleri Baker içeriği, bakery ve pastalar",
       "status": "Onaylı",
       "unlock_level": 8,
-      "unlock_level_status": "Kullanıcının örnek eşiği; denge taslağı",
+      "unlock_level_status": "Oyun eşiği",
       "profession_ids": [
         "profession2"
       ]
     },
     {
       "id": "city3",
-      "order": 3,
+      "order": 4,
       "name_key": "city3_name_tr",
       "theme": "Balıkçılık ve marangozluk (carpentry); odunculuk giriş zinciri",
       "status": "Onaylı",
       "unlock_level": 15,
-      "unlock_level_status": "Kullanıcının örnek eşiği; denge taslağı",
+      "unlock_level_status": "Oyun eşiği",
       "profession_ids": [
         "profession3",
         "profession4"
@@ -463,12 +531,21 @@
     },
     {
       "id": "city4",
-      "order": 4,
+      "order": 5,
       "name_key": "city4_name_tr",
       "theme": "Madencilik ve demircilik",
-      "status": "Sıra önerisi",
-      "unlock_level": null,
-      "unlock_level_status": "Belirlenecek"
+      "status": "Onaylı",
+      "unlock_level": 24,
+      "unlock_level_status": "Oyun eşiği"
+    },
+    {
+      "id": "city5",
+      "name_key": "city5_name_tr",
+      "theme": "Terzilik ve ticaret",
+      "order": 6,
+      "status": "Onaylı",
+      "unlock_level": 33,
+      "unlock_level_status": "Oyun eşiği"
     }
   ],
   "collections": [
@@ -3516,9 +3593,11 @@
         "item281",
         "item282"
       ]
-    ]
+    ],
+    "city6": [["frostpine-producer-1", "frostpine-item-1-1", "frostpine-item-1-2", "frostpine-item-1-3", "frostpine-item-1-4", "frostpine-item-1-5", "frostpine-item-1-6", "frostpine-item-1-7"], ["frostpine-producer-2", "frostpine-item-2-1", "frostpine-item-2-2", "frostpine-item-2-3", "frostpine-item-2-4", "frostpine-item-2-5", "frostpine-item-2-6", "frostpine-item-2-7", "frostpine-item-2-8", "frostpine-item-2-9"], ["frostpine-producer-3", "frostpine-item-3-1", "frostpine-item-3-2", "frostpine-item-3-3", "frostpine-item-3-4", "frostpine-item-3-5", "frostpine-item-3-6", "frostpine-item-3-7", "frostpine-item-3-8"], ["frostpine-producer-4", "frostpine-item-4-1", "frostpine-item-4-2", "frostpine-item-4-3", "frostpine-item-4-4", "frostpine-item-4-5", "frostpine-item-4-6", "frostpine-item-4-7", "frostpine-item-4-8", "frostpine-item-4-9", "frostpine-item-4-10", "frostpine-item-4-11", "frostpine-item-4-12"], ["frostpine-producer-5", "frostpine-item-5-1", "frostpine-item-5-2", "frostpine-item-5-3", "frostpine-item-5-4", "frostpine-item-5-5", "frostpine-item-5-6", "frostpine-item-5-7", "frostpine-item-5-8", "frostpine-item-5-9", "frostpine-item-5-10"]]
   },
   "city_specialties": [
+    {"city_id": "city6", "combo_id": "frostpine-winter-artisan", "professions": [{"id": "frostpine-decorator", "producer_ids": ["frostpine-producer-1", "frostpine-producer-3", "frostpine-producer-4"]}, {"id": "frostpine-maker", "producer_ids": ["frostpine-producer-2", "frostpine-producer-5"]}]},
     {
       "city_id": "city1",
       "combo_id": "combo1",
@@ -3626,35 +3705,36 @@
     {"id": "rank6", "target": 300, "reward": {"gold": 650, "gems": 5}}
   ],
   "city_economy": [
+    {"id":"city6","level":1,"gold":0,"enabled":true},
     {
       "id": "city1",
-      "level": 1,
-      "gold": 0,
+      "level": 4,
+      "gold": 400,
       "enabled": true
     },
     {
       "id": "city2",
       "level": 8,
-      "gold": 6000,
+      "gold": 4000,
       "enabled": true
     },
     {
       "id": "city3",
       "level": 15,
-      "gold": 18000,
-      "enabled": false
+      "gold": 10500,
+      "enabled": true
     },
     {
       "id": "city4",
       "level": 24,
-      "gold": 30000,
-      "enabled": false
+      "gold": 19000,
+      "enabled": true
     },
     {
       "id": "city5",
       "level": 33,
-      "gold": 48000,
-      "enabled": false
+      "gold": 30000,
+      "enabled": true
     }
   ]
 }

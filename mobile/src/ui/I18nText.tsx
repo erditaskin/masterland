@@ -8,6 +8,10 @@ export function I18nText({ children, ...props }: TextProps) {
     languageStore.subscribe,
     languageStore.get,
   );
+  const parts = Children.toArray(children);
+  if (parts.every((part) => typeof part === "string" || typeof part === "number")) {
+    return <Text {...props}>{displayText(parts.join(""), language)}</Text>;
+  }
   return (
     <Text {...props}>
       {Children.map(children, (child) =>

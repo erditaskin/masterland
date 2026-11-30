@@ -6,7 +6,7 @@ export function visualReviewCity(
 ): string | null {
   if (!testMode || channel !== "local" || !url) return null;
   return (
-    /^masterland:\/\/city-theme-review\/(city[1-5])$/.exec(url)?.[1] ?? null
+    /^masterland:\/\/city-theme-review\/(city[1-6])$/.exec(url)?.[1] ?? null
   );
 }
 

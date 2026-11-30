@@ -1,6 +1,8 @@
 import { Pressable, View } from "react-native";
 import {
   productionPlan,
+  productionLock,
+  productionMastery,
   productionPowerCosts,
   type Save,
   type Action,
@@ -9,6 +11,7 @@ import {
 } from "../game/engine";
 import { Button, Label } from "./Controls";
 import { StatusIcon } from "./StatusIcon";
+import { accountText as tx } from "../i18n/locale";
 import { colors } from "./theme";
 export interface PowerAnchor {
   index: number;
@@ -37,7 +40,7 @@ export function PowerMenu({
 }) {
   const p = producers[anchor.index]!,
     selected = productionPlan(save, p).selected;
-  const menuWidth = 119,
+  const menuWidth = 140,
     menuHeight = 270;
   const right = anchor.x + anchor.width + 6 + menuWidth <= width - 8;
   const left = Math.max(
@@ -48,6 +51,7 @@ export function PowerMenu({
     ),
   );
   const top = Math.max(28, Math.min(anchor.y, height - menuHeight - 65));
+  const mastery = productionMastery(save);
   const tones = ["#31506d", "#276c55", "#67488c", "#9b6519"];
   return (
     <>
@@ -108,16 +112,25 @@ export function PowerMenu({
           color="#cad9e2"
           style={{ textAlign: "center", marginBottom: 5 }}
         >
-          2x–8x: 100 üzeri enerji
+          {tx("Üretim gücü", "Production power")}
         </Label>
         {[1, 2, 3, 4].map((mode) => {
-          const locked =
-            mode > 1 && !save.discoveries.includes(p.products[mode - 1]!.id);
+          const locked = productionLock(save, p, mode);
+          if (locked === "unavailable") return null;
+          const reason = locked === "discovery" ? tx("Önce ürünü keşfet", "Discover item first")
+            : locked === "mastery" ? (() => {
+              const pending = mastery.slice(0, mode - 1).find((rule) => !rule.unlocked);
+              return pending?.missing.length
+                ? tx(`Ürün seviyeleri: ${pending.missing.join(", ")}`, `Item levels: ${pending.missing.join(", ")}`)
+                : tx("Ustalık veya 100+ enerji", "Mastery or >100 energy");
+            })()
+            : locked === "energy" ? tx("Enerji yetersiz", "Not enough energy") : null;
           return (
             <Button
               key={mode}
               testID={`power-${mode}`}
-              label={`${productionPowerCosts[mode - 1]}x, ${productionPowerCosts[mode - 1]} enerji${locked ? ", ürün alanı kilitli" : ""}`}
+              label={`${productionPowerCosts[mode - 1]}x, ${productionPowerCosts[mode - 1]} enerji${reason ? ", " + reason : ""}`}
+              disabled={!!locked}
               onPress={() => {
                 const r = dispatch({ type: "power", id: p.id, mode });
                 if (r?.kind === "tap") close();
@@ -145,7 +158,7 @@ export function PowerMenu({
                     {productionPowerCosts[mode - 1]}x
                   </Label>
                   <Label size={9} color={colors.goldLight}>
-                    {productionPowerCosts[mode - 1]} enerji
+                    {reason ?? tx(`${productionPowerCosts[mode - 1]} enerji`, `${productionPowerCosts[mode - 1]} energy`)}
                   </Label>
                 </View>
                 {locked ? (

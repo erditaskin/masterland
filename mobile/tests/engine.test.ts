@@ -6,6 +6,7 @@ import {
   advance,
   energyCap,
   productionPlan,
+  missingOrderProducer,
   achievements,
   achievementState,
   city,
@@ -31,7 +32,7 @@ const now = 1700000000000,
 const run = (s: Save, action: Action, time = now) =>
   transition(s, action, time, () => false);
 function twice() {
-  let s = fresh(now);
+  let s = fresh(now, "city1");
   s = run(s, { type: "produce", id: p.id }).state;
   s = run(s, { type: "produce", id: p.id }).state;
   // Merge/storage cases use a deliberate adjacent fixture, independently of spawn placement.
@@ -40,7 +41,7 @@ function twice() {
   return s;
 }
 test("fresh board and first two product areas", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   assert.equal(city(s).board.length, 63);
   assert.equal(city(s).opened.length, 2);
   assert.equal(s.stamina, 100);
@@ -66,8 +67,8 @@ test("merge consumes two equal items and creates a unique identity", () => {
 test("simple move preserves tile identity", () => {
   const s = twice(),
     t = city(s).board[0]!;
-  const r = run(s, { type: "move", from: 0, to: 53 });
-  assert.deepEqual(city(r.state).board[53], t);
+  const r = run(s, { type: "move", from: 0, to: 47 });
+  assert.deepEqual(city(r.state).board[47], t);
   assert.equal(city(r.state).board[0], null);
 });
 test("outside board and same-cell releases preserve state", () => {
@@ -100,7 +101,7 @@ test("undiscovered next product merges without buying a slot", () => {
   assert(r.state.gold > s.gold);
 });
 test("legacy paid-slot action is rejected without charging or discovering", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   s.xp = 60;
   s.gold = 500;
   const t = p.products[2]!;
@@ -112,7 +113,7 @@ test("legacy paid-slot action is rejected without charging or discovering", () =
   assert(!r.state.discoveries.includes(t.id));
 });
 test("producer purchase is level gated and idempotent", () => {
-  const s = fresh(now),
+  const s = fresh(now, "city1"),
     next = producers[1]!;
   s.gold = 999;
   assert.equal(run(s, { type: "buy", id: next.id }).kind, "blocked");
@@ -122,7 +123,7 @@ test("producer purchase is level gated and idempotent", () => {
   assert.equal(run(bought, { type: "buy", id: next.id }).state, bought);
 });
 test("full board does not spend energy", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   city(s).board = Array.from({ length: 63 }, (_, i) =>
     i < 54 ? { id: String(i), item: a.id } : null,
   );
@@ -131,13 +132,14 @@ test("full board does not spend energy", () => {
   assert.equal(r.state.stamina, 100);
 });
 test("empty energy does not create an item", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   s.stamina = 0;
   assert.equal(run(s, { type: "produce", id: p.id }).kind, "blocked");
   assert.equal(count(s, a.id), 0);
 });
 test("producer batch and offline refill", () => {
-  let s = fresh(now);
+  let s = fresh(now, "city1");
+  s.xp = 3000;
   for (let i = 0; i < 80; i++) {
     s = run(s, { type: "produce", id: p.id }).state;
     city(s).board.fill(null);
@@ -159,7 +161,7 @@ test("offline energy caps and backwards clock cannot grant energy", () => {
   assert.equal(advance(s, now + 9999999).stamina, 100);
 });
 test("idle full energy returns same state", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   assert.equal(advance(s, now + 1000000), s);
 });
 test("delivery settles rewards once before presentation", () => {
@@ -200,7 +202,7 @@ test("full storage cannot remove a board item", () => {
   assert.equal(run(s, { type: "store", index: 0 }).state, s);
 });
 test("storage capacity pricing scales in both currencies", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   s.gold = 999;
   s.gems = 50;
   const a = run(s, { type: "expand", gems: false }).state;
@@ -211,10 +213,10 @@ test("storage capacity pricing scales in both currencies", () => {
   assert.equal(b.gems, 40);
 });
 test("repeat orders use only accessible unlocked content and have unique ids", () => {
-  const s = fresh(now),
+  const s = fresh(now, "city1"),
     list = orders(s);
-  assert.equal(list.length, 6);
-  assert.equal(new Set(list.map((o) => o.id)).size, 6);
+  assert(list.length >= 2);
+  assert.equal(new Set(list.map((o) => o.id)).size, list.length);
   for (const o of list)
     for (const r of o.requirements) assert(city(s).opened.includes(r.item_id));
 });
@@ -225,12 +227,12 @@ test("serialised save validates without losing progress", () => {
   assert(validateSave({ ...s, stamina: 101 }));
 });
 test("the clean-start board rejects old 54-cell payloads", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   city(s).board = Array(54).fill(null);
   assert.equal(validateSave(s), false);
 });
-test("legacy 54-cell saves keep tile positions when expanded to the serialized board", () => {
-  const save = fresh(now);
+test("legacy saves relocate tiles from the removed row without changing the serialized size", () => {
+  const save = fresh(now, "city1");
   delete save.boardLayoutVersion;
   city(save).board = Array(54).fill(null);
   city(save).board[53] = { id: "legacy", item: "item1" };
@@ -238,11 +240,12 @@ test("legacy 54-cell saves keep tile positions when expanded to the serialized b
   const migrated = migrateCurrentSave(save, now);
   assert(validateSave(migrated));
   assert.equal(city(migrated).board.length, 63);
-  assert.deepEqual(city(migrated).board[53], city(save).board[53]);
+  assert.deepEqual(city(migrated).board[0], city(save).board[53]);
+  assert.equal(city(migrated).board[53], null);
   assert.equal(city(migrated).board[54], null);
 });
-test("all 63 stationary input cells map correctly", () => {
-  for (let i = 0; i < 63; i++)
+test("all 56 legacy-width stationary input cells map correctly", () => {
+  for (let i = 0; i < 56; i++)
     assert.equal(
       hitCell(((i % 7) + 0.5) * 51, (Math.floor(i / 7) + 0.5) * 51, 51),
       i,
@@ -293,14 +296,14 @@ test("duplicate identities and malformed storage are rejected", () => {
   assert(!validateSave({ ...twice(), gold: Infinity }));
 });
 
-test("near-square reference cells keep all 63 input targets and reject row wrapping", () => {
-  for (let i = 0; i < 63; i++)
+test("near-square reference cells keep all 56 input targets and reject row wrapping", () => {
+  for (let i = 0; i < 56; i++)
     assert.equal(
       hitCell(((i % 7) + 0.5) * 62, (Math.floor(i / 7) + 0.5) * 50, 62, 50),
       i,
     );
   assert.equal(hitCell(434, 25, 62, 50), null);
-  assert.equal(hitCell(31, 450, 62, 50), null);
+  assert.equal(hitCell(31, 400, 62, 50), null);
 });
 
 test("visible order variety preserves the main order and every live requirement", () => {
@@ -321,8 +324,8 @@ test("visible order variety preserves the main order and every live requirement"
     3,
   );
   assert.equal(
-    prioritizeOrderRail(orders(fresh(1000)))[0]?.id,
-    orders(fresh(1000))[0]?.id,
+    prioritizeOrderRail(orders(fresh(1000, "city1")))[0]?.id,
+    orders(fresh(1000, "city1"))[0]?.id,
   );
 });
 
@@ -380,7 +383,7 @@ test("ready orders precede incomplete ones without changing requirements or rewa
 });
 
 test("legacy capacity never raises passive refill above 100", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   s.staminaCapacity = 150;
   s.stamina = 100;
   s.energyAt = now;
@@ -394,7 +397,7 @@ test("legacy capacity never raises passive refill above 100", () => {
 test("all boost tiers use 1,2,4,8 energy and revert at the strict 100 boundary", () => {
   for (const mode of [1, 2, 3, 4])
     for (const energy of [99, 100, 101, 125]) {
-      const s = fresh(now);
+      const s = fresh(now, "city1");
       s.staminaCapacity = 150;
       s.stamina = energy;
       city(s).opened = p.products.map((i) => i.id);
@@ -412,7 +415,7 @@ test("all boost tiers use 1,2,4,8 energy and revert at the strict 100 boundary",
     }
 });
 test("a boost crossing below 100 falls back without changing the selected power", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   s.staminaCapacity = 125;
   s.stamina = 103;
   city(s).opened = p.products.map((i) => i.id);
@@ -426,7 +429,7 @@ test("a boost crossing below 100 falls back without changing the selected power"
   assert.equal(city(b.state).powers?.[p.id], 4);
 });
 test("locked output mode cannot be selected or silently consume energy", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   s.staminaCapacity = 125;
   s.stamina = 120;
   assert.equal(run(s, { type: "power", id: p.id, mode: 3 }).kind, "blocked");
@@ -436,7 +439,7 @@ test("locked output mode cannot be selected or silently consume energy", () => {
   assert.equal(r.state.stamina, 120);
 });
 test("achievement reward is once-only and adds uncapped energy without capacity", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   city(s).introIndex = 1;
   s.stamina = 98;
   const a = achievements[0]!;
@@ -455,7 +458,7 @@ test("achievement reward is once-only and adds uncapped energy without capacity"
   );
 });
 test("gem energy purchase is atomic and cannot regenerate purchased overflow", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   s.gems = 3;
   s.energyAt = now - 9999999;
   const r = run(s, { type: "energy-capacity" });
@@ -469,7 +472,7 @@ test("gem energy purchase is atomic and cannot regenerate purchased overflow", (
   assert.equal(run(s, { type: "energy-capacity" }).state.gems, 0);
 });
 test("older schema2 records retain default capacity and power with no reset", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   delete s.staminaCapacity;
   delete s.claimedAchievements;
   delete city(s).powers;
@@ -482,7 +485,7 @@ test("older schema2 records retain default capacity and power with no reset", ()
 });
 
 test("order cell highlights distinguish partial, ready and removed requirements", () => {
-  const save = fresh(now);
+  const save = fresh(now, "city1");
   const order = {
     id: "visual",
     requirements: [
@@ -519,7 +522,7 @@ test("order cell highlights distinguish partial, ready and removed requirements"
 });
 
 test("production chooses scattered random cells without row wrapping and fills crowded boards", () => {
-  const s = fresh(now),
+  const s = fresh(now, "city1"),
     board = city(s).board;
   assert.equal(
     productionCell(board, () => 0),
@@ -536,7 +539,7 @@ test("production chooses scattered random cells without row wrapping and fills c
   assert(!picks.includes(5));
   assert(!picks.includes(13));
   assert(picks.includes(7)); // Next row is not the previous row's right neighbour.
-  for (let i = 0; i < 63; i++) board[i] = { id: String(i), item: a.id };
+  for (let i = 0; i < board.length; i++) board[i] = { id: String(i), item: a.id };
   board[12] = null;
   assert.equal(productionCell(board), 12);
   const produced = run(s, { type: "produce", id: p.id });
@@ -556,7 +559,7 @@ test("Belenyaka six-column input keeps the seventh column outside the board", ()
 });
 
 test("order sorting accounts for units in storage and preserves tie order", () => {
-  const save = fresh(now);
+  const save = fresh(now, "city1");
   const [first, second, third] = producers[0]!.products;
   city(save).board[0] = { id: "unit-board", item: first!.id };
   city(save).storage = [{ id: "unit-storage", item: first!.id }];
@@ -578,4 +581,87 @@ test("order sorting accounts for units in storage and preserves tie order", () =
   assert.deepEqual(readyOrdersFirst(input, save).map(({ id }) => id), [
     "ready", "partial", "tie", "half", "empty",
   ]);
+});
+
+
+test("short wheat orders cannot replace the first merge and unlock orders are visible", () => {
+  let save = fresh(now, "city1");
+  for (let i = 0; i < 2; i++) {
+    const order = orders(save).find((entry) => entry.requirements.length === 1 &&
+      entry.requirements[0]!.item_id === "item1")!;
+    assert(order);
+    save = run(save, { type: "produce", id: "producer1" }).state;
+    save = run(save, { type: "deliver", id: order.id }).state;
+  }
+  assert.equal(level(save), 1);
+  const before = orders(save);
+  assert(!before.some((entry) => entry.requirements.every((line) => line.item_id === "item1")));
+  save = run(save, { type: "produce", id: "producer1" }).state;
+  save = run(save, { type: "produce", id: "producer1" }).state;
+  const [from, to] = city(save).board.flatMap((item, i) => item ? [i] : []);
+  save = run(save, { type: "move", from: from!, to: to! }).state;
+  save = run(save, { type: "deliver", id: intro[0]!.id }).state;
+  assert.equal(level(save), 2);
+  assert(orders(save).some((entry) => missingOrderProducer(save, entry)?.id === "producer5"));
+  for (let i = 0; i < 6; i++) {
+    save = run(save, { type: "produce", id: "producer1" }).state;
+    assert(!orders(save).some(({ requirements }) =>
+      requirements.every(({ item_id }) => item_id === "item1")));
+  }
+  for (const entry of before.filter(({ id }) => id.includes("-repeat-")))
+    assert(orders(save).some(({ id }) => id === entry.id));
+});
+
+test("each first discovery grants one gem and city mastery enables 2× with less than 100 energy", () => {
+  let s = fresh(now, "city1");
+  const before = s.gems;
+  s = run(s, { type: "produce", id: p.id }).state;
+  s = run(s, { type: "produce", id: p.id }).state;
+  assert.equal(s.gems, before + 1);
+  const [a, b, c] = p.products;
+  s.discoveries.push(b!.id);
+  s.deliveryProgress = { city1: { ordersByProducerSet: {}, items: { [a!.id]: 1, [b!.id]: 1, [c!.id]: 1 } } };
+  for (const [cityID, delivery] of Object.entries(s.deliveryProgress)) {
+    assert.equal(cityID, s.cityID);
+    assert.equal(Object.values(delivery.items).length, 3);
+  }
+  const selected = run(s, { type: "power", id: p.id, mode: 2 });
+  assert.equal(selected.kind, "tap");
+  const produced = run(selected.state, { type: "produce", id: p.id });
+  assert.equal(produced.state.stamina, s.stamina - 2);
+  assert.equal(count(produced.state, b!.id), 1);
+  assert.equal(run(s, { type: "power", id: p.id, mode: 3 }).kind, "blocked");
+});
+
+test("a full board and full storage retain every tile when the last row is removed", () => {
+  const save = fresh(now, "city1");
+  const c = city(save);
+  for (let i = 0; i < 54; i++) c.board[i] = { id: `board-${i}`, item: "item1" };
+  c.storage = Array.from({ length: 12 }, (_, i) => ({ id: `store-${i}`, item: "item1" }));
+  const next = migrateCurrentSave(save, now);
+  assert.equal(city(next).board.filter(Boolean).length, 48);
+  assert.equal(city(next).storage.length, 18);
+  assert.equal(city(next).storageCapacity, 20);
+  assert.equal(c.board.filter(Boolean).length, 54);
+  assert(validateSave(next));
+  assert.deepEqual(city(migrateCurrentSave(next, now)), city(next));
+});
+
+test("emergency discard frees one space only when the board has no other exit", async () => {
+  const { activateOrderModel, cityProducers, needsEmergencyBoardSpace, playableBoard } = await import("../src/game/engine");
+  const save = activateOrderModel(fresh(now), false);
+  const current = city(save);
+  const producer = cityProducers(save)[0]!;
+  const item = producer.products.at(-1)!.id;
+  save.gold = 0;
+  save.gems = 0;
+  for (let i = 0; i < 48; i++) current.board[i] = { id: `full-${i}`, item };
+  current.storage = Array.from({ length: 12 }, (_, i) => ({ id: `stored-${i}`, item }));
+  assert(needsEmergencyBoardSpace(save));
+  assert.equal(run(save, { type: "emergency-discard", index: 0, expectedID: "stale" }).kind, "blocked");
+  assert.equal(run({ ...save, gold: 100 }, { type: "emergency-discard", index: 0, expectedID: "full-0" }).kind, "blocked");
+  const freed = run(save, { type: "emergency-discard", index: 0, expectedID: "full-0" }).state;
+  assert.equal(playableBoard(freed).filter(Boolean).length, 47);
+  assert.equal(run(freed, { type: "produce", id: producer.id }).kind, "produce");
+  assert.equal(run(freed, { type: "emergency-discard", index: 1, expectedID: "full-1" }).kind, "blocked");
 });

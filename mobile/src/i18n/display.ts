@@ -29,7 +29,7 @@ export function displayText(
     return source;
   const cached = cache.get(source);
   if (cached !== undefined) return cached;
-  let value = source.replace(/\s+/g, " ");
+  let value = source;
   value = value
     .replace(/(\d+)\.\s*seviyede açılacak\./g, "Unlocks at level $1.")
     .replace(/(\d+)\. seviye gerekiyor\./g, "Requires level $1.")
@@ -40,8 +40,8 @@ export function displayText(
     .replace(/([\d.,]+) elmas gerekiyor\./g, "Requires $1 gems.")
     .replace(/([\d.,]+) altınla şehri aç/g, "Unlock city for $1 gold")
     .replace(/([\d.,]+) altınla aç/g, "Unlock for $1 gold");
-  const exact = phrases[value.trim()];
-  if (exact) value = value.replace(value.trim(), exact);
+  const exact = phrases[value.trim().replace(/\s+/g, " ")];
+  if (exact) value = exact;
   else
     for (const { expression, target } of replacements)
       value = value.replace(expression, () => target);

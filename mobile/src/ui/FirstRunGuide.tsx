@@ -3,11 +3,12 @@ import { GuideSpotlight, type FocusRect } from "./GuideSpotlight";
 import { View } from "react-native";
 import Animated, { FadeIn, SlideInLeft } from "react-native-reanimated";
 import { accountText as tx } from "../i18n/locale";
-import type { Action, Save } from "../game/engine";
+import { name, type Action, type Save } from "../game/engine";
 import { ModalCard } from "./ModalCard";
 import { ActionButton, Button, Label } from "./Controls";
 
 export function FirstRunGuide({
+  cityID,
   step,
   gift,
   powerHint,
@@ -20,8 +21,10 @@ export function FirstRunGuide({
   waitingForPair,
   waitingForOrder,
   orderNeedsWheat,
+  frostpineLesson,
   practice,
 }: {
+  cityID: string;
   step: Save["onboarding"];
   gift: boolean;
   powerHint: boolean;
@@ -32,6 +35,7 @@ export function FirstRunGuide({
   waitingForPair: boolean;
   waitingForOrder: boolean;
   orderNeedsWheat: boolean;
+  frostpineLesson?: "unlock" | "spice" | "deliver" | "pair";
   dispatch: (action: Action) => unknown;
   openEnergy: () => void;
   openAccount: () => void;
@@ -41,13 +45,13 @@ export function FirstRunGuide({
   const modal = gift || step === "welcome" || step === "energy";
   const lessons = {
     produce: tx(
-      "İlk ürününü çıkarmak için tarlaya dokun.",
-      "Tap the field to produce your first item.",
+      "İlk ürününü çıkarmak için ilk üreticiye dokun.",
+      "Tap the first producer to produce your first item.",
     ),
     merge: waitingForPair
       ? tx(
-          "Eşini çıkarmak için tarlaya tekrar dokun.",
-          "Tap the field again to make a matching item.",
+          "Eşini çıkarmak için ilk üreticiye tekrar dokun.",
+          "Tap the first producer again to make a matching item.",
         )
       : tx(
           "Aydınlatılan iki üründen birini eşine sürükle.",
@@ -56,8 +60,8 @@ export function FirstRunGuide({
     deliver: waitingForOrder
       ? orderNeedsWheat
         ? tx(
-            "Sipariş için bir buğday daha üret.",
-            "Produce one more wheat to fill the order.",
+            "Sipariş için bir ürün daha üret.",
+            "Produce one more item to fill the order.",
           )
         : tx(
             "Bir sipariş seç. Eksik ürünleri üret veya birleştir.",
@@ -68,12 +72,18 @@ export function FirstRunGuide({
           "Tap a green order card to collect your reward.",
         ),
   };
+  const frostpineLessons = {
+    unlock: tx("Zencefilli Fırın’a dokun ve kazandığın altınla aç.", "Tap the Gingerbread Bakery and unlock it with your gold."),
+    spice: tx("Fırına dokunup baharat karışımı üret.", "Tap the bakery to make a spice mix."),
+    deliver: tx("Baharatı teslim et ve fırını siparişlerine kat.", "Deliver the spice mix to bring the bakery into your orders."),
+    pair: tx("Bu sipariş için iki kar topu üret ve ikisini de olduğu gibi teslim et.", "Make two snowballs and deliver them as they are."),
+  };
   const portrait = !gift && !powerHint;
   const compact = !modal;
   const title = gift
     ? tx("Durma, bu bizden!", "Keep going, this one's on us!")
     : step === "welcome"
-      ? tx("Belenyaka’ya hoş geldin!", "Welcome to Belenyaka!")
+      ? tx(`Şehrine hoş geldin, ${name(cityID)} seni bekliyor!`, `Welcome to ${name(cityID)}!`)
       : step === "energy"
         ? tx("Enerjini takip et", "Keep an eye on energy")
         : null;
@@ -141,8 +151,8 @@ export function FirstRunGuide({
                   ? tx("+100 ücretsiz enerji", "+100 free energy")
                   : step === "welcome"
                     ? tx(
-                        "Üret, birleştir ve ilk siparişini teslim et.",
-                        "Produce, merge, and deliver your first order.",
+                        "İlk siparişimizi bir kar topuyla hazırlayalım.",
+                        "Let’s fill our first order with a snowball.",
                       )
                     : step === "energy"
                       ? tx(
@@ -151,11 +161,11 @@ export function FirstRunGuide({
                         )
                       : powerHint
                         ? tx(
-                            "100 üzeri enerjide üreticiye basılı tut. Keşfettiğin ürünler için 2×, 4× veya 8× gücü seç.",
-                            "Above 100 energy, hold a producer to choose 2×, 4×, or 8× for discovered items.",
+                            "Güç menüsü için ilk üreticiye basılı tut. Ustalıkla yüksek güçleri 100 enerjinin altında da kullanabilirsin.",
+                            "Hold the first producer to open its power menu. Complete city mastery to use higher modes below 100 energy.",
                           )
                         : step && step !== "done"
-                          ? lessons[step]
+                          ? frostpineLesson ? frostpineLessons[frostpineLesson] : lessons[step]
                           : ""}
               </Label>
             </View>
@@ -179,7 +189,7 @@ export function FirstRunGuide({
             />
           ) : powerHint ? (
             <ActionButton
-              text={tx("Anladım", "Got it")}
+              text={tx("Geç", "Skip")}
               onPress={() => dispatch({ type: "power-hint-seen" })}
             />
           ) : (

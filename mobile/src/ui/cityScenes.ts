@@ -8,7 +8,7 @@ export const cityScenes = Object.fromEntries(
 );
 export const upcomingCities = [
   { reference: "Yew", tr: "Yelepınar", en: "Manespring" },
-  { reference: "Moonglow", tr: "Hilalkapı", en: "Moongate" },
+  { reference: "Moonglow", tr: "Yıldızkapı", en: "Stargate" },
   { reference: "Wind", tr: "Yeraltı", en: "Undercity" },
   { reference: "Trinsic", tr: "Gümüşhisar", en: "Silverhold" },
   { reference: "Jhelom", tr: "Çelikova", en: "Steelvale" },
@@ -17,5 +17,5 @@ export const upcomingCities = [
   { reference: "Nujel'm", tr: "Sedefyaka", en: "Pearlshore" },
   { reference: "Delucia", tr: "Karayonca", en: "Darkclover" },
   { reference: "Papua", tr: "Sazlıdere", en: "Reedmire" },
-  { reference: "Magincia", tr: "Rünyaka", en: "Runeshore" },
+  { reference: "Magincia", tr: "Tılsımada", en: "Charmisle" },
 ];

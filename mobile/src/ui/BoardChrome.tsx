@@ -1,11 +1,16 @@
+import type { SharedValue } from "react-native-reanimated";
+import { ProducerActivity, useProducerActivityClock } from "./ProducerActivity";
 import { orderProgress, fulfilledRequirementColor, fulfilledRequirementBorder } from "../game/orderProgress";
 import { memo, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { PixelRatio, ScrollView, View, type ImageSourcePropType } from "react-native";
 import {
   city,
   cityProducers,
-  level,
+  producerAccessLevel,
+  producerRequiredLevel,
+  producerUnlockCost,
   name,
+  playableBoard,
   productionPlan,
   producerCatalog as producers,
   type Action,
@@ -27,10 +32,11 @@ import {
 import { MaterialPlaque, MaterialTray } from "./DesignMaterial";
 import { PaperCard } from "./PagePrimitives";
 import { itemArtwork } from "./Art";
+import { accountText } from "../i18n/locale";
 import { StatusIcon } from "./StatusIcon";
 import { ProducerButton } from "./ProducerButton";
 import { approvedDesignRect, approvedLayout } from "./layout";
-import { ChromeSprite } from "./GameChrome";
+import { CityAchievementBadge, ChromeSprite } from "./GameChrome";
 import havenBounds from "../../assets/art/haven-items-v1-bounds.json";
 import { useCityTheme } from "./CityThemeProvider";
 import {
@@ -39,7 +45,7 @@ import {
   producerFaceRect,
   producerTileMetrics,
 } from "./belenyakaLayout";
-import { standardArtForCity } from "./standardCityArt";
+import { frostpineWinterArt, standardArtForCity } from "./standardCityArt";
 import { cityArt } from "./cityArt";
 import type { Page } from "./Pages";
 import type { PowerAnchor } from "./PowerMenu";
@@ -105,8 +111,16 @@ function ProductionTile({
   dispatch,
   open,
   onPowerOpen,
+  activityClock,
+  slot,
+  reduced,
+  canProduce,
 }: {
   p: Producer;
+  activityClock: SharedValue<number>;
+  slot: number;
+  reduced: boolean;
+  canProduce: boolean;
   face?: ImageSourcePropType;
   rect: DesignRect;
   save: Save;
@@ -140,9 +154,9 @@ function ProductionTile({
     index = producers.indexOf(p);
   const details = () => open({ kind: "producer", index });
   const label = !owned
-    ? level(save) < p.level
-      ? `Lv.${p.level}`
-      : `${p.price} altın`
+    ? producerAccessLevel(save) < producerRequiredLevel(save, p)
+      ? accountText(`Şehir ${producerRequiredLevel(save, p)}`, `Town ${producerRequiredLevel(save, p)}`)
+      : `${producerUnlockCost(save, p)} altın`
     : seconds
       ? `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`
       : `${plan.cost} enerji`;
@@ -271,10 +285,16 @@ function ProductionTile({
         />
       )}
       {owned && (
-        <DesignText rect={[x + w * 0.60, y + 4, w * 0.36, 34]}
-          size={23} fit bold align="center" color="#fff0c2" accessible={false}>
-          {`${plan.cost}×`}
-        </DesignText>
+        <>
+          <DesignSurface rect={[x + w * 0.61, y + 6, w * 0.34, 35]} fill="#163749" stroke="#d8ae58" radius={12} line={2} />
+          <DesignText rect={[x + w * 0.61, y + 6, w * 0.34, 35]}
+            size={24} fit bold align="center" color="#fff0c2" accessible={false}>
+            {`${plan.cost}×`}
+          </DesignText>
+        </>
+      )}
+      {owned && (seconds > 0 || canProduce) && (
+        <ProducerActivity clock={activityClock} rect={rect} slot={slot} resting={seconds > 0} reduced={reduced} />
       )}
       <View
         ref={anchor}
@@ -283,7 +303,7 @@ function ProductionTile({
       >
         <ProducerButton
           testID={p.id}
-          label={`${p.name}, ${label}, güç için basılı tut`}
+          label={`${p.name}, ${label}, ${plan.cost}×, güç için basılı tut`}
           style={{ flex: 1 }}
           onPress={() =>
             !owned || seconds
@@ -308,16 +328,19 @@ function ProductionTile({
 }
 
 export const BoardChrome = memo(function BoardChrome({
+  language,
   width,
   height,
   top = 0,
   producerOffset = 0,
   save,
-  orders,
+  progress,
+  guideTarget,
   dispatch,
   open,
   onPowerOpen,
   onDeliver,
+  reduced,
 }: {
   language: string;
   width: number;
@@ -325,14 +348,15 @@ export const BoardChrome = memo(function BoardChrome({
   top?: number;
   producerOffset?: number;
   save: Save;
-  orders: Order[];
+  progress: ReturnType<typeof orderProgress>;
+  guideTarget?: { id: string };
   dispatch: (a: Action) => void;
   open: (page: Page) => void;
   onPowerOpen: (anchor: PowerAnchor) => void;
   onDeliver: (id: string) => void;
+  reduced: boolean;
 }) {
   const orderScroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const progress = useMemo(() => orderProgress(orders, save), [orders, save]);
   const readyIDs = useMemo(
     () => new Set(progress.filter(({ ready }) => ready).map(({ order }) => order.id)),
     [progress],
@@ -345,6 +369,18 @@ export const BoardChrome = memo(function BoardChrome({
   }, [readyIDs, save.onboarding]);
   const scale = width / 1206,
     cityList = cityProducers(save);
+  const currentCity = city(save);
+  const now = Date.now();
+  const hasSpace = playableBoard(save).includes(null);
+  const readyProducers = cityList.map((producer) => {
+    if (!hasSpace || !currentCity.owned.includes(producer.id)) return false;
+    const plan = productionPlan(save, producer);
+    return !!plan.product && save.stamina >= plan.cost &&
+      (plan.product.tier === 1 || save.discoveries.includes(plan.product.id));
+  });
+  const anyReady = readyProducers.some((ready, index) =>
+    ready && (currentCity.batches[cityList[index]!.id]?.readyAt ?? 0) <= now);
+  const activityClock = useProducerActivityClock(anyReady, reduced);
   const theme = useCityTheme();
   const r = (box: readonly number[]) => approvedDesignRect(box, width, height);
   const standardArt = standardArtForCity(theme.id);
@@ -368,18 +404,31 @@ export const BoardChrome = memo(function BoardChrome({
   const orderRail = standardArt
     ? b(belenyakaLayout.orders)
     : r(approvedLayout.orders);
-  const filter = standardArt
-    ? b(belenyakaLayout.filter)
-    : r(approvedLayout.order_filter);
-  const heading = standardArt
-    ? b(belenyakaLayout.heading)
-    : r(approvedLayout.city_heading);
-  const account = standardArt
-    ? b(belenyakaLayout.profile)
-    : r(approvedLayout.account);
+  const headerFrame = standardArt ? b(belenyakaLayout.upperPanel) : orderRail;
+  const buttonTemplate = standardArt ? b(belenyakaLayout.filter) : r(approvedLayout.order_filter);
+  const headingTemplate = standardArt ? b(belenyakaLayout.heading) : r(approvedLayout.city_heading);
+  const [frameX, , frameWidth] = headerFrame;
+  const [, headingY, headingWidth, headingHeight] = headingTemplate;
+  const [buttonX, , buttonWidth, buttonHeight] = buttonTemplate;
+  const inset = Math.max(0, buttonX - frameX - (standardArt ? 22 : 0));
+  const buttonY = headingY + (headingHeight - buttonHeight) / 2;
+  const heading: DesignRect = [frameX + (frameWidth - headingWidth) / 2, headingY, headingWidth, headingHeight];
+  const collectionButton: DesignRect = [frameX + inset, buttonY, buttonWidth, buttonHeight];
+  const cityBadgeRect: DesignRect = [frameX + frameWidth - inset - buttonWidth, buttonY, buttonWidth, buttonHeight];
+  const collectionLabel = language === "en" ? "Collection" : "Koleksiyon";
   const orderGap = standardArt ? 8 : 18;
   const seamOverlap = 2 / (PixelRatio.get() * scale);
   const orderUnit = (orderRail[2] - 2 * orderGap) / 3.75;
+  const cardWidth = (order: Order) => standardArt
+    ? orderUnit * (1 + 0.25 * Math.max(0, order.requirements.length - 1))
+    : (orderRail[2] - 36) / 3 + Math.max(0, order.requirements.length - 1) * 120;
+  useEffect(() => {
+    if (!guideTarget) return;
+    const target = progress.findIndex(({ order }) => order.id === guideTarget.id);
+    if (target < 0) return;
+    const x = progress.slice(0, target).reduce((offset, { order }) => offset + cardWidth(order) + orderGap, 0);
+    orderScroll.current?.scrollTo({ x: x * scale, animated: !reduced });
+  }, [guideTarget]);
   const {
     inset: tileInset,
     gap: tileGap,
@@ -393,6 +442,10 @@ export const BoardChrome = memo(function BoardChrome({
         <ProductionTile
           key={p.id}
           p={p}
+          activityClock={activityClock}
+          slot={i}
+          reduced={reduced}
+          canProduce={readyProducers[i] ?? false}
           face={standardArt ? standardArt.producers[i] : undefined}
           rect={[
             tileInset + i * (tileWidth + tileGap),
@@ -417,8 +470,14 @@ export const BoardChrome = memo(function BoardChrome({
         {standardArt && (
           <DesignImage
             source={standardArt.upperPanel}
-            rect={b(belenyakaLayout.upperPanel)}
+            rect={headerFrame}
           />
+        )}
+        {save.cityID === "city6" && (
+          <>
+            <DesignImage source={frostpineWinterArt.headerSnowman}
+              rect={[frameX + frameWidth - 370, headerFrame[1] - 109, 350, 141]} fit />
+          </>
         )}
         {standardArt ? (
           <>
@@ -439,35 +498,35 @@ export const BoardChrome = memo(function BoardChrome({
         )}
         {standardArt ? (
           <>
-            <DesignImage source={standardArt.filter} rect={filter} />
+            <DesignImage source={standardArt.filter} rect={collectionButton} />
             <DesignText
-              rect={filter}
-              size={39}
+              rect={collectionButton}
+              size={29}
               bold
               color="#fff0d5"
               align="center"
               fit
             >
-              Tümü ⌄
+              {collectionLabel}
             </DesignText>
             <DesignBox
               rect={[
-                filter[0],
-                filter[1] - (Math.max(132, filter[3]) - filter[3]) / 2,
-                filter[2],
-                Math.max(132, filter[3]),
+                collectionButton[0],
+                collectionButton[1] - (Math.max(132, collectionButton[3]) - collectionButton[3]) / 2,
+                collectionButton[2],
+                Math.max(132, collectionButton[3]),
               ]}
             >
               <Button
-                label="Tümü"
-                testID="allOrders"
-                onPress={() => open({ kind: "orders" })}
+                label={collectionLabel}
+                testID="board-collection"
+                onPress={() => open({ kind: "collection" })}
                 style={{ flex: 1 }}
                 feedbackFrame={{
                   left: 0,
-                  top: ((Math.max(132, filter[3]) - filter[3]) / 2) * scale,
-                  width: filter[2] * scale,
-                  height: filter[3] * scale,
+                  top: ((Math.max(132, collectionButton[3]) - collectionButton[3]) / 2) * scale,
+                  width: collectionButton[2] * scale,
+                  height: collectionButton[3] * scale,
                   borderRadius: 10 * scale,
                 }}
               >
@@ -477,63 +536,22 @@ export const BoardChrome = memo(function BoardChrome({
           </>
         ) : (
           <AppButton
-            designRect={filter}
-            text="Tümü⌄"
+            designRect={collectionButton}
+            text={collectionLabel}
             tone="secondary"
-            testID="allOrders"
-            onPress={() => open({ kind: "orders" })}
+            testID="board-collection"
+            onPress={() => open({ kind: "collection" })}
           />
         )}
-        <>
-          {standardArt ? (
-            <DesignImage source={standardArt.profile} rect={account} />
-          ) : (
-            <DesignSurface
-              rect={account}
-              fill={theme.profileFill}
-              stroke="#e4b65d"
-              radius={58}
-              line={4}
-            />
-          )}
-          <DesignSurface
-            rect={[
-              account[0] + account[2] * 0.36,
-              account[1] + account[3] * 0.16,
-              account[2] * 0.28,
-              account[3] * 0.3,
-            ]}
-            fill="#ffe7b0"
-            radius={18}
-          />
-          <DesignSurface
-            rect={[
-              account[0] + account[2] * 0.2,
-              account[1] + account[3] * 0.51,
-              account[2] * 0.6,
-              account[3] * 0.32,
-            ]}
-            fill="#ffe7b0"
-            radius={28}
-          />
-        </>
-        <DesignBox
-          rect={[
-            account[0],
-            account[1],
-            Math.max(132, account[2]),
-            Math.max(132, account[3]),
-          ]}
-        >
-          <Button
-            label="Hesap"
-            testID="profile-menu"
-            onPress={() => open({ kind: "profile" })}
-            style={{ flex: 1 }}
-          >
-            <View />
-          </Button>
-        </DesignBox>
+        <CityAchievementBadge save={save} reduced={reduced} achievementRect={cityBadgeRect} open={open} />
+        {save.cityID === "city6" && (
+          <>
+            <DesignImage source={frostpineWinterArt.collectionCap}
+              rect={[collectionButton[0] - 48, buttonY - 50, buttonWidth + 100, 112]} />
+            <DesignImage source={frostpineWinterArt.achievementsCap}
+              rect={[cityBadgeRect[0] - 50, buttonY - 53, buttonWidth + 109, 118]} />
+          </>
+        )}
         <DesignBox rect={orderRail}>
           <ScrollView
             ref={orderScroll}
@@ -542,12 +560,13 @@ export const BoardChrome = memo(function BoardChrome({
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: orderGap * scale }}
           >
-            {progress.map(({ order, ready, requirements }) => {
-              const w = standardArt
-                ? orderUnit *
-                  (1 + 0.25 * Math.max(0, order.requirements.length - 1))
-                : (orderRail[2] - 36) / 3 +
-                  Math.max(0, order.requirements.length - 1) * 120;
+            {progress.map(({ order, ready, requirements, lockedProducer }) => {
+              const w = cardWidth(order);
+              const warmUpLabel = language === "tr" ? "Isınma" : "Warm-up";
+              const itemLabel = order.requirements.map((r) => r.quantity + " " + name(r.item_id)).join(", ");
+              const label = order.warmUp
+                ? `${warmUpLabel}, ${itemLabel}, ${order.gold} ${language === "tr" ? "altın" : "gold"}, ${order.xp} XP${ready ? language === "tr" ? ", Hazır, Ver" : ", Ready, Deliver" : ""}`
+                : `${itemLabel}, ${order.gold} altın, ${order.xp} XP${ready ? ", Hazır, Ver" : ""}`;
               const cardHeight = standardArt ? orderRail[3] : orderRail[3] - 5;
               const infoX = w - (standardArt ? 148 : 185);
               const productCount = Math.max(1, order.requirements.length);
@@ -571,7 +590,7 @@ export const BoardChrome = memo(function BoardChrome({
                 <View key={order.id} style={{ width: w * scale, height: orderRail[3] * scale }}>
                 <Button
                   testID={"order-" + order.id}
-                  label={`${order.requirements.map((r) => r.quantity + " " + name(r.item_id)).join(", ")}, ${order.gold} altın, ${order.xp} XP${ready ? ", Hazır, Ver" : ""}`}
+                  label={label}
                   onPress={() => onDeliver(order.id)}
                   style={{ width: w * scale, height: orderRail[3] * scale }}
                 >
@@ -671,7 +690,7 @@ export const BoardChrome = memo(function BoardChrome({
                         color={ready ? "#fff8e3" : undefined}
                         align="center"
                       >
-                        {ready ? "Ver ✓" : "Eksik"}
+                        {order.warmUp ? (ready ? warmUpLabel + " ✓" : warmUpLabel) : ready ? "Ver ✓" : lockedProducer ? (producerAccessLevel(save) < producerRequiredLevel(save, lockedProducer) ? `${language === "tr" ? "Şehir" : "Town"} ${producerRequiredLevel(save, lockedProducer)}` : "Aç ›") : "Eksik"}
                       </DesignText>
                       <ChromeSprite
                         index={6}

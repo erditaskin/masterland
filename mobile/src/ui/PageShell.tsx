@@ -1,29 +1,38 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Animated, ScrollView, View } from "react-native";
+import { Animated, Image, Pressable, ScrollView, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppButton } from "./Controls";
-import { DesignSpace } from "./DesignSpace";
+import { AppButton, Label } from "./Controls";
+import { DesignImage, DesignSpace, DesignText } from "./DesignSpace";
 import { MaterialFrame, MaterialPlaque } from "./DesignMaterial";
+import { cityNavigationHeight } from "./layout";
 
 /** The same material, viewport and scroll origin serve every live page. */
 export function PageShell({
   title,
+  headingArt,
+  panelArt,
+  cornerSnow,
   width,
   height,
   onClose,
   reduced,
   children,
+  footer,
   scroll = true,
   routeKey,
   onBodyHeight,
   dimmed = false,
 }: {
   title: string;
+  headingArt?: ImageSourcePropType;
+  panelArt?: ImageSourcePropType;
+  cornerSnow?: ImageSourcePropType;
   width: number;
   height: number;
   onClose: () => void;
   reduced: boolean;
   children: ReactNode;
+  footer?: ReactNode;
   scroll?: boolean;
   dimmed?: boolean;
   routeKey: string;
@@ -43,8 +52,13 @@ export function PageShell({
     });
     return () => opacity.stopAnimation();
   }, [opacity, reduced]);
-  const panelEnd = (height - insets.bottom) / scale - 196;
-  const bodyHeight = Math.max(1, panelEnd - 728) * scale;
+  const footerBottom = insets.bottom + 8 + 16 * scale;
+  const panelBottom = footer
+    ? footerBottom + cityNavigationHeight + 8
+    : insets.bottom + 196 * scale;
+  const panelEnd = (height - panelBottom) / scale;
+  const lift = headingArt ? 88 : 0;
+  const bodyHeight = Math.max(1, panelEnd - 728 + lift) * scale;
   return (
     <Animated.View
       testID="fullScreenPage"
@@ -57,15 +71,45 @@ export function PageShell({
       }}
     >
       <DesignSpace scale={scale}>
-        <MaterialFrame rect={[48, 664, 1110, Math.max(200, panelEnd - 664)]} />
-        <MaterialPlaque rect={[180, 550, 846, 120]} title={title} />
-        <AppButton
+        <MaterialFrame rect={[48, 664 - lift, 1110, Math.max(200, panelEnd - 664 + lift)]} />
+      {panelArt && <Image pointerEvents="none" accessible={false} source={panelArt} resizeMode="stretch"
+        style={{ position: "absolute", left: 61 * scale, top: (677 - lift) * scale,
+          width: 1084 * scale, height: (panelEnd - 691 + lift) * scale, borderRadius: 8 }} />}
+        {headingArt ? <>
+          <DesignImage source={headingArt} rect={[54, 516 - lift, 1098, 163]} />
+          <DesignText rect={[244, 567 - lift, 718, 100]} size={53} bold fit align="center" color="#fff4ce">{title}</DesignText>
+        </> : <MaterialPlaque rect={[180, 550, 846, 120]} title={title} />}
+        {headingArt ? <Pressable testID="closePage" accessibilityRole="button"
+          accessibilityLabel={title === "Christmas Market" || title === "My Tickets" ? "Close" : "Kapat"}
+          onPress={onClose} style={({ pressed }) => ({ position: "absolute", top: (549 - lift) * scale,
+            left: 1038 * scale, width: 44, height: 44, alignItems: "center", justifyContent: "center",
+            opacity: pressed ? 0.85 : 1 })}>
+          <View pointerEvents="none" style={{ width: 38, height: 38, borderRadius: 19, overflow: "hidden",
+            backgroundColor: "#65391e", borderColor: "#d6a45a", borderWidth: 2,
+            alignItems: "center", justifyContent: "center" }}>
+            <Image accessible={false} source={require("../../assets/art/season/panel-oak.png")} resizeMode="cover"
+              style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} />
+            <Label title size={23} color="#fff0d0">×</Label>
+          </View>
+        </Pressable> : <AppButton
           text="×"
           tone="secondary"
-          designRect={[1038, 552, 132, 132]}
+          designRect={[1038, 552 - lift, 132, 132]}
           testID="closePage"
           onPress={onClose}
-        />
+        />}
+        {cornerSnow && (
+          <View pointerEvents="none" accessible={false} style={StyleSheet.absoluteFill}>
+            <Image source={cornerSnow} resizeMode="contain" style={{
+              position: "absolute", left: 36 * scale, top: (panelEnd - 45) * scale,
+              width: 150 * scale, height: 51 * scale,
+            }} />
+            <Image source={cornerSnow} resizeMode="contain" style={{
+              position: "absolute", right: 36 * scale, top: (panelEnd - 39) * scale,
+              width: 136 * scale, height: 44 * scale, transform: [{ scaleX: -1 }],
+            }} />
+          </View>
+        )}
       </DesignSpace>
       <View
         testID="pageContent"
@@ -73,29 +117,41 @@ export function PageShell({
         style={{
           position: "absolute",
           left: 72 * scale,
-          top: 712 * scale,
+          top: (712 - lift) * scale,
           width: 1062 * scale,
           height: bodyHeight,
           overflow: "hidden",
         }}
-        onLayout={(event) => onBodyHeight?.(event.nativeEvent.layout.height)}
       >
-        <DesignSpace scale={scale} x={72} y={712}>
-          {scroll ? (
-            <ScrollView
-              key={routeKey}
-              testID="pageScroll"
-              showsVerticalScrollIndicator={false}
-              style={{ flex: 1 }}
-              contentContainerStyle={{ padding: 0 }}
-            >
-              {children}
-            </ScrollView>
-          ) : (
-            children
-          )}
-        </DesignSpace>
+        <View style={{ flex: 1, overflow: "hidden" }}
+          onLayout={(event) => onBodyHeight?.(event.nativeEvent.layout.height)}>
+          <DesignSpace scale={scale} x={72} y={712 - lift}>
+            {scroll ? (
+              <ScrollView
+                key={routeKey}
+                testID="pageScroll"
+                showsVerticalScrollIndicator={false}
+                style={{ flex: 1 }}
+                contentContainerStyle={{ padding: 0 }}
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              children
+            )}
+          </DesignSpace>
+        </View>
       </View>
+      {footer && (
+        <View pointerEvents="box-none" style={{
+          position: "absolute",
+          left: 72 * scale,
+          width: 1062 * scale,
+          bottom: footerBottom,
+        }}>
+          {footer}
+        </View>
+      )}
     </Animated.View>
   );
 }

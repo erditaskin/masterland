@@ -62,17 +62,17 @@ export function presentationFixture(
         [12, e![1]],
         [15, e![0]],
         [19, b![0]],
-        [22, d![1]],
+        [22, cityID === "city4" ? d![4] : d![1]],
         [24, c![0]],
         [27, a![0]],
         [29, b![1]],
         [30, e![0]],
-        [32, d![0]],
+        [32, cityID === "city4" ? d![3] : d![0]],
         [37, a![1]],
         [40, e![1]],
         [45, b![0]],
         [49, c![1]],
-        [53, d![0]],
+        [47, cityID === "city4" ? d![5] : d![0]],
       ] as const;
       for (const [position, item] of sample)
         if (item)
@@ -88,7 +88,7 @@ export function presentationFixture(
     return save;
   }
   if (view === "yalikoru") {
-    const save = fresh(now);
+    const save = fresh(now, "city1");
     save.cityID = "city3";
     save.cities.city2 = newCity("city2");
     const current = (save.cities.city3 = newCity("city3"));
@@ -125,9 +125,9 @@ export function presentationFixture(
       42: "item205",
       45: "item18",
       43: "item23",
-      48: "item15",
-      51: "item15",
-      53: "item168",
+      44: "item15",
+      46: "item22",
+      47: "item168",
     };
     for (const [position, item] of Object.entries(pieces))
       current.board[Number(position)] = {
@@ -137,7 +137,7 @@ export function presentationFixture(
     return save;
   }
   if (view === "badinca") {
-    const save = fresh(now);
+    const save = fresh(now, "city1");
     save.cityID = "city2";
     const current = (save.cities.city2 = newCity(save.cityID));
     const plan = producers.filter(
@@ -167,7 +167,7 @@ export function presentationFixture(
       "item138",
       "item143",
     ];
-    [0, 5, 7, 10, 12, 17, 20, 24, 27, 34, 39, 46, 53].forEach(
+    [0, 5, 7, 10, 12, 17, 20, 24, 27, 34, 39, 46, 47].forEach(
       (position, index) => {
         current.board[position] = {
           id: "badinca-preview-" + position,
@@ -177,10 +177,10 @@ export function presentationFixture(
     );
     current.board[6] = { id: "badinca-preview-6", item: "item143" };
     current.board[30] = { id: "badinca-preview-30", item: "item160" };
-    current.board[50] = { id: "badinca-preview-50", item: "item162" };
+    current.board[44] = { id: "badinca-preview-50", item: "item162" };
     return save;
   }
-  const s = fresh(now),
+  const s = fresh(now, "city1"),
     c = city(s),
     groups = producers.filter((p) => p.cityID === "city1");
   s.xp = 5500;
@@ -202,7 +202,7 @@ export function presentationFixture(
     [3, 0],
   ].map(([g, tier]) => groups[g!]!.products[tier!]!.id);
   const positions = [
-    0, 5, 7, 10, 14, 16, 20, 23, 24, 28, 32, 35, 36, 40, 43, 48, 51, 53,
+    0, 5, 7, 10, 14, 16, 20, 23, 24, 28, 32, 35, 36, 40, 43, 44, 45, 47,
   ];
   c.board = Array.from({ length: BOARD_CAPACITY }, (_, i) => {
     const index =
@@ -252,6 +252,7 @@ export function presentationFixture(
       [5, "item37"],
       [7, "item50"],
       [14, "item37"],
+      ...(view === "board-mixed" ? [[12, "item1"], [42, "item1"]] as [number, string][] : []),
       [16, "item53"],
       [18, "item7"],
       [21, "item33"],
@@ -261,7 +262,7 @@ export function presentationFixture(
       [37, "item53"],
       [39, "item7"],
       [46, "item1"],
-      [53, "item50"],
+      [47, "item50"],
     ];
     c.board = Array.from({ length: BOARD_CAPACITY }, (_, index) => {
       const sample = samples.find(([position]) => position === index);

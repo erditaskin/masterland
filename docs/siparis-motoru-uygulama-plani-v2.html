@@ -1,0 +1,209 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Masterland · Sipariş motoru uygulama planı</title><style>body{max-width:1080px;margin:40px auto;padding:0 22px;font:16px/1.6 system-ui;color:#29261d;background:#fffaf0}h1,h2,h3{line-height:1.2;color:#234c42}section{margin:2.8rem 0}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{padding:.47rem .68rem;border:1px solid #d8c8a6;text-align:left}th{background:#225449;color:#fff}tbody tr:nth-child(even){background:#f4eddb}code{background:#efe7d0;padding:.08em .3em}pre{overflow:auto;background:#f4eddb;padding:16px}.wrap{overflow:auto}a{color:#225449}</style><body><main>
+<h1>Masterland · Sipariş motoru uygulama planı</h1>
+<p>28 Kasım 2026. Mevcut kaynak kod ve kullanıcının v2 tasarımı üzerinden hazırlanmış teknik tasarım. Ana kabul ölçütü, oyuncunun tek bir üreticiyle ilerleyememesidir. XP eşikleri, dağılımlar ve altın oranı test hipotezleridir. Şehir kimlikleri, mevcut kayıtların anlamı, görsel ve API referansları korunur.</p>
+
+<section><h2>1. Mevcut davranış ve değişecek noktalar</h2>
+<ul>
+<li>Karbasan bugünkü <code>city6</code>. Yeşildere, Şekerpınar, Mavikoy, Demirocak ve İpekyolu sırasıyla <code>city1</code>–<code>city5</code>. Altı aktif şehir dışındaki sıra ve kataloglar bu işin dışında. Sıra gerektiğinde ayrı veri alanı kullanılır.</li>
+<li><code>engine.ts</code> sipariş tesliminde aynı <code>o.xp</code> tutarını zaten City XP ve General XP'ye ekliyor. Sorun çifte XP katsayısından çok şehirler arası farklı sipariş ödülü ve eşikler ile keşif/başarı gibi sipariş dışı General XP kaynakları. <code>cityOrderStage</code> Karbasan ve Yeşildere için ayrı matris yolu kullanıyor. Diğer şehirlerde 10 sonrası City Level yükselmeye devam edebiliyor.</li>
+<li>Karbasan bugün T2 kardan adam gövdesi isteyen tek başlangıç siparişi ile başlıyor. Yeşildere'nin tekrarlı tek başak ısınma kartları 0 XP. Bunların yerine Karbasan için tam iki kalıcı T1 başlangıç siparişi, 100 XP + 100 XP gelir. Başlangıç ekranı ilkini öne alır. Diğer kart önceden kayda alınabilir fakat ilk sipariş teslim edilmeden aktif olmaz. Rehber birleştirmeyi iki başlangıç teslimi ve P2 kapısından sonra gösterir. Ayrıntılı tur akışı Bölüm 7’de.</li>
+<li><code>orders()</code> bugün açılış, tekrar ve üretici kartlarını farklı yollardan üretiyor. <code>retainOrders</code> ağırlıkla <code>-repeat-</code> kartlarını saklıyor. Üretici açılış seviyesi Karbasan dışında çoğunlukla General Level, Yeşildere üretici siparişinde T1 üzeri istek mümkün. Yeni motor bütün şehirlerde kartı bir kez üretip kaydeder, hedef üreticinin T1 kartı satın alım sonrasında da aynı kalır.</li>
+<li><code>deliveryProgress</code>, 2×/4×/8× ustalık, City Gift, reklam ve kaydetme akışları korunur. Yeni üretici kartları ve normal siparişler ilgili teslimat sayaçlarını gerçek ürün ID'leriyle besler. Seri T1 ve T2 teslimat döngüleri doğrudan regresyon testine alınır.</li>
+</ul>
+<h3>Katalog ile doküman arasındaki fark</h3>
+<p>Üretici ve ürün ID'leri ile görünen katalog adları korunur. Güvenli ilk sürüm maliyetleri mevcut koddandır. Dosyada “güncel” denilen bazı maliyetler de mevcut paketle farklıdır.</p>
+<div class="wrap"><table><thead><tr><th>Şehir · sabit ID</th><th>P1–P5 maks. Tier</th><th>Mevcut maliyetler</th><th>Dosyadaki maliyetler</th><th>General açılışı bugün → hedef</th></tr></thead><tbody>
+<tr><td>Karbasan · city6</td><td>7/9/8/12/10</td><td>0/40/60/80/120</td><td>0/20/30/40/50</td><td>1 · 0 → aynı</td></tr>
+<tr><td>Yeşildere · city1</td><td>7/8/9/10/12</td><td>0/40/60/80/120</td><td>0/40/60/80/100</td><td>4 · 400 → 8 · 4.000</td></tr>
+<tr><td>Şekerpınar · city2</td><td>7/8/9/10/7</td><td>0/180/350/600/800</td><td>0/80/120/160/200</td><td>8 · 4.000 → 15 · 10.500</td></tr>
+<tr><td>Mavikoy · city3</td><td>8/8/7/8/8</td><td>0/60/120/180/240</td><td>0/160/240/380/400</td><td>15 · 10.500 → 24 · 19.000</td></tr>
+<tr><td>Demirocak · city4</td><td>7/7/7/8/8</td><td>0/60/120/180/240</td><td>0/320/480/720/800</td><td>24 · 19.000 → 33 · 30.000</td></tr>
+<tr><td>İpekyolu · city5</td><td>8/7/8/7/7</td><td>0/60/120/180/240</td><td>0/640/960/1.440/1.600</td><td>33 · 30.000 → 42 · 43.000</td></tr>
+</tbody></table></div></section>
+
+<section><h2>2. City Level ve aday dağılımı</h2>
+<p>Yüzdeler uygun adaylar arasında hedef karışımdır. Easy tek üretici, Mid genelde iki üretici veya ek adet, Hard genelde üç veya daha fazla üretici ya da daha yüksek toplam birleştirme yükü. Her aileyi adayın toplam <code>Σ adet × 2^(Tier−1)</code> maliyetiyle kendi seviyesinde sıralarız. Bu değer taban ürün eşdeğeridir. Gerçek enerji tüketimi, bekleme veya oyuncu seansı süresi olarak yorumlanmaz. Üretici sayısı kadar satır açılır, bir üretici bir kartta en fazla bir farklı SKU verir.</p>
+<div class="wrap"><table><thead><tr><th>City Level</th><th>Toplam City XP</th><th>Yeni üretici kapısı</th><th>Normal Tier</th><th>Easy / Mid / Hard</th><th>Maks. farklı üretici / tek satır adedi</th></tr></thead><tbody>
+<tr><td>1</td><td>0</td><td>P1 · T1</td><td>T1–T1</td><td>100/0/0</td><td>1 / 2</td></tr>
+<tr><td>2</td><td>200</td><td>P2 · T1</td><td>T1–T2</td><td>55/45/0</td><td>2 / 2</td></tr>
+<tr><td>3</td><td>650</td><td>P3 · T1</td><td>T1–T3</td><td>40/45/15</td><td>3 / 2</td></tr>
+<tr><td>4</td><td>1,400</td><td>P4 · T1</td><td>T2–T4</td><td>35/50/15</td><td>4 / 3</td></tr>
+<tr><td>5</td><td>2,600</td><td>P5 · T1</td><td>T3–T5</td><td>30/50/20</td><td>4 / 3</td></tr>
+<tr><td>6</td><td>4,400</td><td>—</td><td>T4–T6</td><td>25/50/25</td><td>4 / 3</td></tr>
+<tr><td>7</td><td>7,000</td><td>—</td><td>T5–T7</td><td>25/45/30</td><td>4 / 3</td></tr>
+<tr><td>8</td><td>10,500</td><td>—</td><td>T6–T8</td><td>20/50/30</td><td>4 / 3</td></tr>
+<tr><td>9</td><td>15,000</td><td>—</td><td>T7–T9</td><td>20/45/35</td><td>4 / 3</td></tr>
+<tr><td>10</td><td>21,000</td><td>—</td><td>T8–T10</td><td>20/45/35</td><td>4 / 3</td></tr>
+<tr><td>10 · Sonsuz</td><td>21.000'de tamamlandı</td><td>—</td><td>T7–T10</td><td>20/45/35</td><td>4 / 3</td></tr></tbody></table></div>
+<p>Tamamlanmış şehirdeki CL10, sonsuz modu aynı anda başlatır. T8–T10 genel formülü yerine T7–T10 özel son oyun aralığı etkinleşir. Yeni XP City Level ilerlemez. Daha düşük katalog tavanı olan üreticiler havuzda kalabilir. Örneğin İpekyolu'nda T9 ve T10 ürün yok, T8 tavanlı zincirler bile yalnız P1 ve P3. Geçerli Tier, üretici kataloğuyla kesişimdir. Aşağı düşen tavan için istisna yalnız <em>ana Tier adımına</em> uygulanır ve geçerli aralık hiçbir zaman aşağı çekilmez. Kesişim boşsa o üretici o seviyede aday değildir.</p>
+<p>CL2’den itibaren seviye başına en fazla iki normal kart <em>tamamen ana Tier altı</em> doğar. İlk kez kaydedildiği anda kota tüketilir. Yeniden açma, yolculuk, liste sırası veya teslim bu sayacı sıfırlamaz. Kota dolunca en az bir satır etkin üreticisinin geçerli tavanında olmalı. Örneğin CL9’da P1 en fazla T7 isteyebilir. P1 T7 tek başına normal olabilir ancak tavanı düşük zincirlere sürekli dönmeyi önlemek için en az yaklaşık her üç uygun yeni karttan ikisinde gerçek CL Tier’ını taşıyan bir satır hedeflenir. Gerçek CL Tier'ı hiçbir zincirde bulunmuyorsa mevcut en yüksek Tier hedeflenir. Bu oran havuzun dar olması nedeniyle gevşetilebilir. Tavan zorunluluğu gevşetilmez.</p>
+<p>CL2–3 kartlarının bazı dosya örnekleri sırasıyla T3 ve T4 istiyordu. Örnekler yerine formül uygulanır. CL2’de T1 eşlik edebilir ancak tekrarlı tek T1 kartı çıkmaz. CL3’te T1 yalnız T2+ yanında bulunur. CL4 ve sonrasında Tier aralığı gereği normal T1 yoktur. CL1’de yalnız iki başlangıç teslimiyle CL2’ye geçilir. Diğer şehirlerde ilk iki P1 kartı ×1 ve ×2 olabilir, normal formülle 100 ve 125 XP verir. Eski hesaplarda bu iki yeni kart yeniden hediye edilmez.</p></section>
+
+<section><h2>3. Üretici kapısı, kart kalıcılığı ve performans</h2>
+<ol>
+<li>XP eşiği gelen sıradaki üreticinin tek T1 kartını görünür sipariş rayının başına ekle. Orada boş yuva yoksa kaydedilmiş kartlara dokunmadan bir sonraki teslimle açılan yuva kullanılır. Başlangıç dolumu, CL2–5’te bir kapı yuvasını baştan ayırabilir. Kapı siparişi mevcut kartla ürün seti çakışırsa var olan kartı değiştirmeden teslim yolunu bekle veya geçişte o kartı kapı koşulu için kabul et. Ürün, miktar, ödül sabit kalır.</li>
+<li>Kart normal sipariş görünümündedir. Kilitli üreticiye dokunmak mevcut üretici detayını ve fiyatını açar. Satın alma kartı teslim etmez. Oyuncu T1’i üretir ve teslim eder. Bu teslim normal havuz katılımını açar. Sahiplik ve kapı teslimi iki ayrı durumdur. Oyuncu üreticiyi önceden almışsa satın alma adımı atlanır, T1 teslimi kalır.</li>
+<li>Kapı tamamlanana kadar yeni normal kart üretme ve etkin City Level’ı ilgili kapıda tut. Mevcut kartlar teslim edilebilir. Önceden birikmiş ve bu sırada kazanılan XP korunur. Eşikler aşılmışsa her üretici kapısı sırayla açılır. Oyuncu altını eksikse mevcut uygulanabilir kartlardan veya önceki şehirlerden kazanabilir. Başlangıç şehrinde iki açılış ödülünün toplamı P2 fiyatını karşılar. CL2–5 ve göç durumları için boş ray + yetersiz altın kombinasyonunu simüle et. Bu durum üretilebiliyorsa önerilen sonlu telafi, yalnız kapı rayı kilitliyken gösterilen tek kullanımlık üretici yatırım avansı. Eksik tutarı aynı satın alma işleminde karşılar, cüzdana harcanabilir altın vermez, T1 teslimini zorunlu tutar. Normal rotada devreye girip girmediğini ölç. Ekonomi testi bunu gerektirmiyorsa ilk dağıtıma ekleme.</li>
+<li>Normal karta en fazla mevcut beş ray yuvası. İki kanonik anahtar tut. Aktif kartlarda sıralı benzersiz <code>item_id</code> kümesi aynı olamaz. Teslim geçmişinde sıralı <code>item_id:quantity</code> imzası kullanılır. Son sekiz teslimi incele. Farklı üretici kombinasyonunu ve adetleri dene. Havuz hâlâ boşsa geçmiş engelini en eski teslimden başlayarak birer birer gevşet. En son teslimi tekrar etmek son çare ve yalnız başka geçerli aday yoksa mümkündür. Aktif set, açık üretici, Tier ve ana Tier kotası sert kurallardır. Hiç geçerli aday yoksa geçici boş yuva, yanlış karttan daha güvenlidir. Boş ray softlock alarmıdır.</li>
+<li>Beş zincir için katalogu bir kez indeksle. City Level, etkin üretici maskesi ve pencere boyunca aday şablonlarını önbelleğe al. Tam kart kartezyen ürününü her render'da kurma. Önce küçük üretici alt kümeleri, ardından sınırlı Tier/adet adayları üret. Seed, şehir ve kayıtlı kart sıra numarasından türesin. Bir seçim planı yazma işlemi başına bir kez. Aday sıralaması envanter okuyamaz. Durum değiştiğinde yalnız teslim edilebilirlik ve sıralama yeniden hesaplanır.</li>
+<li>Kart UUID veya şehir bazlı monoton sıra, doğduğu seviye, tür, ürünler, adet, Gold/XP, gerekiyorsa kapı üretici ID’si içerir. Yeni alanlar geriye uyumlu eklenir. Teslim atomik kayıtta stok, XP, altın, geçmiş ve boşalan yuva değişikliğiyle birlikte işlenir. Art arda aynı karta dokunma yeniden ödeme yapmaz. Mevcut backend revision/çatışma kontrollerini kullan. Sonuçta listeyi teslim edilebilir kartlara göre öne sırala. Zorunlu kapıyı kilitliyken de rayın başında görünür tut.</li>
+</ol>
+<pre>load / travel: hydrate frozen cards, reconcile only vacant slots
+deliver(id): validate id and stock, consume once, credit frozen rewards
+  mark gate complete if this order owns the gate
+  append signature to ring, remove delivered card
+  recalculate City/General Level and gate, fill only eligible vacant slots
+buy(producer): validate City Level and gold, grant ownership
+  leave gate card untouched until its T1 is delivered</pre></section>
+
+<section><h2>4. XP, altın ve enerji</h2>
+<p><code>XP = round(peak + 0.25 × (Σ(BaseXP(Tier) × adet) − peak))</code>. En yüksek ürünün bir adedi tam XP, geri kalan birimler %25. Base XP tablosu sırasıyla 100, 140, 190, 250, 330, 430, 560, 720, 900, 1100. Karbasan'ın iki ısınması ayrı ayrı 100 XP. Normal rayda 50/50 apayrı City veya General katsayısı yok. Kabul edilen XP aynı değeri iki sayaçta kullanır. Son şehir eşiğinde City XP görünümü tamamlanır ve fazla kısım sadece General ilerlemeyi sürdürür. Geçmiş kazanımlar geri alınmaz. Sipariş dışı keşif ve başarı XP’sini ilk sürümde General XP olarak koru, simülasyonda ayrı katkı olarak ölç. General Level üretici kapısı ve sipariş Tier seçimine girdi olmaz.</p>
+<p>İlk altın hipotezi <code>Gold = ceil(XP × 0.46)</code>. Görev ilerleyişi ve geçiş bütçesiyle birlikte doğrula. Kapı XP’si T1 için 100. Şehrin sırası veya açılmış en yüksek şehir mevcut kartı değiştirmez. İlk sürümde kalıcı şehir cezası kullanma. Erken şehirlerin giriş kartları sonlu, sonraki kartların Tier tabanı zaten yüksek. Testte erken şehirde altın/enerji avantajı görülürse önce açık üretici dağılımı ve zorluk verisine bak. Sonradan katsayı eklenecekse yalnız üretim anında hesaplanmalı.</p>
+<p>Örnek General XP çıpaları <strong>GL1 = 0, GL8 = 10.500, GL15 = 41.000, GL24 = 95.000, GL33 = 175.000, GL42 = 290.000</strong>. Ara seviyeler her segmentte <code>round(a + (b−a) × ((L−La)/(Lb−La))^1.25)</code> kuralıyla artar. GL42 sonrası ilk hipotez her seviyede 16.000 ek XP. Bu çıpalar toplam kazanım örnekleri, geçen süre tahmini değildir. Örneğin 10.500 sipariş XP’si yaklaşık 4.830 brüt altın, Karbasan'ın 300 üretici maliyeti ve 4.000 geçiş bedeli sonrasında yaklaşık 530 altın bırakır. Keşif/başarı XP’si ve diğer harcamalar bu hesabı değiştirir. İleriki segmentlerde brüt altın yaklaşık 14.030, 24.840, 36.800 ve 52.900 olur. Harcama ve stok simüle edilmeden denge onaylanmaz.</p>
+<p>Bugünkü Market enerjiyi 5 elmas/25 veya günlük dört hak sonrası 20 elmas/100 üzerinden veriyor. Altınla enerji ayrı ürün kararı. Uygulanacaksa mevcut Market teklif modeline günlük sınırla ekle. Fiyatı gerçek net altın/enerji ölçümüyle belirle, özellikle 2×/4×/8×, pasif dolum, ilk bitiş hediyesi, şehir hediyesi, keşif, reklam ve üretici süreleri dahilken sürekli kendi kendini finanse eden döngüyü test et. İlk motor tesliminde enerji fiyatlarını ve şehir hediyesini koru.</p></section>
+
+<section><h2>5. Numaralı örnek havuzlar</h2>
+<p>Karbasan kataloğundan türetilmiş geçerli örnekler. P1–P5 üretici slotlarıdır. Diğer şehirlerde aynı şablon gerçek zincir tavanına göre filtrelenir. Kartlar birlikte aynı anda açılacak bir liste değildir. Alt Tier kotası, aktif set tekrarı, geçmiş ve kapı sırası uygulandıktan sonra seçilirler. CL1’in tasarımı gereği tam iki kart vardır. P4 ve P5 başlangıçta kapalıdır. Her satır önerilen XP ve altın formülüyle hesaplanır.</p>
+<div class="wrap"><table><thead><tr><th>CL</th><th>No.</th><th>Tür</th><th>Üretici · Tier × adet</th><th>XP</th><th>Altın</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>Başlangıç</td><td>P1 · T1 ×1</td><td>100</td><td>46</td></tr>
+<tr><td>1</td><td>2</td><td>Başlangıç</td><td>P1 · T1 ×2</td><td>100</td><td>46</td></tr>
+<tr><td>2</td><td>1</td><td>Zorunlu kapı</td><td>P2 · T1 ×1</td><td>100</td><td>46</td></tr>
+<tr><td>2</td><td>2</td><td>Normal</td><td>P1 · T2 ×1</td><td>140</td><td>65</td></tr>
+<tr><td>2</td><td>3</td><td>Normal</td><td>P2 · T2 ×2</td><td>175</td><td>81</td></tr>
+<tr><td>2</td><td>4</td><td>Normal</td><td>P1 · T2 ×2</td><td>175</td><td>81</td></tr>
+<tr><td>2</td><td>5</td><td>Normal</td><td>P2 · T2 ×1</td><td>140</td><td>65</td></tr>
+<tr><td>2</td><td>6</td><td>Normal</td><td>P1 · T2 ×1 + P2 · T1 ×1</td><td>165</td><td>76</td></tr>
+<tr><td>2</td><td>7</td><td>Normal</td><td>P1 · T1 ×1 + P2 · T2 ×1</td><td>165</td><td>76</td></tr>
+<tr><td>2</td><td>8</td><td>Normal</td><td>P1 · T1 ×2 + P2 · T2 ×1</td><td>190</td><td>88</td></tr>
+<tr><td>2</td><td>9</td><td>Normal</td><td>P1 · T2 ×2 + P2 · T2 ×1</td><td>210</td><td>97</td></tr>
+<tr><td>3</td><td>1</td><td>Zorunlu kapı</td><td>P3 · T1 ×1</td><td>100</td><td>46</td></tr>
+<tr><td>3</td><td>2</td><td>Normal</td><td>P1 · T3 ×1</td><td>190</td><td>88</td></tr>
+<tr><td>3</td><td>3</td><td>Normal</td><td>P3 · T3 ×2</td><td>238</td><td>110</td></tr>
+<tr><td>3</td><td>4</td><td>Normal</td><td>P1 · T3 ×2</td><td>238</td><td>110</td></tr>
+<tr><td>3</td><td>5</td><td>Normal</td><td>P3 · T3 ×1</td><td>190</td><td>88</td></tr>
+<tr><td>3</td><td>6</td><td>Normal</td><td>P1 · T3 ×1 + P3 · T2 ×1</td><td>225</td><td>104</td></tr>
+<tr><td>3</td><td>7</td><td>Normal</td><td>P1 · T2 ×1 + P3 · T3 ×1</td><td>225</td><td>104</td></tr>
+<tr><td>3</td><td>8</td><td>Normal</td><td>P1 · T2 ×2 + P3 · T3 ×1</td><td>260</td><td>120</td></tr>
+<tr><td>3</td><td>9</td><td>Normal</td><td>P1 · T2 ×1 + P2 · T2 ×1 + P3 · T3 ×1</td><td>260</td><td>120</td></tr>
+<tr><td>3</td><td>10</td><td>Normal · kota içi</td><td>P1 · T2 ×1 + P3 · T2 ×1</td><td>175</td><td>81</td></tr>
+<tr><td>3</td><td>11</td><td>Normal</td><td>P2 · T3 ×1 + P3 · T3 ×1</td><td>238</td><td>110</td></tr>
+<tr><td>4</td><td>1</td><td>Zorunlu kapı</td><td>P4 · T1 ×1</td><td>100</td><td>46</td></tr>
+<tr><td>4</td><td>2</td><td>Normal</td><td>P1 · T4 ×1</td><td>250</td><td>115</td></tr>
+<tr><td>4</td><td>3</td><td>Normal</td><td>P4 · T4 ×2</td><td>313</td><td>144</td></tr>
+<tr><td>4</td><td>4</td><td>Normal</td><td>P1 · T4 ×2</td><td>313</td><td>144</td></tr>
+<tr><td>4</td><td>5</td><td>Normal</td><td>P4 · T4 ×1</td><td>250</td><td>115</td></tr>
+<tr><td>4</td><td>6</td><td>Normal</td><td>P1 · T4 ×1 + P4 · T3 ×1</td><td>298</td><td>138</td></tr>
+<tr><td>4</td><td>7</td><td>Normal</td><td>P1 · T3 ×1 + P4 · T4 ×1</td><td>298</td><td>138</td></tr>
+<tr><td>4</td><td>8</td><td>Normal</td><td>P1 · T3 ×2 + P4 · T4 ×1</td><td>345</td><td>159</td></tr>
+<tr><td>4</td><td>9</td><td>Normal</td><td>P1 · T3 ×1 + P2 · T3 ×1 + P3 · T3 ×1 + P4 · T4 ×1</td><td>393</td><td>181</td></tr>
+<tr><td>4</td><td>10</td><td>Normal · kota içi</td><td>P1 · T3 ×1 + P4 · T3 ×1</td><td>238</td><td>110</td></tr>
+<tr><td>4</td><td>11</td><td>Normal</td><td>P2 · T4 ×1 + P4 · T4 ×1</td><td>313</td><td>144</td></tr>
+<tr><td>5</td><td>1</td><td>Zorunlu kapı</td><td>P5 · T1 ×1</td><td>100</td><td>46</td></tr>
+<tr><td>5</td><td>2</td><td>Normal</td><td>P1 · T5 ×1</td><td>330</td><td>152</td></tr>
+<tr><td>5</td><td>3</td><td>Normal</td><td>P5 · T5 ×2</td><td>413</td><td>190</td></tr>
+<tr><td>5</td><td>4</td><td>Normal</td><td>P1 · T5 ×2</td><td>413</td><td>190</td></tr>
+<tr><td>5</td><td>5</td><td>Normal</td><td>P5 · T5 ×1</td><td>330</td><td>152</td></tr>
+<tr><td>5</td><td>6</td><td>Normal</td><td>P1 · T5 ×1 + P5 · T4 ×1</td><td>393</td><td>181</td></tr>
+<tr><td>5</td><td>7</td><td>Normal</td><td>P1 · T4 ×1 + P5 · T5 ×1</td><td>393</td><td>181</td></tr>
+<tr><td>5</td><td>8</td><td>Normal</td><td>P1 · T4 ×2 + P5 · T5 ×1</td><td>455</td><td>210</td></tr>
+<tr><td>5</td><td>9</td><td>Normal</td><td>P1 · T4 ×1 + P2 · T4 ×1 + P3 · T4 ×1 + P5 · T5 ×1</td><td>518</td><td>239</td></tr>
+<tr><td>5</td><td>10</td><td>Normal · kota içi</td><td>P1 · T4 ×1 + P5 · T4 ×1</td><td>313</td><td>144</td></tr>
+<tr><td>5</td><td>11</td><td>Normal</td><td>P2 · T5 ×1 + P5 · T5 ×1</td><td>413</td><td>190</td></tr>
+<tr><td>6</td><td>1</td><td>Normal</td><td>P1 · T6 ×1</td><td>430</td><td>198</td></tr>
+<tr><td>6</td><td>2</td><td>Normal</td><td>P5 · T6 ×2</td><td>538</td><td>248</td></tr>
+<tr><td>6</td><td>3</td><td>Normal</td><td>P1 · T6 ×2</td><td>538</td><td>248</td></tr>
+<tr><td>6</td><td>4</td><td>Normal</td><td>P5 · T6 ×1</td><td>430</td><td>198</td></tr>
+<tr><td>6</td><td>5</td><td>Normal</td><td>P1 · T6 ×1 + P5 · T5 ×1</td><td>513</td><td>236</td></tr>
+<tr><td>6</td><td>6</td><td>Normal</td><td>P1 · T5 ×1 + P5 · T6 ×1</td><td>513</td><td>236</td></tr>
+<tr><td>6</td><td>7</td><td>Normal</td><td>P1 · T5 ×2 + P5 · T6 ×1</td><td>595</td><td>274</td></tr>
+<tr><td>6</td><td>8</td><td>Normal</td><td>P1 · T5 ×1 + P2 · T5 ×1 + P3 · T5 ×1 + P5 · T6 ×1</td><td>678</td><td>312</td></tr>
+<tr><td>6</td><td>9</td><td>Normal · kota içi</td><td>P1 · T5 ×1 + P5 · T5 ×1</td><td>413</td><td>190</td></tr>
+<tr><td>6</td><td>10</td><td>Normal</td><td>P2 · T6 ×1 + P5 · T6 ×1</td><td>538</td><td>248</td></tr>
+<tr><td>7</td><td>1</td><td>Normal</td><td>P1 · T7 ×1</td><td>560</td><td>258</td></tr>
+<tr><td>7</td><td>2</td><td>Normal</td><td>P5 · T7 ×2</td><td>700</td><td>322</td></tr>
+<tr><td>7</td><td>3</td><td>Normal</td><td>P1 · T7 ×2</td><td>700</td><td>322</td></tr>
+<tr><td>7</td><td>4</td><td>Normal</td><td>P5 · T7 ×1</td><td>560</td><td>258</td></tr>
+<tr><td>7</td><td>5</td><td>Normal</td><td>P1 · T7 ×1 + P5 · T6 ×1</td><td>668</td><td>308</td></tr>
+<tr><td>7</td><td>6</td><td>Normal</td><td>P1 · T6 ×1 + P5 · T7 ×1</td><td>668</td><td>308</td></tr>
+<tr><td>7</td><td>7</td><td>Normal</td><td>P1 · T6 ×2 + P5 · T7 ×1</td><td>775</td><td>357</td></tr>
+<tr><td>7</td><td>8</td><td>Normal</td><td>P1 · T6 ×1 + P2 · T6 ×1 + P3 · T6 ×1 + P5 · T7 ×1</td><td>883</td><td>407</td></tr>
+<tr><td>7</td><td>9</td><td>Normal · kota içi</td><td>P1 · T6 ×1 + P5 · T6 ×1</td><td>538</td><td>248</td></tr>
+<tr><td>7</td><td>10</td><td>Normal</td><td>P2 · T7 ×1 + P5 · T7 ×1</td><td>700</td><td>322</td></tr>
+<tr><td>8</td><td>1</td><td>Normal</td><td>P1 · T7 ×1</td><td>560</td><td>258</td></tr>
+<tr><td>8</td><td>2</td><td>Normal</td><td>P5 · T8 ×2</td><td>900</td><td>414</td></tr>
+<tr><td>8</td><td>3</td><td>Normal</td><td>P1 · T7 ×2</td><td>700</td><td>322</td></tr>
+<tr><td>8</td><td>4</td><td>Normal</td><td>P5 · T8 ×1</td><td>720</td><td>332</td></tr>
+<tr><td>8</td><td>5</td><td>Normal</td><td>P1 · T7 ×1 + P5 · T7 ×1</td><td>700</td><td>322</td></tr>
+<tr><td>8</td><td>6</td><td>Normal</td><td>P1 · T6 ×1 + P5 · T8 ×1</td><td>828</td><td>381</td></tr>
+<tr><td>8</td><td>7</td><td>Normal</td><td>P1 · T6 ×2 + P5 · T8 ×1</td><td>935</td><td>431</td></tr>
+<tr><td>8</td><td>8</td><td>Normal</td><td>P1 · T6 ×1 + P2 · T7 ×1 + P3 · T7 ×1 + P5 · T8 ×1</td><td>1108</td><td>510</td></tr>
+<tr><td>8</td><td>9</td><td>Normal · kota içi</td><td>P1 · T6 ×1 + P5 · T7 ×1</td><td>668</td><td>308</td></tr>
+<tr><td>8</td><td>10</td><td>Normal</td><td>P2 · T8 ×1 + P5 · T8 ×1</td><td>900</td><td>414</td></tr>
+<tr><td>9</td><td>1</td><td>Normal</td><td>P1 · T7 ×1</td><td>560</td><td>258</td></tr>
+<tr><td>9</td><td>2</td><td>Normal</td><td>P5 · T9 ×2</td><td>1125</td><td>518</td></tr>
+<tr><td>9</td><td>3</td><td>Normal</td><td>P1 · T7 ×2</td><td>700</td><td>322</td></tr>
+<tr><td>9</td><td>4</td><td>Normal</td><td>P5 · T9 ×1</td><td>900</td><td>414</td></tr>
+<tr><td>9</td><td>5</td><td>Normal</td><td>P1 · T7 ×1 + P5 · T8 ×1</td><td>860</td><td>396</td></tr>
+<tr><td>9</td><td>6</td><td>Normal</td><td>P1 · T7 ×1 + P5 · T9 ×1</td><td>1040</td><td>479</td></tr>
+<tr><td>9</td><td>7</td><td>Normal</td><td>P1 · T7 ×2 + P5 · T9 ×1</td><td>1180</td><td>543</td></tr>
+<tr><td>9</td><td>8</td><td>Normal</td><td>P1 · T7 ×1 + P2 · T8 ×1 + P3 · T7 ×1 + P5 · T9 ×1</td><td>1360</td><td>626</td></tr>
+<tr><td>9</td><td>9</td><td>Normal</td><td>P2 · T9 ×1 + P5 · T9 ×1</td><td>1125</td><td>518</td></tr>
+<tr><td>10</td><td>1</td><td>Normal</td><td>P1 · T7 ×1</td><td>560</td><td>258</td></tr>
+<tr><td>10</td><td>2</td><td>Normal</td><td>P5 · T10 ×2</td><td>1375</td><td>633</td></tr>
+<tr><td>10</td><td>3</td><td>Normal</td><td>P1 · T7 ×2</td><td>700</td><td>322</td></tr>
+<tr><td>10</td><td>4</td><td>Normal</td><td>P5 · T10 ×1</td><td>1100</td><td>506</td></tr>
+<tr><td>10</td><td>5</td><td>Normal</td><td>P1 · T7 ×1 + P5 · T9 ×1</td><td>1040</td><td>479</td></tr>
+<tr><td>10</td><td>6</td><td>Normal</td><td>P1 · T7 ×1 + P5 · T10 ×1</td><td>1240</td><td>571</td></tr>
+<tr><td>10</td><td>7</td><td>Normal</td><td>P1 · T7 ×2 + P5 · T10 ×1</td><td>1380</td><td>635</td></tr>
+<tr><td>10</td><td>8</td><td>Normal</td><td>P1 · T7 ×1 + P2 · T8 ×1 + P3 · T7 ×1 + P5 · T10 ×1</td><td>1560</td><td>718</td></tr>
+<tr><td>10</td><td>9</td><td>Normal</td><td>P2 · T9 ×1 + P5 · T10 ×1</td><td>1325</td><td>610</td></tr>
+</tbody></table></div></section>
+<section><h2>6. Uygulama, kayıt geçişi ve kabul</h2>
+<ol>
+<li><strong>Katalog ve model.</strong> Mevcut <code>producerCatalog</code>, ürün ID’leri, tema paketleri ve API city/product eşlemeleri tek doğruluk zemini. Yeni motoru <code>mobile/src/game/orders/</code> altında saf fonksiyonlarla geliştir. <code>engine.ts</code> geçişleri, <code>state/store.ts</code> kayıt anı, <code>migrate.ts</code> yükseltme, sipariş rayı/öğretici ve şehir kartı mevcut giriş noktalarında kalır.</li>
+<li><strong>Kayıt geçişi.</strong> <code>orderModelVersion</code> ile bir kez çalıştır. Yerel/Cloud kayıt ID eşlemesi olduğu gibi kalır. Board, depo, altın, elmas, XP ve şehir sahipliği korunur. Eski General Level ve açılmış erişimlerin geri alınmaması için eski XP’yi ayrı sakla ve düzey içi yüzdeyi yeni eşiklere eşle. City XP’yi eski seviye ve yüzdesine göre yeni eşiklere projekte et. Önceden satın alınmış üreticileri zorunlu kapı bakımından tamam say. Kabul edilebilir eski aktif kartlar dondurulmuş ödülleriyle son kez kalır; kalıcı kayıt dışı eski dinamik kartlardan geçiş anındaki ray bir kez materialize edilir. Geçersiz, bilinmeyen SKU veya kopya kartları tanımlı göç kuralıyla temizle. Yeni XP alımı seçilen yeni ekonomi tablosuna göre gider. Tekrarlı göç ve sürüm geri dönüşü için fixture testleri.</li>
+<li><strong>Uyumluluk.</strong> Yeni ek alanlar bulutta kaydedilecekse API şemasının bilinmeyen alanı silip silmediğini sınayan round-trip testi çalıştır. Gerekirse yalnız ek alanların kabulü için geriye uyumlu API şema genişletmesini ayrı sürüm kalemi olarak onaya getir. Mevcut endpoint, şehir kimliği, reklam hedefleri ve referanslar korunur. Eski istemcinin yeni kaydı sessizce kırpması veya üzerine yazması yayın engelidir.</li>
+<li><strong>Görünüm.</strong> Altı şehir için seçim kartında City Level /10, seviyedeki ilerleme ve Devam ediyor / Tamamlandı göster. Kilitli şehirde General Level ve altın eksiğini aynı kartta açıkla. Tamamlanan şehirde siparişlerin açık kaldığını belirt. Geçişte mevcut şehir hediyesi korunur. TR/EN metin ve dar ekran QA’sı yap.</li>
+<li><strong>Simülasyon.</strong> Şehir başına 100 ve 500 teslimlik çoklu seed koşuları. Ölçümler CL/GL dağılımı, tek T1/T2 sayısı, tekrar oranı, Tier eğrisi, ortalama benzersiz üretici sayısı, açık ray boşluğu, üretici ve şehir satın alma anındaki bakiye. Tahtası buğday veya kar topu dolu kayıtta aynı seed ile iki envanterin siparişleri birebir eşit olmalı. Maliyet, cooldown ve 1×/2×/4×/8× oyunun gerçek sabitlerinden gelir. Rota tamamlama süresi ancak seans ve üretim davranışı ölçümleriyle doğrulanır.</li>
+<li><strong>Release kabulü.</strong> Karbasan P1 T1 tam iki kez ve toplam 200 XP. P2–P5 her şehirde sırayla birer zorunlu teslim. Satın alma kartın ID/ürün/ödülünü değiştirmez. CL2’de üçüncü yeni normal kart ana Tier koşulunu taşır. Seviye sınırında mevcut kartlar saklanır. Son 8 kuralı ve kontrollü fallback; açık üretici ve katalog sınırları hiç gevşemez. İpekyolu T8 üstü isteyemez. CL10 sonrası General XP ve altın ilerler. Şehir dönüşü, soğuk açılış, çift dokunma, cloud gidiş-dönüş ve gerçek iPhone smoke testi geçmeden dağıtım yapılmaz.</li>
+</ol></section>
+<section id="karbasan-tanitim"><h2>7. Karbasan ilk oyun turu</h2>
+<p><strong>Mevcut durum.</strong> Yeni kayıt zaten Karbasan’da açılıyor. İlk tur bir kar topu üretme, birleştirme ve T2 kardan adam gövdesini teslim etme sırasını izliyor. Yeşildere de tekrar oynatma yolunda mevcut. <code>FirstRunGuide</code> ve <code>GuideSpotlight</code> karartmayı çiziyor. <code>App.tsx</code> üretici ve sipariş vurgusunu yerleşim tahminleriyle hesaplıyor. Yeni tur, siparişlerin gerçek sırasıyla ilerlemeli ve yeniden düzenlenen ahşap rehber şeridini kullanmalı.</p>
+<div class="wrap"><table><thead><tr><th>Adım</th><th>Vurgu ve rehber metni</th><th>İlerleme koşulu</th></tr></thead><tbody>
+<tr><td>1 · Karşılama</td><td>Karbasan manzarası ve mevcut rehber portresi. “Karbasan’a hoş geldin! İlk siparişimiz için bir kar topu yapalım.” Başla ve Geç görünür.</td><td>Başla ile mevcut tahta açılır. Geç, turu kapatır ve siparişleri tahtada bırakır.</td></tr>
+<tr><td>2 · Üret ve teslim et</td><td>Önce P1 Kardan Adam kutusu, ardından bir kar topu isteyen karttaki Ver eylemi. Rehber alt ahşap şeritte kısa tek eylem yazar.</td><td>P1 üretimi ve doğru siparişin teslimi. İlk kalıcı sipariş 100 XP verir.</td></tr>
+<tr><td>3 · İki kar topu</td><td>İkinci kartta ×2 sayısını göster. “Bu sipariş iki kar topu istiyor. İkisini de olduğu gibi ver.” Yeterli stok varsa üretim vurgusu atlanır.</td><td>İkinci sabit kart teslim edilir. 100 XP daha ve City Level 2.</td></tr>
+<tr><td>4 · Yeni kutuyu aç</td><td>Zencefilli Fırın’ın T1 kartı, ardından gerçek fiyatıyla kutunun Aç düğmesi. “Bu ürünü fırında yapacağız. Kazandığın altınla fırını aç.”</td><td>Mevcut satın alma işlemi başarıyla biter. Ardından bir baharat karışımı üretip aynı kartı teslim eder. Bu teslim P2’yi normal havuza katar.</td></tr>
+<tr><td>5 · Birleştir</td><td>İlk normal boş yuvaya standart kuralları sağlayan P1 T2 kartını seç. Tahtadaki iki kar topunun dışını karart ve kaynak ile hedef arasında kısa sürükleme işareti göster. “Bir kar topunu diğerinin üstüne sürükle.”</td><td>Motor gerçek P1 T2 birleşmesini doğrular. Ardından hazır kartın Ver eylemi vurgulanır ve teslimle adım biter. Kart hazırsa stoktan yeniden üretim istenmez.</td></tr>
+<tr><td>6 · Kendi oyununa geç</td><td>Enerji sayacı ve Market düğmesine kısa, atlanabilir bir işaret. “Üretim enerji harcar. Enerjin zamanla dolar. İstersen Market’ten de alabilirsin.”</td><td>Bitir ile serbest oyun ve normal dinamik tahta rehberi. Satın alma, reklam veya bildirim izni gerekmez.</td></tr>
+</tbody></table></div>
+<h3>Arayüz ve uygulama</h3>
+<ul>
+<li>Karşılama kartı mevcut parşömen, oyma ahşap ve Karbasan renklerini kullanır. Adımlarda karakter köşeden küçük bir rehber olarak görünür. Komut alt ahşap şeritte kalır. Aynı cümleyi modal ve şeritte tekrar gösterme.</li>
+<li>Vurguyu üretici ve sipariş ID’sine bağlı gerçek ölçülerden hesapla. Kısmen görünür hedefi önce kaydır. Ölçüm hazır olana dek sadece alt mesajı göster. Ürün hücreleri kendi gerçek köşe yarıçapını kullanır. Birleştirme vurgusu iki hedefi ve sürükleme yolunu engellemez.</li>
+<li>İlerleme ekrana basmaya veya zamana bağlı olmaz. Doğru üretim, sipariş teslimi, kutu açma ve birleştirme sonucu adımı ilerletir. Yanlış dokunuş ilerlemeyi değiştirmez. Hedef ürün zaten varsa ilgili hazırlık adımını atla. Kutlama ekranı varken tur katmanı kontrolü almaz.</li>
+<li>Geç her adımda erişilebilir. Yarım kalan tur kaydedilir. Uygulama açıldığında veya Karbasan’a dönüldüğünde tamamlanmış işlemler tekrar istenmez. Mevcut oyunculara zorunlu tur gösterilmez. Hesap → Öğreticiyi yeniden aç, Karbasan temalı ayrı alıştırma kaydında çalışır. Cüzdan, tahta, ödüller ve bulut kaydı alıştırmadan etkilenmez.</li>
+<li>TR/EN mesaj anahtarları ortak kullanılır. Hareketi Azalt seçeneğinde sürükleme animasyonu sabit yön işaretine döner. VoiceOver odak hedefi ve Geç düğmesi erişilebilir kalır. Normal tur tamamlanınca uzun basma ve üretim çarpanları ayrı bağlamsal ipucu olarak öğretilir.</li>
+</ul>
+<p>Turun içindeki fırın açılışı gerçek oyundaki P2 siparişini ve mevcut açma işlemini kullanır. Oyuncu turu atlarsa P2 kartı normal sipariş rayında kalır.</p>
+<p><strong>Kabul.</strong> Temiz kayıtta Başla ve Geç, her adımda kapatıp açma, eksik veya hazır stok, yanlış sürükleme, P2 kutu açma, hareket azaltma, küçük ekran ve TR/EN Release simülatöründe sınanır. İlk iki teslim 200 XP verir. Tur veya tekrar oynatma ekstra sipariş, altın ya da XP üretmez. iPhone’da karartma hedefi ve sürükleme yolu gözle kontrol edilir.</p>
+</section>
+<section id="uretim-ve-basarilar"><h2>8. Tek üreticiyle ilerlemeyi önleme ve başarılar</h2>
+<p><strong>Temel kabul kuralı.</strong> Bir kutuyu tekrar tekrar kullanmak, sonraki City Level’ları veya GL8’e giden başlangıç rotasını açmamalı. Seviyenin iki koşulu vardır: XP eşiği ve gerçek üretici kullanımı. XP kazanılır ve kaydedilir. İlerleme ekranı eksik çeşitlilik koşulunu da açıkça gösterir.</p>
+<table><thead><tr><th>Aşama</th><th>Seviye geçişi için gerçek kullanım</th></tr></thead><tbody>
+<tr><td>CL1 → CL2</td><td>Başlangıç siparişleriyle P1 öğrenilir. Karbasan’da iki sabit siparişten toplam 200 XP kazanılır.</td></tr>
+<tr><td>CL2–5</td><td>Sıradaki kutudan T1 kapı siparişi tamamlanır. Sonraki seviyeye geçmek için o kutunun en az T2 ürünü ile daha önce açılmış bir kutunun ürünü aynı normal siparişte teslim edilir.</td></tr>
+<tr><td>CL6–9</td><td>Mevcut seviyede en az üç farklı kutudan ürün teslim edilir. Bunların en az ikisi aynı normal siparişte yer alır. Seviye başına XP koşulu ayrıca geçerlidir.</td></tr>
+<tr><td>CL10</td><td>Şehir tamamlandıktan sonra tek ve çok üreticili siparişler sürer. Sipariş seçimi üreticileri döndürür ve aktif kartlar ile son sekiz teslimi dikkate alır.</td></tr>
+</tbody></table>
+<p>İlerlemenin önüne geçen çeşitlilik koşulu için, uygun ilk boş yuvaya ilgili geçerli siparişi ayır. Mevcut kartları yerinden etme. Seviye başında doğan kartlar aynı seviyenin kullanım hedefine sayılır. Önceki seviyeden kalan kartlar ödül verir ancak yeni çeşitlilik koşulunu peşinen kapatmaz. XP eşiği doluyken koşul eksikse kolay XP kartlarını yenileme. Böylece City Level sabitken tek kutudan General XP döngüsü kurulamaz. Birikmiş XP sonraki seviyeye taşınır ve gerekli kullanım adımları sırayla tamamlanır. Erken General Level erişimini keşif ve başarı ödülleri dahil simülasyonda sınamak yayın koşuludur.</p>
+<h3>Başarılar ve 2×/4×/8× ustalığı</h3>
+<ul>
+<li>Mevcut <code>intro</code> başarılarını eski sipariş sırasından çıkar. Yeni başlangıç teslimleri, üreticiye ait zorunlu ilk teslim ve şehir ilerlemesi gibi açık ölçütlere bağla. Üreticinin satın alınması ile normal havuza katılması ayrı gösterilir.</li>
+<li>Mevcut meslek rütbeleri ve birleşik şehir unvanları korunur. Rütbe ölçütlerinde yalnız teslim adedine dayanan hedefleri gözden geçir. Erken hedefler ilk başarılı teslim ve ilk çok üreticili siparişi öğretir. İleri hedefler birden çok zincirde ve seviyeye uygun Tier’larda yapılan teslimleri ödüllendirir. Birleşik unvan için ilgili mesleklerin her biri katkı verir.</li>
+<li>2×/4×/8× ustalığını gerçek şehir teslim kayıtlarından hesapla. Aynı ürünün tekrar teslimi eksik Tier veya üretici çeşitliliği koşulunu karşılamaz. Başarı ekranında eksik Tier ve gerekiyorsa eksik üretici adı görünür. Bir şehir ilgili Tier’a ulaşamıyorsa gerçek katalog tavanına göre o şehre uygun hedef tanımla.</li>
+<li>Alınmış başarı, ödül ve açılmış ustalık hakları korunur. Güncelleme öncesinde hazır durumdaki ödüller alınabilir kalır. Güvenilir geçmiş kayıt varsa yeni ölçütlere aktar, eksik geçmişi varsayarak ödül üretme. Mevcut kimlikler ile eski kazanımlar korunur. Yeni koşulları TR/EN listede ve detayda aynı şekilde göster.</li>
+</ul>
+<p><strong>Regresyon.</strong> Karbasan’da yalnız P1, Yeşildere’de yalnız Buğday Tarlası kullanan oyuncu başlangıç aşamasından ileri ilerleyemez. P2’yi satın alıp ilk ürünü teslim etmek tek başına sonraki City Level’a yetmez. Tahtayı tek ürünle doldurmak veya eski şehre dönüp aynı hareketi tekrarlamak ilerleme şartını aşamaz. Aynı sipariş, çift dokunmada ve bulut eşitlemesinde bir kez sayılır.</p>
+</section>
+</main></body></html>

@@ -88,7 +88,7 @@ test("all-producer condition requires producers in the same delivery", () => {
   );
 });
 function deliverFirst() {
-  const s = fresh(now),
+  const s = fresh(now, "city1"),
     order = orders(s)[0]!;
   let index = 0;
   for (const r of order.requirements)
@@ -121,7 +121,7 @@ test("engine counts only accepted deliveries, preserves input and survives save 
   assert.equal(duplicate.kind, "blocked");
   assert.deepEqual(duplicate.state.deliveryProgress, restored.deliveryProgress);
   assert.equal(
-    deliveryProgress(fresh(now).deliveryProgress, s.cityID, r, () => undefined),
+    deliveryProgress(fresh(now, "city1").deliveryProgress, s.cityID, r, () => undefined),
     0,
   );
 });
@@ -178,7 +178,7 @@ test("compound achievements require every condition and grant one title/badge/re
   }
 });
 test("legacy saves stay valid; corrupted or cross-city progress is rejected", () => {
-  assert(validateSave(fresh(now)));
+  assert(validateSave(fresh(now, "city1")));
   const { result } = deliverFirst();
   for (const value of [
     null,
@@ -213,7 +213,7 @@ test("unconfigured mastery requirements cannot grant an instant reward", () => {
     reward: {},
     requirements: [{ ...requirement, target: 0 }],
   };
-  assert.equal(achievementState(fresh(now), a), "locked");
+  assert.equal(achievementState(fresh(now, "city1"), a), "locked");
   a.requirements = [{ ...requirement, producer_ids: ["missing"] }];
-  assert.equal(achievementState(fresh(now), a), "locked");
+  assert.equal(achievementState(fresh(now, "city1"), a), "locked");
 });

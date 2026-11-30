@@ -3,19 +3,22 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import * as engine from "../src/game/engine";
+import { activeSeason } from "../src/game/season";
 import { presentationFixture } from "../src/game/presentationFixture";
 function setup() {
-  let fail = false,
-    stored: string | null = null;
+  let fail = false;
+  const disk = new Map<string, string>();
+  let resets = 0;
   const storage = {
-    getItem: async () => stored,
-    setItem: async (_: string, value: string) => {
+    getItem: async (key: string) => disk.get(key) ?? null,
+    setItem: async (key: string, value: string) => {
       if (fail) throw Error("disk full");
-      stored = value;
+      disk.set(key, value);
     },
   };
   const modules: Record<string, unknown> = {
-    "expo-crypto": { randomUUID: () => "test-id" },
+    "expo-crypto": { randomUUID: () => "788abf9b-b27c-4a5a-809a-7736e79abb41" },
+    "../game/season": { activeSeason },
     "../account/cloudLocal": {
       resumeCloudAdoption: async () => {},
       recordCloudAdoption: async () => {},
@@ -23,7 +26,13 @@ function setup() {
     "./saveNamespace": {
       resolveSaveNamespace: () => ({ key: "save", controlled: true }),
     },
-    "./accountDeletion": { resumeDeletionReset: async () => false },
+    "./accountDeletion": {
+      resumeDeletionReset: async () => false,
+      eraseDeletedAccountProgress: async () => {
+        disk.delete("save");
+        resets++;
+      },
+    },
     "./localBackup": { preservePreCloudSave: async () => {} },
     "../game/testMode": { testModeEnabled: false, testFlightBeta: false },
     "@react-native-async-storage/async-storage": storage,
@@ -49,7 +58,8 @@ function setup() {
     fail: (value: boolean) => {
       fail = value;
     },
-    saved: () => (stored ? JSON.parse(stored) : null),
+    saved: () => JSON.parse(disk.get("save") ?? "null"),
+    resets: () => resets,
   };
 }
 test("a failed local write keeps its snapshot for flush retry without another game action", async () => {
@@ -57,7 +67,7 @@ test("a failed local write keeps its snapshot for flush retry without another ga
   await f.store.load();
   await f.store.flush();
   f.fail(true);
-  f.store.dispatch({ type: "produce", id: engine.producers[0]!.id });
+  f.store.dispatch({ type: "produce", id: engine.cityProducers(f.store.get().save)[0]!.id });
   await new Promise((resolve) => setImmediate(resolve));
   assert(f.store.get().error);
   const expected = JSON.stringify(f.store.get().save);
@@ -71,8 +81,8 @@ test("the newest local snapshot wins after multiple failed writes", async () => 
   await f.store.load();
   await f.store.flush();
   f.fail(true);
-  f.store.dispatch({ type: "produce", id: engine.producers[0]!.id });
-  f.store.dispatch({ type: "produce", id: engine.producers[0]!.id });
+  f.store.dispatch({ type: "produce", id: engine.cityProducers(f.store.get().save)[0]!.id });
+  f.store.dispatch({ type: "produce", id: engine.cityProducers(f.store.get().save)[0]!.id });
   await new Promise((resolve) => setImmediate(resolve));
   const expected = JSON.stringify(f.store.get().save);
   f.fail(false);
@@ -87,4 +97,30 @@ test("disabled test mode rejects presentation fixtures at the store boundary", a
   assert.equal(f.store.get().review, false);
   assert.equal(f.store.get().save.xp, 0);
   assert.equal(f.store.get().save.gold, 0);
+});
+
+
+test("a verified newer progress generation resets local play once and survives offline launch", async () => {
+  const f = setup();
+  let current: number | null = 0;
+  const applied: number[] = [];
+  f.store.configureGeneration({ fetch: async () => current, confirm: (n: number) => applied.push(n) });
+  await f.store.load();
+  f.store.dispatch({ type: "produce", id: engine.cityProducers(f.store.get().save)[0]!.id });
+  await f.store.flush();
+  const existing = f.saved();
+  current = null;
+  await f.store.load();
+  assert.equal(f.store.get().save.stamina, existing.stamina);
+  assert.equal(f.resets(), 0);
+  current = 1;
+  await Promise.all([f.store.refreshGeneration(), f.store.refreshGeneration()]);
+  assert.equal(f.resets(), 1);
+  assert.equal(f.store.get().save.stamina, 100);
+  assert.equal(applied.at(-1), 1);
+  f.store.dispatch({ type: "produce", id: engine.cityProducers(f.store.get().save)[0]!.id });
+  await f.store.flush();
+  await f.store.load();
+  assert.equal(f.resets(), 1);
+  assert.equal(f.store.get().save.stamina, 99);
 });

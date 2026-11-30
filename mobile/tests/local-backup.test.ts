@@ -19,7 +19,7 @@ function memory() {
 
 test("pre-cloud backup preserves exact original save and never overwrites it", async () => {
   const storage = memory(),
-    first = fresh(1700000000000);
+    first = fresh(1700000000000, "city1");
   first.gold = 1234;
   first.gems = 42;
   const raw = JSON.stringify(first);
@@ -37,7 +37,7 @@ test("invalid saves cannot become a migration backup", async () => {
   for (const raw of [
     "not json",
     "{}",
-    JSON.stringify({ ...fresh(1), gold: -1 }),
+    JSON.stringify({ ...fresh(1, "city1"), gold: -1 }),
   ])
     await assert.rejects(preservePreCloudSave(storage, raw));
   assert.equal(storage.values.size, 0);
@@ -53,7 +53,7 @@ test("backup write failure is surfaced and leaves no successful backup marker", 
           throw Error("disk full");
         },
       },
-      JSON.stringify(fresh(1)),
+      JSON.stringify(fresh(1, "city1")),
     ),
     /disk full/,
   );

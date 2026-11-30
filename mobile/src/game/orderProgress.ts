@@ -1,4 +1,4 @@
-import { city, type Order, type Save } from "./engine";
+import { city, missingOrderProducer, type Order, type Save } from "./engine";
 import { boardCapacity } from "./grid";
 
 export const fulfilledRequirementColor = "rgba(29, 72, 37, 0.43)";
@@ -27,7 +27,8 @@ export function orderProgress<T extends Order>(orders: readonly T[], save: Save)
       fulfilled += available;
       return { ...requirement, available };
     });
-    return { order, requirements, ready: fulfilled === total, fulfilled, total };
+    const lockedProducer = missingOrderProducer(save, order);
+    return { order, requirements, lockedProducer, ready: !lockedProducer && fulfilled === total, fulfilled, total };
   });
 }
 

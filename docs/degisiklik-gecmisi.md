@@ -578,3 +578,53 @@ ImageGen ile Belenyaka rehberi ve zanaatkâr için şeffaf bir tebrik görseli �
 ## 21 Kasım 2026 — TestFlight 1.0.1 (6)
 
 Mobil değişiklikler `4a68727` ile GitHub main dalına gönderildi. İmzalı 1.0.1 (6) TestFlight'a yüklendi ve Arkadaşlar harici test grubuna eklendi. App Store Connect'te build durumu Testing olarak doğrulandı. App Store 1.0 inceleme gönderimine dokunulmadı.
+
+## 23 Kasım 2026 — TestFlight 1.0.1 (8)
+
+Şehir açılış koşulları, sipariş çeşitliliği, şehir ve başarı kartı aralıkları, üst kaynak çubuğu ve profil portresi güncellemelerini içeren iOS 1.0.1 (8) App Store Connect'e yüklendi. Build, Arkadaşlar harici test grubunda Testing durumunda doğrulandı. Gerçek parayla satın alma kapalıdır. App Store 1.0 (4) gönderimi Waiting for Review durumundaydı ve otomatik yayın ayarı seçiliydi. Mağaza gönderimi değiştirilmedi.
+
+## 23 Kasım 2026 — TestFlight 1.0.1 (9)
+
+Şehir bazlı gizli sipariş XP'si, iki teslimatla sınırlı tek başak başlangıcı, aktif siparişlerin korunması ve şehir açılış bedellerine göre altın dengesi eklendi. 203 otomatik test ve 3 iOS simülatör arayüz testi geçti. Benzetimli oynanış dört şehir açılışının tamamında önceki şehrin gizli seviyesinin 4–5 aralığında kaldığını doğruladı. App Store Connect'te Arkadaşlar harici test grubundaki build 9, Testing durumunda doğrulandı. Mağaza gönderimi değiştirilmedi.
+
+## 23 Kasım 2026 — App Review düzeltmeleri, iOS 1.0 (10)
+
+Build 9 ekonomisi temel alınarak iOS takip izni, yerel Apple giriş düğmesi ve arka plan ses yetkisinin kaldırılması uygulandı. Build 10 arşivinde takip açıklaması ve Türkçe metni doğrulandı. Arka plan ses bildirimi yoktur. 205 otomatik test geçti. App Privacy'de Device ID takip kullanımı yayımlandı. Build 10, Arkadaşlar TestFlight grubunda Testing durumunda ve App Store 1.0 taslağında seçilidir. Yeni fiziksel inceleme videosunu kullanıcı kendisi çekecektir. Bu aşamada mağaza incelemesine yeniden gönderim yapılmadı.
+
+### 28 Kasım 2026 · Altı şehir için kalıcı sipariş motoru
+
+Normal oyun kayıtları açılışta sürümlü sipariş motoruna geçer. Başlangıç, üretici kapısı, üretici çeşitliliği ve normal siparişler aynı kalıcı rayda saklanır. City Level en fazla 10 olur. Kartta tek XP değeri vardır. Şehir kimlikleri, görsel bağlantıları, API eşlemeleri ve mevcut oyuncu bakiyeleri korunur. Karbasan turu iki kar topu teslimi, fırın açılışı ve ilk birleşimi gösterir. Altı şehirde 500’er teslim, beş şehir açılışının sentetik sipariş bütçesi ve mevcut API şemasında kayıt serileştirme doğrulandı. Karbasan turu iOS Release simülatöründe geçti. Gerçek seans ekonomisi ve farklı istemci sürümleri arasında canlı bulut senkronizasyonu bu doğrulamaya dahil değildir.
+
+### 29 Kasım 2026 · Hızlandırılmış 15 dakikalık sipariş ve şehir geçişi kontrolü
+
+Zorunlu çeşitlilik kartları uygun adayların daha düşük iş yükü aralığından seçilir. Yan kartlar tekrar önleme nedeniyle uzak ürün kademelerine sıçramaz. Dolu ray için adaylar yeniden hesaplanmaz. Temiz Karbasan koşusunda 15 sanal dakikada şehir seviyesi 7 ve genel seviye 6 görüldü. 34 teslim yapıldı. Dört test reklamı canlı kota ve ödül miktarını taklit etti. Enerji beklemesi Yeşildere açılışından önce başladı. Geçiş testi için eşiğe yakın kayıt ayrı hazırlandı. Yeşildere 45. sanal saniyede açıldı. Karbasan’a dönüş ve Yeşildere’ye ikinci girişte kartlar ve ilerleme korundu, şehir hediyesi tekrarlanmadı. 15. dakikada Yeşildere şehir seviyesi 7, genel seviye 11 ve toplam 38 teslim görüldü. Her iki koşuda başlangıçtan sonra ray beş kartın altına inmedi.
+
+## 29 Kasım 2026 — Kale simgesi ve açılış sahnesi
+
+Altın M’li eski uygulama simgesi kale kapısı tasarımıyla değiştirildi. Eski yuvarlak M amblemli açılış görselinin yerini kaleli dikey sahne aldı. App Store Connect’te 1.0.3 (16) App Store incelemesi Developer Rejected, TestFlight incelemesi Ready to Submit durumuna döndü.
+
+29 Kasım 2026 — Sezon kutusu açılışında düz ödül panelinin yerini panayır sahnesi aldı. Sürpriz kutu artık ayrı dokunuşla açılır. Bilet kazanımları, cüzdan ve ödül sunumunda yeni bilet görseli kullanılır.
+
+29 Kasım 2026 — Panayırdaki sürekli görünür bilet bilgi kartı bilgi penceresine taşındı. Panayır navigasyonu ve kutu açılışı sonrası sahne hareketi güncellendi.
+
+29 Kasım 2026 — Alt gezinme ikonları üçlü bir görsel set olarak yenilendi. Panayır sekmesinde Noel Baba portresinin yerini karlı hediye tezgâhı aldı.
+
+29 Kasım 2026 — Panayır, ortak sayfa çerçevesine alındı. Kutu rafı, arşivli bilet cüzdanı, ayrı çizilmiş kutu açılış sahnesi ve ortak ahşap gezinme düğmeleri eklendi.
+
+29 Kasım 2026 — Panayırın önceki görsel uygulaması onaylanan referanstan ayrıldığı için tezgâh, beş kutunun raf görselleri, ayrı fiyat ve satın alma kontrolleri ve ortak menü yeniden işlendi.
+
+30 Kasım 2026 — Panayırın canlı sürüm görsel turunda yetersiz bilet durumuna gereken ek bilet sayısı eklendi. Dar ekranda tezgâhın satın alma düğmesi ayrı satıra yerleşir. Açılış animasyonu raftaki beş kutunun aynı modelini kullanır.
+
+30 Kasım 2026 — Panayır altındaki ilk ziyaret ve kutu önerisi kartları kaldırıldı. Ortak menü ve Panayır sayfa çerçevesi ahşap stile geçirildi.
+
+30 Kasım 2026 — Ortak sayfa menüsü içerik panelinin dışına taşındı. Kaydırılabilir alan, panelin yeni alt kenarına göre kısaltıldı.
+
+30 Kasım 2026 — Panayır ve Biletlerim başlıkları tabelanın içine indirildi. Ortak çerçeveye köşe karı eklendi. Panayırın bilet şeridi ve raf yüzeyleri ahşapla uyumlu hale getirildi. Biletlerim’de aktif bilet kartı ile arşiv ayrıldı.
+
+30 Kasım 2026 — Panayırda dört kutu ortak oyma raflara alındı. Kurdele Kutusu’nun tezgâh arkası aynı ahşap dokuyu kullanır. Biletlerim ve Panayıra dön düğmeleri mevcut ahşap düğme görseline uyarlandı.
+
+30 Kasım 2026 — Panayır tezgâhı, raf kutuları ve Biletlerim defteri onaylanan konsept temelinde yeniden çizildi. Bilet adetleri, fiyatlar, arşiv verisi ve satın alma durumları canlı metin ve kontrollerle gösterilir.
+
+30 Kasım 2026 — Panayır bilet şeridi, çift ayraçlı oyma yüzeye ve perçinli Biletlerim düğmesine geçirildi. Biletlerim panelinde parşömen defterin arkasına ince damarlı, kış motifli ceviz zemin eklendi.
+
+30 Kasım 2026 — Panayır kutu açılışı tek native animasyon zaman çizelgesine geçirildi. Enerji, elmas ve varsa sürpriz kutu sırası korundu. Açılış sırasında sahne arkasındaki kar katmanı durdurulur. Teslimat ve başarı biletleri için kazanım ve tekrar tahsilat kontrolleri genişletildi. Node 20 ile çalışan reklam ve test modu alt süreçlerinin modül yükleme biçimi düzeltildi.

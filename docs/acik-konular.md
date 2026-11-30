@@ -235,3 +235,17 @@ Kullanıcı, önce beş şehrin referanslarının iPhone boyutuna getirilmesini,
 ## 19 Kasım — Herkese açık App Store incelemesi
 
 Masterland hesabı ve kişisel verileri tek işlemde kapatılır, sağlayıcı izni korunur. [Apple'ın hesap silme gerekliliği](https://developer.apple.com/news/?id=12m75xbj), Sign in with Apple kullanan uygulamalarda uygulama yetkilendirme belirteçlerinin iptalini ister. Mevcut sağlayıcı davranışıyla herkese açık inceleme tamamlanmış sayılmaz.
+
+## 28 Kasım 2026 · Karbasan ve bildirim taslağı
+
+Karbasan’ın onaylı İngilizce adı Frostpine. Beş üretici ve Tier sırasındaki ürün taslağı aşağıdadır. Zincir uzunlukları tasarımda farklı seçilir ve oyuncular arasında sabit kalır. Kalıcı şehir, üretici ve ürün kimlikleri zincirler onaylandıktan sonra tanımlanacak. Karbasan eklenince sıra numarasına bağlı General XP katsayıları, şehir eşikleri ve eski kayıtların yeni başlangıç şehrine erişimi yeniden hesaplanacak.
+
+| City Level | Üretici | Ürün sayısı | Tier sırasıyla ürünler |
+| --- | --- | --- | --- |
+| 1 | Kardan Adam | 7 | Kar topu → Kardan adam gövdesi → Kardan adam başı → Havuç burun → Kömür gözler → Dal kollar → Tamamlanmış kardan adam |
+| 2 | Zencefilli Fırın | 9 | Baharat karışımı → Kurabiye hamuru → Zencefilli kurabiye → Şekerli kurabiye → Kurabiye kutusu → Noel kurabiyesi tabağı → Kurabiye duvarları → Zencefilli ev → Işıklı kurabiye köyü |
+| 3 | Mum Atölyesi | 8 | Balmumu → Mum fitili → Küçük mum → Kokulu mum → Çam kokulu mum → Şamdan → Kış feneri → Noel sofrası mumluğu |
+| 4 | Noel Süsü Tezgâhı | 12 | Renkli boncuk → Kurdele → Cam top → Kar tanesi süsü → Yıldız süsü → Çan süsü → Kapı çelengi → Çam girlandı → Işık dizisi → Çam tepeliği → Süs seti → Süslenmiş Noel ağacı |
+| 5 | Oyuncak Atölyesi | 10 | Ahşap parça → Tekerlek seti → Oyuncak araba → Oyuncak vagon → Lokomotif → Oyuncak tren → Ray seti → Tren istasyonu → Kış tren seti → Noel ekspresi |
+
+Üç bildirim için ilk tercih işletim sisteminde tek seferlik yerel zamanlama. Enerji ve üretici tetikleri mevcut oyun sayaçlarından hesaplanır. Aynı zamana denk gelen üreticiler tek bildirimde toplanır. Uygulama yeniden açılınca eski planlar iptal edilip son duruma ve dil tercihine göre yeniden kurulur. İzin ve bildirim tercihleri Ayarlar’dan yönetilir. Uzaktan kampanya veya cihazlar arası ortak zamanlama istenirse APNs üzerinden ayrı tasarım gerekir.

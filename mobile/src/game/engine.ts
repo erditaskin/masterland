@@ -1,7 +1,11 @@
+import { activeSeason, earnSeasonTickets, openSeasonBox, validSeason, type SeasonProgress, type SeasonGuideStep } from "./season";
+import { planWarmUp, warmUpCard, warmUpIntervalMs, type WarmUpRound } from "./orders/warmUp";
+import { cityThresholds, deliverArc, emptyArc, generalFloor, settleArc, tierRange, varietyReady, type CityArc } from "./orders/cityArc";
+import { belenyakaLevel, belenyakaStageCap, belenyakaStages, belenyakaOrders, deliverySignature, rememberBelenyakaOrders, type BelenyakaOrderMix } from "./belenyakaOrders";
 import {
   BOARD_COLUMNS,
   BOARD_CAPACITY,
-  BOARD_ROWS,
+  SAVED_BOARD_ROWS,
   BELENYAKA_COLUMNS,
   BOARD_LAYOUT_VERSION,
   boardCapacity,
@@ -14,7 +18,7 @@ import {
   type DeliveryProgress,
   type DeliveryRequirement,
 } from "./deliveryProgress";
-import { contentName } from "../i18n/locale";
+import { accountText as message, contentName } from "../i18n/locale";
 import { storeKitTestEnabled, testModeEnabled } from "./testMode";
 import reference from "../../../data/content-reference.json";
 export interface Product {
@@ -39,6 +43,7 @@ export interface Requirement {
 }
 export interface Order {
   id: string;
+  warmUp?: true;
   requirements: Requirement[];
   gold: number;
   xp: number;
@@ -73,6 +78,11 @@ export function name(id: string): string {
     ? `${contentName(rank.rankID)} ${contentName(rank.subjectID)}`
     : contentName(id);
 }
+export const startingCityID = "city6";
+const frostpineOpening: Order = {
+  id: "city6-opening", requirements: [{ item_id: "frostpine-item-1-2", quantity: 1 }],
+  gold: 48, xp: 24, titles: [],
+};
 const plans = [data.city1_opening_plan, data.city2_opening_plan];
 export const producers: Producer[] = plans
   .flatMap((plan, cityIndex) =>
@@ -97,19 +107,19 @@ export const producers: Producer[] = plans
       price: a.gold_cost,
     })),
   }));
-// Preview producers run the normal engine and live only in isolated review saves.
+// Atlas chains use the same city-local order and production engine.
 const previewPlans = Object.entries(reference.city_preview_producers).flatMap(
-  ([cityID, chains]) => chains.map((chain) => ({ cityID, chain })),
+  ([cityID, chains]) => chains.map((chain, slot) => ({ cityID, chain, slot })),
 );
 const previewProducers: Producer[] = previewPlans.map(
-  ({ cityID, chain: [id, ...items] }, index) => ({
+  ({ cityID, chain: [id, ...items], slot }, index) => ({
     id: id!,
     get name() {
       return name(id!);
     },
     cityID,
-    level: 1,
-    price: 0,
+    level: (reference.city_economy.find((rule) => rule.id === cityID)?.level ?? 1) + slot,
+    price: cityID === startingCityID ? [0, 40, 60, 80, 120][slot]! : slot * 60,
     products: items.map((item, tier) => ({
       id: item,
       get name() {
@@ -140,22 +150,31 @@ const mapQuest = (q: QuestRow): Order => ({
 export const intro: Order[] =
   data.city1_opening_plan.intro_quests.map(mapQuest);
 export const cityIntro = (s: Save) =>
-  plans[Number(s.cityID.slice(4)) - 1]?.intro_quests.map(mapQuest) ?? [];
+  s.cityID === startingCityID ? [frostpineOpening]
+    : plans[Number(s.cityID.slice(4)) - 1]?.intro_quests.map(mapQuest) ?? [];
 export const cityProducers = (s: Save) =>
   producerCatalog.filter((p) => p.cityID === s.cityID);
 export const cityRules = reference.city_economy;
-export const cityRule = (id: string) => cityRules.find((r) => r.id === id);
+const arcUnlocks = [[1, 0], [8, 4000], [15, 10500], [24, 19000], [33, 30000], [42, 43000]] as const;
+export const cityRule = (id: string, save?: Save) => {
+  const index = cityRules.findIndex((rule) => rule.id === id);
+  const rule = cityRules[index];
+  const unlock = save?.orderModelVersion === 1 ? arcUnlocks[index] : undefined;
+  return rule && unlock ? { ...rule, level: unlock[0], gold: unlock[1] } : rule;
+};
 export interface RewardNotice {
   id: string;
   kind: "discovery" | "level" | "achievement" | "purchase";
   title: string;
   itemID?: string;
+  cityID?: string;
   message?: string;
   ornament?: "gift" | "title" | "xp" | "energy";
   gold: number;
   gems: number;
   energy: number;
   xp: number;
+  tickets?: number;
 }
 export function newCity(id: string): City {
   const first = producerCatalog.find((p) => p.cityID === id)!;
@@ -184,15 +203,28 @@ export interface City {
   powers?: Record<string, number>;
   introIndex: number;
   repeatIndex: number;
+  orderXp?: number;
+  arc?: CityArc;
+  orderHistory?: string[];
+  belenyakaOrderMix?: BelenyakaOrderMix;
+  activeOrders?: Order[];
+  producerOrder?: string;
+  producerOrderItem?: string;
+  fixedOrders?: Order[];
 }
 export interface Save {
   schema: 2;
   boardLayoutVersion?: 2;
   progressionVersion?: 2;
+  orderModelVersion?: 1;
+  warmUp?: WarmUpRound;
+  season?: SeasonProgress;
+  generalOrderOffset?: number;
   testOnly?: boolean;
   onboarding?: "welcome" | "produce" | "merge" | "deliver" | "energy" | "done";
   welcomeEnergy?: "available" | "pending" | "claimed";
   powerHintSeen?: boolean;
+  cityInvitations?: string[];
   xp: number;
   gold: number;
   gems: number;
@@ -225,6 +257,12 @@ function levelFloor(l: number, modern: boolean) {
     : values[9]! + (l - 10) * (modern ? 850 : 400);
 }
 export const level = (s: Save) => {
+  if (s.orderModelVersion === 1) {
+    const xp = s.xp + (s.generalOrderOffset ?? 0);
+    let stage = 1;
+    while (stage < 42 && xp >= generalFloor(stage + 1)) stage++;
+    return stage === 42 ? 42 + Math.floor((xp - generalFloor(42)) / 16000) : stage;
+  }
   const modern = s.progressionVersion === 2,
     values = modern ? thresholds : legacyThresholds;
   return s.xp >= values[9]!
@@ -234,9 +272,13 @@ export const level = (s: Save) => {
 export const levelRange = (s: Save) => {
   const l = level(s),
     modern = s.progressionVersion === 2;
+  if (s.orderModelVersion === 1) {
+    const offset = s.generalOrderOffset ?? 0;
+    return [generalFloor(l) - offset, generalFloor(l + 1) - offset] as const;
+  }
   return [levelFloor(l, modern), levelFloor(l + 1, modern)] as const;
 };
-export function fresh(now: number): Save {
+export function fresh(now: number, initialCityID = startingCityID): Save {
   return {
     schema: 2,
     boardLayoutVersion: BOARD_LAYOUT_VERSION,
@@ -254,19 +296,8 @@ export function fresh(now: number): Save {
     discoveries: [],
     titles: [],
     mastery: {},
-    cityID: "city1",
-    cities: {
-      city1: {
-        board: Array(BOARD_CAPACITY).fill(null),
-        storage: [],
-        storageCapacity: 12,
-        owned: [producers[0]!.id],
-        opened: producers[0]!.products.slice(0, 2).map((p) => p.id),
-        batches: {},
-        introIndex: 0,
-        repeatIndex: 0,
-      },
-    },
+    cityID: initialCityID,
+    cities: { [initialCityID]: newCity(initialCityID) },
     sound: true,
     reducedMotion: false,
     serial: 0,
@@ -288,96 +319,318 @@ export const count = (s: Save, id: string) => {
     if (tile?.item === id) total++;
   return total;
 };
+const cityOrderThresholds = [0, 20, 140, 520, 1100, 2700, 4600, 7000];
+const cityOrderTiers = [[1, 2], [1, 2], [1, 2], [2, 3], [2, 4], [3, 5], [4, 6], [5, 6]] as const;
+
+function cityOrderXp(c: City) {
+  return c.orderXp ?? c.introIndex * 22 + c.repeatIndex * 28;
+}
+
+function cityOrderArc(cityID: string) {
+  const ruleIndex = cityRules.findIndex((rule) => rule.id === cityID);
+  const start = levelFloor(cityRules[ruleIndex]!.level, true);
+  const nextRule = cityRules[ruleIndex + 1];
+  const next = levelFloor(nextRule?.level ?? cityRules[ruleIndex]!.level + 9, true);
+  return { xpSpan: next - start, nextGold: nextRule?.gold ?? 0 };
+}
+
+const cityOrderPace = (s: Save) => Math.max(1, cityOrderArc(s.cityID).xpSpan / 2300);
+
 export function cityOrderStage(s: Save): number {
-  const { introIndex, repeatIndex } = city(s);
-  const delivered = introIndex + repeatIndex;
-  const startingStage = s.cityID === "city1" && level(s) >= 6 ? 5 : 1;
-  return Math.max(startingStage, 1 + Math.floor(delivered / 2));
+  if (city(s).arc) return city(s).arc!.stage;
+  if (s.cityID === "city1") {
+    const c = city(s);
+    const producerCount = cityProducers(s).filter((p) => c.owned.includes(p.id)).length;
+    return belenyakaLevel(cityOrderXp(c), producerCount);
+  }
+  if (s.cityID === startingCityID) {
+    const local = city(s);
+    return belenyakaLevel(cityOrderXp(local), local.owned.length);
+  }
+  const pace = cityOrderPace(s);
+  const xp = cityOrderXp(city(s));
+  const advanced = cityOrderThresholds.filter((threshold, index) =>
+    xp >= threshold * (index < 3 ? 1 : pace)).length;
+  return advanced + Math.max(0, Math.floor((xp / pace - cityOrderThresholds[7]!) / 2800));
+}
+
+export function cityOrderProgress(s: Save) {
+  const stage = cityOrderStage(s);
+  const xp = cityOrderXp(city(s));
+  const arc = city(s).arc;
+  if (arc) {
+    const floor = cityThresholds[stage - 1]!;
+    const next = cityThresholds[stage];
+    const producer = cityProducers(s).slice(0, stage).find((entry) => !arc.entered.includes(entry.id));
+    return { stage, xp, nextProducer: producer && !arc.entered.includes(producer.id) ? producer : undefined,
+      remaining: next === undefined ? null : Math.max(0, next - xp),
+      earned: next === undefined ? 0 : Math.min(next - floor, Math.max(0, xp - floor)),
+      needed: next === undefined ? 0 : next - floor,
+      needsVariety: stage < 10 && !varietyReady(arc),
+    };
+  }
+  const matrix = s.cityID === "city1" || s.cityID === startingCityID;
+  const producers = cityProducers(s);
+  const owned = producers.filter((p) => city(s).owned.includes(p.id));
+  const nextProducer = matrix && stage < belenyakaStages.length && stage >= belenyakaStageCap(owned.length)
+    ? producers.find((p) => !city(s).owned.includes(p.id))
+    : undefined;
+  const threshold = (value: number) => {
+    if (matrix) return belenyakaStages[value - 1]?.xp;
+    const base = cityOrderThresholds[value - 1] ?? cityOrderThresholds[7]! + (value - 8) * 2800;
+    return Math.ceil(base * (value <= 3 ? 1 : cityOrderPace(s)));
+  };
+  const floor = threshold(stage)!;
+  const next = threshold(stage + 1);
+  return {
+    stage, xp, nextProducer,
+    remaining: next === undefined ? null : Math.max(0, next - xp),
+    earned: Math.max(0, xp - floor),
+    needed: next === undefined ? 0 : next - floor,
+  };
+}
+
+export const producerAccessLevel = (s: Save) =>
+  s.orderModelVersion === 1 || s.cityID === startingCityID ? cityOrderStage(s) : level(s);
+
+export const producerRequiredLevel = (s: Save, producer: Producer) =>
+  s.orderModelVersion === 1 ? cityProducers(s).findIndex((entry) => entry.id === producer.id) + 1 : producer.level;
+
+export function producerUnlockCost(s: Save, producer: Producer) {
+  const arc = city(s).arc;
+  const hasGate = arc?.cards.some((card) => card.purpose === "gate" && card.producerID === producer.id);
+  const canEarn = arc?.cards.some((card) => card.purpose !== "gate" && !missingOrderProducer(s, card));
+  return hasGate && !canEarn ? Math.min(s.gold, producer.price) : producer.price;
+}
+
+export function cityOrderTierRange(s: Save): readonly [number, number] {
+  const stage = cityOrderStage(s);
+  if (city(s).arc) return tierRange(stage);
+  if (s.cityID === "city1") return belenyakaStages[stage - 1]!.tiers;
+  if (s.cityID === startingCityID) {
+    const tier = Math.min(10, stage);
+    return [Math.max(1, tier - 2), Math.max(2, tier)];
+  }
+  if (stage === 1) return [1, 2];
+  if (stage === 3) return [2, 3];
+  if (stage <= 8) return cityOrderTiers[stage - 1]!;
+  return [Math.min(8, stage - 3), Math.min(9, stage - 2)];
+}
+
+export function missingOrderProducer(s: Save, order: Order) {
+  return order.requirements
+    .map(({ item_id }) => producerCatalog[product(item_id).producer]!)
+    .find((p) => !city(s).owned.includes(p.id));
+}
+
+const orderSignature = (order: Order) =>
+  order.requirements.map(({ item_id }) => item_id).sort().join(",");
+
+function repeatOrders(s: Save, reserved: Order[], existing: Order[]) {
+  const c = city(s);
+  const stage = cityOrderStage(s);
+  const groups = cityProducers(s).filter((p) => c.owned.includes(p.id));
+  const [tierFloor, tierMax] = cityOrderTierRange(s);
+  const delivered = s.deliveryProgress?.[s.cityID]?.items ?? {};
+  const signatures = new Set(reserved.map(orderSignature));
+  const pool: Order[] = [];
+  const ids = new Set<string>();
+  const add = (order: Order) => {
+    const key = orderSignature(order);
+    if (ids.has(order.id) || signatures.has(key)) return;
+    ids.add(order.id);
+    signatures.add(key);
+    pool.push(order);
+  };
+  existing.forEach(add);
+  if (s.cityID === "city1" && c.introIndex === 0) {
+    if (c.repeatIndex < 2) add({
+      id: `city1-repeat-${c.repeatIndex}-warmup`,
+      requirements: [{ item_id: "item1", quantity: 1 }],
+      gold: 12, xp: 0, titles: [],
+    });
+    return pool;
+  }
+  const { xpSpan, nextGold } = cityOrderArc(s.cityID);
+  const goldRate = Math.max(21, Math.ceil(nextGold * 11 / xpSpan));
+  if (s.cityID === "city1") {
+    const products = groups.sort((a, b) => c.owned.indexOf(a.id) - c.owned.indexOf(b.id))
+      .flatMap((p) => p.products);
+    return belenyakaOrders(c, stage, products, reserved, pool, goldRate);
+  }
+  const candidates = groups.flatMap((p) =>
+    p.products.filter((item) => item.tier >= tierFloor && item.tier <= tierMax));
+  const start = c.repeatIndex % Math.max(1, candidates.length);
+  const rotated = [...candidates.slice(start), ...candidates.slice(0, start)];
+  const make = (items: Product[], index: string) => {
+    const requirements = items.map((item) => ({ item_id: item.id, quantity: 1 }));
+    const effort = items.reduce((total, p) => total + 2 ** (p.tier - 1), 0);
+    const simple = items.length === 1 && items[0]!.tier === 1;
+    return {
+      id: `${s.cityID}-repeat-${c.repeatIndex}-${index}`,
+      requirements,
+      gold: goldRate * effort + 4 * items.length,
+      xp: simple ? 3 : 10 * effort + 4 * (items.length - 1),
+      titles: [],
+    };
+  };
+  const featured = rotated.filter((item) => item.tier >= tierFloor);
+  const usage = new Map<string, number>();
+  const countProducts = (order: Order) => {
+    for (const { item_id } of order.requirements)
+      usage.set(item_id, (usage.get(item_id) ?? 0) + 1);
+  };
+  [...reserved, ...pool].forEach(countProducts);
+  const uses = (p: Product) => usage.get(p.id) ?? 0;
+  const singles = new Set<string>();
+  const mixes = new Set<string>();
+  let preferMix = stage >= 2;
+  while (pool.length < 5) {
+    const choices = [...featured].sort((a, b) => uses(a) - uses(b));
+    const minimumLeadTier = s.cityID === startingCityID ? Math.min(tierMax, Math.max(...candidates.map((item) => item.tier))) : tierFloor;
+    const single = choices.find((p) => p.tier >= minimumLeadTier &&
+      !singles.has(p.id) && (p.tier > 1 || (stage < 3 && (delivered[p.id] ?? 0) < 2)));
+    const mixed = stage >= 2 && choices.find((p) => p.tier >= minimumLeadTier && !mixes.has(p.id));
+    const lead = preferMix ? mixed || single : single || mixed;
+    if (!lead) break;
+    const mixing = lead === mixed && (preferMix || !single);
+    (mixing ? mixes : singles).add(lead.id);
+    const slot = c.repeatIndex + pool.length;
+    const wanted = stage >= 8 && slot % 7 === 0 ? 4 : stage >= 6 && slot % 3 === 0 ? 3 : 2;
+    const fillers = mixing ? rotated.filter((p) => p.id !== lead.id && (s.cityID !== startingCityID || p.producer !== lead.producer))
+      .sort((a, b) => uses(a) - uses(b)).filter((p, index, candidates) => s.cityID !== startingCityID || candidates.findIndex((candidate) => candidate.producer === p.producer) === index)
+      .slice(0, wanted - 1) : [];
+    if (mixing && !fillers.length) continue;
+    const order = make([lead, ...fillers], `${mixing ? "mix" : "single"}-${lead.id}`);
+    const before = pool.length;
+    add(order);
+    if (pool.length > before) {
+      countProducts(order);
+      preferMix = stage >= 4 || (stage >= 2 && !mixing);
+    }
+  }
+  return pool;
 }
 
 export function orders(s: Save): Order[] {
-  const c = city(s),
-    l = level(s),
-    result: Order[] = [];
-  const opening = cityIntro(s)[c.introIndex];
-  if (
-    opening &&
-    opening.requirements.every((r) =>
-      c.owned.includes(producerCatalog[product(r.item_id).producer]!.id),
-    )
-  )
-    result.push(opening);
-  const stage = cityOrderStage(s);
-  const bands = [4, 8, 13, 20, 30, 45];
-  const band = bands.findIndex((end) => stage <= end);
-  const target = band === -1 ? 7 : band + 1;
-  const groups = cityProducers(s).filter((p) => c.owned.includes(p.id));
-  // Once players can merge, keep Tier 1 out of the ordinary order pool.
-  const minimum = stage >= 5 ? Math.max(2, target - 1) : 1;
-  const highest = Math.max(0, ...groups.map((p) => p.products.length));
-  const floor = Math.min(minimum, highest);
-  const eligible = groups.filter((p) => p.products.length >= floor);
-  const nextTier = stage <= 4 ? c.repeatIndex % 4 === 0 : c.repeatIndex % 3 === 0;
-  const basicInterval = stage - 3;
-  const offerBasic = stage >= 5 && stage <= 8 && c.repeatIndex % basicInterval === 0;
-
-  for (let i = 0; i < 5 && eligible.length; i++) {
-    const offset = c.repeatIndex + i;
-    const primary = eligible[offset % eligible.length]!;
-    const ceiling = Math.min(primary.products.length, target + 1);
-    const tier = i === 0 && offerBasic
-      ? 1
-      : i === 0 && target >= 3
-        ? floor
-        : i === 4 && nextTier
-          ? ceiling
-          : Math.min(target, ceiling);
-    const p = primary.products[tier - 1]!;
-    const m = s.mastery[producerProfession.get(primary.id) ?? ""] ?? 0;
-    const quantity = tier === 1 || tier >= 4 ? 1 : 1 + (offset % 2);
-    const requirements = [{ item_id: p.id, quantity }];
-    const early = stage <= 4;
-    const triple = stage >= 9 && (stage >= 21 || c.repeatIndex % 3 === 0);
-    const wanted = i === 0 || (early && i === 4) ? 1 : i === 4 && triple ? 3 : 2;
-    // A mixed order adds smaller items without multiplying its main merge cost.
-    let extraBudget = Math.max(2 ** floor, 2 ** (target - 1));
-    for (let step = 1; step < eligible.length && requirements.length < wanted; step++) {
-      const other = eligible[(offset + step) % eligible.length]!;
-      const extraTier = Math.min(
-        other.products.length,
-        i === 4 ? floor : target,
-        1 + Math.floor(Math.log2(extraBudget)),
-      );
-      if (extraTier < floor) break;
-      requirements.push({ item_id: other.products[extraTier - 1]!.id, quantity: 1 });
-      extraBudget -= 2 ** (extraTier - 1);
+  const c = city(s);
+  if (c.arc) {
+    const round = s.warmUp;
+    return round?.cityID === s.cityID && round.cards.length
+      ? [...c.arc.cards, ...round.cards.slice(0, 2)]
+      : c.arc.cards;
+  }
+  const [tierFloor, tierMax] = cityOrderTierRange(s);
+  const result = [...(c.fixedOrders ?? [])];
+  const planned = cityIntro(s)[c.introIndex];
+  let opening = planned && result.find((order) => order.id === planned.id);
+  if (planned && !opening && (s.cityID === "city1" || s.cityID === startingCityID)) opening = planned;
+  if (planned && !opening) {
+    const quantities = new Map<string, number>();
+    for (const line of planned.requirements) {
+      const item = product(line.item_id);
+      const chain = producerCatalog[item.producer]!.products;
+      const tier = Math.min(chain.length, tierMax, Math.max(tierFloor, item.tier));
+      const itemID = chain[tier - 1]!.id;
+      quantities.set(itemID, (quantities.get(itemID) ?? 0) + line.quantity);
     }
+    opening = {
+      ...planned,
+      requirements: [...quantities].map(([item_id, quantity]) => ({ item_id, quantity })),
+    };
+  }
+  const cached = (c.activeOrders ?? []).filter((order) =>
+    s.cityID !== "city1" || (c.introIndex === 0 && order.id.endsWith("-warmup")) ||
+    order.requirements.some(({ item_id }) => product(item_id).tier >= 2));
+  const cachedSignatures = new Set(cached.map(orderSignature));
+  if (opening && !result.some((order) => order.id === opening.id) &&
+      !cachedSignatures.has(orderSignature(opening))) result.unshift(opening);
+  const producerPrefix = `${s.cityID}-producer-`;
+  const belenyaka = s.cityID === "city1";
+  if (!result.some((order) => order.id.startsWith(producerPrefix) &&
+        (!belenyaka || missingOrderProducer(s, order))) &&
+      (belenyaka || c.producerOrder || !opening || !missingOrderProducer(s, opening))) {
+    const locked = (belenyaka ? undefined : cityProducers(s).find((p) => p.id === c.producerOrder)) ??
+      cityProducers(s).find((p) => !c.owned.includes(p.id) && p.level <= producerAccessLevel(s));
+    if (locked) {
+      const primary = locked.products.find((p) => p.id === c.producerOrderItem) ??
+        locked.products[Math.min(locked.products.length, (s.cityID === startingCityID ? 1 : Math.max(2, tierFloor))) - 1]!;
+      const item = belenyaka
+        ? [primary, ...locked.products.filter((p) => p.tier >= 2)].find((p) =>
+            !result.some((order) => orderSignature(order) === p.id))
+        : primary;
+      if (item && (belenyaka || (!cachedSignatures.has(item.id) &&
+          !result.some((order) => order.requirements.some((line) => line.item_id === item.id))))) result.push({
+        id: `${s.cityID}-producer-${locked.id}`,
+        requirements: [{ item_id: item.id, quantity: 1 }],
+        gold: 24,
+        xp: 12,
+        titles: [],
+      });
+    }
+  }
+  const normal = repeatOrders(s, result, cached);
+  if (s.cityID === "city1" && c.introIndex === 0) return [...result, ...normal];
+  const nextMastery = productionMastery(s).find((rule) => rule.missing.length);
+  const masteryItem = nextMastery?.missing.flatMap((tier) => cityProducers(s)
+    .filter((p) => c.owned.includes(p.id))
+    .flatMap((p) => p.products[tier - 1] ?? []))
+    .find((item) => item.tier >= (belenyaka ? Math.max(2, tierFloor) : tierFloor) && item.tier <= tierMax);
+  if (masteryItem && !result.some((order) => order.id.startsWith(`${s.cityID}-mastery-`)) &&
+      ![...result, ...normal].some((order) =>
+    order.requirements.some((r) => product(r.item_id).tier === masteryItem.tier))) {
+    const mustMix = masteryItem.tier === 1;
+    const pair = mustMix ? producerCatalog[masteryItem.producer]?.products[1] : undefined;
+    const lines = [masteryItem, ...(pair ? [pair] : [])];
+    if (mustMix && !pair) return [...result, ...normal];
+    const signature = lines.map((item) => item.id).sort().join(",");
+    if ([...result, ...normal].some((order) => orderSignature(order) === signature)) return [...result, ...normal];
+    const requirements = lines.map((item) => ({ item_id: item.id, quantity: 1 }));
+    if (s.cityID === "city1" && (c.orderHistory ?? []).includes(deliverySignature({ requirements })))
+      return [...result, ...normal];
+    const effort = lines.reduce((sum, item) => sum + 2 ** (item.tier - 1), 0);
     result.push({
-      id: `${s.cityID}-repeat-${c.repeatIndex}-${i}`,
+      id: `${s.cityID}-mastery-${masteryItem.id}`,
       requirements,
-      gold: requirements.reduce(
-        (sum, r) =>
-          sum +
-          (12 * 2 ** (product(r.item_id).tier - 1) + Math.min(10, l)) *
-            r.quantity,
-        0,
-      ),
-      xp: requirements.reduce(
-        (sum, r) =>
-          sum +
-          2 +
-          product(r.item_id).tier +
-          Math.min(4, Math.floor(l / 5)) +
-          Math.min(2, Math.floor(m / 500)),
-        0,
-      ),
+      gold: 12 * effort,
+      xp: 7 * effort,
       titles: [],
     });
   }
-  return result;
+  return [...result, ...normal];
 }
+
+function retainOrders(c: City, cityID: string, list: Order[], delivered?: string) {
+  if (c.arc) return;
+  if (cityID === "city1") rememberBelenyakaOrders(c, list, delivered);
+  c.activeOrders = list.filter((order) => order.id !== delivered && order.id.includes("-repeat-"));
+  c.fixedOrders = list.filter((order) => order.id !== delivered && !order.id.includes("-repeat-"));
+}
+
 export const canDeliver = (s: Save, o: Order) =>
+  !missingOrderProducer(s, o) &&
   o.requirements.every((r) => count(s, r.item_id) >= r.quantity);
+export function needsEmergencyBoardSpace(s: Save): boolean {
+  const c = city(s);
+  const board = playableBoard(s);
+  if (board.includes(null)) return false;
+  if (!s.season) {
+    const priceMultiplier = 1 + (c.storageCapacity - 12) / 4;
+    if (c.storage.length < c.storageCapacity || s.gold >= 100 * priceMultiplier || s.gems >= 5 * priceMultiplier)
+      return false;
+  }
+  if (orders(s).some((order) => canDeliver(s, order))) return false;
+  const seen = new Set<string>();
+  for (const tile of board) {
+    if (!tile) continue;
+    const item = product(tile.item);
+    if (!producerCatalog[item.producer]?.products[item.tier]) continue;
+    if (seen.has(tile.item)) return false;
+    seen.add(tile.item);
+  }
+  return true;
+}
+
 export type Action =
   | { type: "onboarding-start" | "onboarding-replay" | "onboarding-finish" | "welcome-energy" | "power-hint-seen" }
   | { type: "produce"; id: string }
@@ -399,11 +652,15 @@ export type Action =
   | { type: "exchange"; id: string }
   | { type: "storekit-credit"; sku: string; transaction: string }
   | { type: "claim-achievement"; id: string }
+  | { type: "season-guide-seen"; step: SeasonGuideStep }
+  | { type: "open-season-box"; id: string }
+  | { type: "dismiss-season-opening"; sequence: number }
   | { type: "move"; from: number; to: number }
   | { type: "deliver"; id: string }
   | { type: "buy"; id: string }
   | { type: "unlock"; id: string }
   | { type: "store"; index: number }
+  | { type: "emergency-discard"; index: number; expectedID: string }
   | { type: "restore"; index: number; expectedID?: string }
   | { type: "expand"; gems: boolean }
   | { type: "tick" }
@@ -423,6 +680,7 @@ export interface Result {
   message: string;
   from?: number;
   to?: number;
+  ticketsEarned?: number;
 }
 /** Clone mutable containers once per domain action; tile identities remain immutable. */
 function copySave(s: Save): Save {
@@ -439,6 +697,7 @@ function copySave(s: Save): Save {
       ...s.cities,
       [s.cityID]: {
         ...c,
+        ...(c.arc ? { arc: { ...c.arc, cards: [...c.arc.cards] } } : {}),
         board: [...c.board],
         storage: [...c.storage],
         owned: [...c.owned],
@@ -534,9 +793,39 @@ export const storeProducts = [
     gold: 2500,
   },
 ];
+export function productionMastery(s: Save) {
+  const delivered = s.deliveryProgress?.[s.cityID]?.items ?? {};
+  const tiers = new Set(
+    Object.keys(delivered).filter((id) => delivered[id]! > 0).map((id) => product(id)?.tier),
+  );
+  const [tierFloor] = cityOrderTierRange(s);
+  const supported = new Set(cityProducers(s).flatMap((p) => p.products.map((item) => item.tier)));
+  return [2, 4, 8].map((power, index) => {
+    const start = index * 3 + 1;
+    const required = [start, start + 1, start + 2].filter((tier) => supported.has(tier));
+    const arc = city(s).arc;
+    const missing = arc?.legacyPowers?.includes(power) ? [] : required.filter((tier) => !tiers.has(tier) && !arc?.masteryCredits?.includes(tier) &&
+      !(!arc && tier < tierFloor && [...tiers].some((deliveredTier) => deliveredTier >= tierFloor)));
+    return { power, required, missing, unlocked: required.length > 0 && missing.length === 0 };
+  });
+}
+
+export function productionLock(s: Save, p: Producer, mode: number) {
+  const item = p.products[mode - 1];
+  if (!item) return "unavailable";
+  if (mode > 1 && !s.discoveries.includes(item.id)) return "discovery";
+  if (mode > 1 && s.stamina <= 100 &&
+      !productionMastery(s).slice(0, mode - 1).every((rule) => rule.unlocked)) return "mastery";
+  if (mode > 1 && s.stamina < productionPowerCosts[mode - 1]!) return "energy";
+  return null;
+}
+
 export function productionPlan(s: Save, p: Producer) {
   const selected = city(s).powers?.[p.id] ?? 1;
-  const effective = s.stamina > 100 ? selected : 1;
+  const unlocked = selected > 1 && s.stamina <= 100 &&
+    s.stamina >= productionPowerCosts[selected - 1]! &&
+    productionMastery(s).slice(0, selected - 1).every((rule) => rule.unlocked);
+  const effective = s.stamina > 100 || unlocked ? selected : 1;
   return {
     selected,
     effective,
@@ -653,12 +942,20 @@ export function achievementRequirementProgress(
   a: Achievement,
   requirement: DeliveryRequirement,
 ) {
-  return deliveryProgress(
+  const total = deliveryProgress(
     s.deliveryProgress,
     a.city_id,
     requirement,
     (id) => producerCatalog[product(id)?.producer]?.id,
   );
+  if (!s.cities[a.city_id]?.arc || !a.rank_id || requirement.target < 5) return total;
+  const progress = s.deliveryProgress?.[a.city_id];
+  const mixed = Object.entries(progress?.ordersByProducerSet ?? {}).reduce((sum, [key, count]) => {
+    const producers = JSON.parse(key) as string[];
+    return sum + (producers.length > 1 && producers.some((id) => requirement.producer_ids.includes(id)) ? count : 0);
+  }, 0);
+  const mixedTarget = Math.ceil(requirement.target / 5);
+  return Math.min(total, requirement.target - Math.max(0, mixedTarget - mixed));
 }
 
 export function achievementProfessionNames(a: Achievement): string[] {
@@ -671,6 +968,7 @@ export function achievementProfessionNames(a: Achievement): string[] {
 export function achievementProgress(s: Save, a: Achievement): number {
   const c = s.cities[a.city_id];
   if (!c) return 0;
+  if (c.arc?.legacyReady?.includes(a.id)) return a.target;
   if (a.requirements?.length) {
     if (a.metric === "city_mastery_combo")
       return a.requirements.filter(
@@ -695,7 +993,7 @@ export function achievementProgress(s: Save, a: Achievement): number {
   }
   switch (a.metric) {
     case "intro":
-      return c.introIndex;
+      return c.arc ? c.arc.opening + Math.max(0, c.arc.entered.length - 1) : c.introIndex;
     case "owned":
       return c.owned.length;
     case "discoveries":
@@ -729,6 +1027,7 @@ export function earnedBadges(s: Save) {
 export function achievementState(s: Save, a: Achievement) {
   if ((s.claimedAchievements ?? []).includes(a.id)) return "claimed";
   if (!a.enabled || !s.cities[a.city_id]) return "locked";
+  if (s.cities[a.city_id]?.arc?.legacyReady?.includes(a.id)) return "ready";
   if (
     a.requirements?.some(
       (r) =>
@@ -758,9 +1057,28 @@ function grantEnergy(s: Save, _capacity: number, energy: number, now: number) {
 export function migrateCurrentSave(s: Save, now: number): Save {
   const out = copySave(s);
   if (out.boardLayoutVersion === undefined) {
-    for (const citySave of Object.values(out.cities))
-      while (citySave.board.length < BOARD_CAPACITY) citySave.board.push(null);
+    for (const [id, citySave] of Object.entries(out.cities)) {
+      const board = [...citySave.board];
+      while (board.length < BOARD_CAPACITY) board.push(null);
+      out.cities[id] = { ...citySave, board };
+    }
     out.boardLayoutVersion = BOARD_LAYOUT_VERSION;
+  }
+  for (const [id, citySave] of Object.entries(out.cities)) {
+    const capacity = boardCapacity(id);
+    if (!citySave.board.slice(capacity).some(Boolean)) continue;
+    const board = [...citySave.board];
+    const storage = [...citySave.storage];
+    for (let index = capacity; index < board.length; index++) {
+      const item = board[index];
+      if (!item) continue;
+      const slot = board.findIndex((tile, position) => position < capacity && tile === null);
+      if (slot >= 0) board[slot] = item;
+      else if (!out.season) storage.push(item);
+      board[index] = null;
+    }
+    const storageCapacity = Math.max(citySave.storageCapacity, 12 + Math.ceil((storage.length - 12) / 4) * 4);
+    out.cities[id] = { ...citySave, board, storage, storageCapacity };
   }
   if (s.progressionVersion !== 2) {
     const oldLevel = level(s),
@@ -779,6 +1097,87 @@ export function migrateCurrentSave(s: Save, now: number): Save {
   if (out.stamina >= 100) out.energyAt = now;
   return out;
 }
+/** Old saves retain their wire shape; active Season saves have no storage inventory. */
+export function activateSeason(save: Save, seed: () => string): Save {
+  const season = save.season ?? { seed: seed(), balances: {}, sequence: 0 };
+  if (save.season && Object.values(save.cities).every((town) => !town.storage.length && town.storageCapacity === 12))
+    return save;
+  const cities = Object.fromEntries(Object.entries(save.cities).map(([id, town]) =>
+    [id, town.storage.length || town.storageCapacity !== 12 ? { ...town, storage: [], storageCapacity: 12 } : town]));
+  return { ...save, season, cities };
+}
+
+export function activateOrderModel(save: Save, preserve: boolean): Save {
+  if (save.orderModelVersion === 1) {
+    const current = city(save);
+    if (!current.arc) return save;
+    const next = copySave(save);
+    const arc = city(next).arc!;
+    settleArc(arc, next.cityID, cityProducers(next), cityOrderXp(current));
+    return next;
+  }
+  const upgraded = { ...save, orderModelVersion: 1 as const, cities: { ...save.cities } };
+  if (preserve) {
+    const oldLevel = level(save);
+    const [start, end] = levelRange(save);
+    const progress = (save.xp - start) / Math.max(1, end - start);
+    upgraded.generalOrderOffset = generalFloor(oldLevel) +
+      Math.floor(progress * (generalFloor(oldLevel + 1) - generalFloor(oldLevel))) - save.xp;
+  }
+  for (const [id, previous] of Object.entries(save.cities)) {
+    const local = { ...save, cityID: id };
+    const producers = cityProducers(local);
+    const first = producers[0];
+    if (!first) continue;
+    const arc = emptyArc(first.id);
+    let orderXp = 0;
+    const hadProgress = preserve && (cityOrderXp(previous) > 0 || previous.owned.length > 1);
+    if (hadProgress) {
+      const progress = cityOrderProgress(local);
+      arc.stage = Math.max(2, Math.min(10, progress.stage));
+      arc.opening = 2;
+      arc.entered = producers.filter((producer) => previous.owned.includes(producer.id)).map((producer) => producer.id);
+      arc.previousXp = cityOrderXp(previous);
+      arc.legacyReady = cityAchievements(id).filter((entry) => achievementState(local, entry) === "ready").map((entry) => entry.id);
+      arc.legacyPowers = productionMastery(local).filter((entry) => entry.unlocked).map((entry) => entry.power);
+      const start = cityThresholds[arc.stage - 1]!;
+      const end = cityThresholds[arc.stage] ?? start;
+      orderXp = start + Math.floor((end - start) * Math.min(1, progress.earned / Math.max(1, progress.needed)));
+      const unique = new Set<string>();
+      arc.cards = orders(local).filter((order) => {
+        const signature = orderSignature(order);
+        if (unique.has(signature) || missingOrderProducer(local, order)) return false;
+        unique.add(signature);
+        return true;
+      }).slice(0, 4).map((order) => ({ ...order, stage: 0, purpose: "normal" }));
+    }
+    upgraded.cities[id] = { ...previous, arc, orderXp };
+    settleArc(arc, id, producers, orderXp);
+  }
+  upgraded.cityInvitations = save.cityInvitations?.filter((id) => {
+    const rule = cityRule(id, upgraded);
+    return rule && level(upgraded) >= rule.level && upgraded.gold >= rule.gold;
+  });
+  upgraded.rewardQueue = save.rewardQueue?.filter((notice) =>
+    !notice.cityID || upgraded.cityInvitations?.includes(notice.cityID));
+  if (preserve && upgraded.cities[save.cityID]?.arc?.opening === 2) upgraded.onboarding = "done";
+  return upgraded;
+}
+
+function announceCityAccess(s: Save, mutable: () => Save) {
+  for (const entry of cityRules) {
+    const rule = cityRule(entry.id, s)!;
+    if (rule.id === startingCityID || !rule.enabled || s.cities[rule.id] || level(s) < rule.level ||
+        s.gold < rule.gold || s.cityInvitations?.includes(rule.id)) continue;
+    const next = mutable();
+    next.cityInvitations = [...(next.cityInvitations ?? []), rule.id];
+    next.rewardQueue!.push({
+      id: `city-available-${rule.id}`, kind: "achievement",
+      title: name(rule.id), cityID: rule.id, gold: 0, gems: 0, energy: 0, xp: 0,
+    });
+  }
+}
+
 export function advance(s: Save, now: number): Save {
   let next: Save | undefined;
   const edit = () => next ?? (next = copySave(s));
@@ -795,6 +1194,9 @@ export function advance(s: Save, now: number): Save {
     if (b.readyAt > 0 && b.readyAt <= now)
       city(edit()).batches[id] = { remaining: productionBatchSize, readyAt: 0 };
   }
+  if (s.warmUp?.cards.length && now - s.warmUp.openedAt >= warmUpIntervalMs)
+    edit().warmUp = { ...s.warmUp, cards: [] };
+  announceCityAccess(s, edit);
   return next ?? s;
 }
 /** Prefer scattered empty cells; a crowded board still accepts production. */
@@ -822,7 +1224,7 @@ export function transition(
   original: Save,
   action: Action,
   now: number,
-  diamond = () => Math.random() < 0.1,
+  _diamond?: () => boolean,
   allowPreviewTravel = false,
 ): Result {
   const base = advance(original, now);
@@ -854,14 +1256,45 @@ export function transition(
         xp: 0,
       });
     }
-    return { state: s, kind, message, from, to };
+    if (city(s).arc && (action.type === "deliver" || action.type === "travel" || action.type === "buy"))
+      settleArc(city(s).arc!, s.cityID, cityProducers(s), cityOrderXp(city(s)));
+    if ((kind === "produce" || kind === "merge") && c.arc && c.arc.stage >= 3 &&
+        c.arc.opening >= 2 && (!s.onboarding || s.onboarding === "done") &&
+        (!s.warmUp || now - s.warmUp.openedAt >= warmUpIntervalMs)) {
+      const groups = cityProducers(s).filter((p) => c.owned.includes(p.id) && c.arc!.entered.includes(p.id))
+        .map((producer) => {
+          const plan = productionPlan(s, producer);
+          const batch = c.batches[producer.id];
+          return {
+            producer,
+            sources: plan.effective === 1 || !s.discoveries.includes(plan.product.id)
+              ? [{ tier: 1, energy: productionPowerCosts[0]! }]
+              : [{ tier: plan.product.tier, energy: plan.cost }, { tier: 1, energy: productionPowerCosts[0]! }],
+            remaining: batch?.readyAt ? 0 : batch?.remaining ?? productionBatchSize,
+          };
+        });
+      const round = planWarmUp({
+        cityID: s.cityID, stage: c.arc.stage, now, serial: s.serial,
+        board: playableBoard(s), storage: c.storage, energy: s.stamina, groups,
+        main: c.arc.cards.filter((card) => card.purpose === "normal" || card.purpose === "variety"),
+        gates: c.arc.cards.filter((card) => card.purpose === "gate" && !missingOrderProducer(s, card)),
+        discovered: s.discoveries,
+      });
+      if (round) s.warmUp = round;
+    }
+    announceCityAccess(s, () => s);
+    if (["reward", "unlock"].includes(kind)) retainOrders(c, s.cityID, orders(s));
+    const ticketsEarned = action.type === "deliver" || action.type === "claim-achievement"
+      ? (s.season?.balances[activeSeason.id] ?? 0) - (base.season?.balances[activeSeason.id] ?? 0)
+      : 0;
+    return { state: s, kind, message, from, to, ...(ticketsEarned > 0 ? { ticketsEarned } : {}) };
   };
   const discover = (id: string) => {
     if (!s.discoveries.includes(id)) {
       s.discoveries.push(id);
       s.xp++;
       const gold = product(id).tier * 5,
-        gems = diamond() ? 1 : 0;
+        gems = 1;
       s.gold += gold;
       s.gems += gems;
       s.rewardQueue!.push({
@@ -877,8 +1310,28 @@ export function transition(
     }
   };
   switch (action.type) {
+    case "season-guide-seen": {
+      if (!s.season) return blocked("");
+      const id = activeSeason.id;
+      const steps = s.season.guide?.[id];
+      if (steps?.[action.step] === "seen") return blocked("");
+      s.season = { ...s.season, guide: { ...s.season.guide, [id]: { ...steps, [action.step]: "seen" } } };
+      return done("none", "");
+    }
+    case "open-season-box": {
+      const next = s.season && openSeasonBox(s.season, action.id);
+      if (!next?.pending) return blocked(message("Kutu şu anda açılamıyor.", "This box cannot be opened right now."));
+      s.season = next;
+      const { reward, bonus } = next.pending;
+      grantEnergy(s, 0, reward.energy + (bonus?.energy ?? 0), now);
+      s.gems += reward.gems + (bonus?.gems ?? 0);
+      return done("tap", "");
+    }
+    case "dismiss-season-opening":
+      if (!s.season?.pending || s.season.pending.sequence !== action.sequence) return blocked("");
+      s.season = { ...s.season, pending: undefined };
+      return done("none", "");
     case "onboarding-replay":
-      if (s.cityID !== "city1") return blocked("");
       s.onboarding = "welcome";
       return done("none", "");
     case "onboarding-start":
@@ -893,7 +1346,7 @@ export function transition(
       if (s.welcomeEnergy !== "pending") return blocked("");
       s.welcomeEnergy = "claimed";
       grantEnergy(s, 0, 100, now);
-      return done("reward", "+100 enerji");
+      return done("reward", message("+100 enerji", "+100 energy"));
     case "power-hint-seen":
       if (s.powerHintSeen) return blocked("");
       s.powerHintSeen = true;
@@ -904,30 +1357,41 @@ export function transition(
       return done("none", "");
     }
     case "travel": {
-      const rule = cityRule(action.id);
+      const rule = cityRule(action.id, s);
       if (
         !rule ||
         (!rule.enabled && !(allowPreviewTravel && s.cities[action.id]))
       )
-        return blocked("Bu şehir hazırlanıyor.");
+        return blocked(message("Bu şehir hazırlanıyor.", "This town is coming soon."));
       if (action.id === s.cityID) return blocked("");
       if (!s.cities[action.id]) {
         if (level(s) < rule.level)
-          return blocked(`${rule.level}. seviye gerekiyor.`);
-        if (s.gold < rule.gold) return blocked(`${rule.gold} altın gerekiyor.`);
+          return blocked(message(`Genel seviye ${rule.level} gerekiyor.`, `Requires general level ${rule.level}.`));
+        if (s.gold < rule.gold) return blocked(message(`${rule.gold - s.gold} altın daha gerekiyor.`, `Requires ${rule.gold - s.gold} more gold.`));
         s.gold -= rule.gold;
         s.cities[action.id] = newCity(action.id);
+        if (s.orderModelVersion === 1)
+          s.cities[action.id]!.arc = emptyArc(s.cities[action.id]!.owned[0]!);
+        const energy = Math.max(0, energyCap(s) - s.stamina);
+        if (energy > 0) grantEnergy(s, 0, energy, now);
+        s.gems += 5;
+        s.rewardQueue = s.rewardQueue!.filter((notice) => notice.cityID !== rule.id);
+        s.rewardQueue!.push({ id: `city-visited-${rule.id}`, kind: "achievement",
+          title: name(rule.id), ornament: "gift", gold: 0, gems: 5, energy, xp: 0 });
       }
+      retainOrders(c, s.cityID, orders(base));
+      const destination = s.cities[action.id]!;
+      if (destination.arc) s.cities[action.id] = { ...destination, arc: { ...destination.arc, cards: [...destination.arc.cards] } };
       s.cityID = action.id;
-      return done("tap", name(action.id) + " şehrine hoş geldin.");
+      return done("tap", message(name(action.id) + " şehrine hoş geldin.", `Welcome to ${name(action.id)}.`));
     }
     case "exchange": {
       const offer = exchanges.find((o) => o.id === action.id);
       if (!offer || s.gems < offer.gems || s.gold < offer.gold)
-        return blocked("Yeterli bakiye yok.");
+        return blocked(message("Yeterli bakiye yok.", "Insufficient balance."));
       if (offer.energy) {
         const energy = energyPurchaseOffer(s, now);
-        if (energy.offer.id !== offer.id) return blocked("Enerji teklifi değişti.");
+        if (energy.offer.id !== offer.id) return blocked(message("Enerji teklifi değişti.", "The energy offer has changed."));
         if (offer.id === "energy25") {
           s.energyPurchases = {
             day: Math.max(energyPurchaseDay(now), s.energyPurchases?.day ?? 0),
@@ -938,17 +1402,17 @@ export function transition(
       s.gems -= offer.gems;
       s.gold += offer.grantGold - offer.gold;
       grantEnergy(s, 0, offer.energy, now);
-      return done("reward", offer.title + " alındı.");
+      return done("reward", message(offer.title + " alındı.", "Exchange complete."));
     }
     case "storekit-credit": {
-      if (!storeKitTestEnabled) return blocked("Bu sürümde satın alma kapalı.");
+      if (!storeKitTestEnabled) return blocked(message("Bu sürümde satın alma kapalı.", "Purchases are disabled in this build."));
       const offer = storeProducts.find((p) => p.sku === action.sku);
       if (
         !offer ||
         !action.transaction ||
         s.transactions!.includes(action.transaction)
       )
-        return blocked("İşlem daha önce işlendi veya geçersiz.");
+        return blocked(message("İşlem daha önce işlendi veya geçersiz.", "This transaction was already processed or is invalid."));
       s.transactions!.push(action.transaction);
       s.gold += offer.gold;
       s.gems += offer.gems;
@@ -961,81 +1425,81 @@ export function transition(
         energy: 0,
         xp: 0,
       });
-      return done("reward", "StoreKit test paketi alındı.");
+      return done("reward", message("StoreKit test paketi alındı.", "StoreKit test pack received."));
     }
     case "test-ad-reward": {
-      if (!testModeEnabled) return blocked("Test modu kapalı.");
+      if (!testModeEnabled) return blocked(message("Test modu kapalı.", "Test mode is disabled."));
       if (!/^[0-9a-f-]{36}$/i.test(action.receipt))
-        return blocked("Geçersiz test ödülü.");
+        return blocked(message("Geçersiz test ödülü.", "Invalid test reward."));
       const day = new Date(now).toISOString().slice(0, 10);
       const receipts =
         s.testAdRewards?.day === day ? s.testAdRewards.receipts : [];
       if (receipts.includes(action.receipt)) return done("none", "");
       if (receipts.length >= 4)
-        return blocked("Bugünkü reklam ödüllerin tamamlandı.");
+        return blocked(message("Bugünkü reklam ödüllerin tamamlandı.", "You’ve claimed all of today’s ad rewards."));
       if (action.producerID) {
         const p = producerCatalog.find(
           (p) => p.id === action.producerID && p.cityID === action.cityID,
         );
         const target = action.cityID ? s.cities[action.cityID] : null;
         if (!p || !target?.owned.includes(p.id))
-          return blocked("Üretici bulunamadı.");
+          return blocked(message("Üretici bulunamadı.", "Producer not found."));
         target.batches[p.id] = { remaining: productionBatchSize, readyAt: 0 };
         s.testAdRewards = { day, receipts: [...receipts, action.receipt] };
-        return done("reward", "Test reklamı: üretici hazır.");
+        return done("reward", message("Test reklamı: üretici hazır.", "Test ad: producer ready."));
       }
       s.testAdRewards = { day, receipts: [...receipts, action.receipt] };
       grantEnergy(s, 0, 25, now);
-      return done("reward", "Test reklamı: +25 enerji kazandın.");
+      return done("reward", message("Test reklamı: +25 enerji kazandın.", "Test ad: you earned 25 energy."));
     }
     case "test-energy-fill": {
-      if (!testModeEnabled) return blocked("Test modu kapalı.");
+      if (!testModeEnabled) return blocked(message("Test modu kapalı.", "Test mode is disabled."));
       s.stamina = Math.max(100, s.stamina);
       s.energyAt = now;
-      return done("tap", "Test: enerji 100’e tamamlandı.");
+      return done("tap", message("Test: enerji 100’e tamamlandı.", "Test: energy refilled to 100."));
     }
     case "test-level-up": {
-      if (!testModeEnabled) return blocked("Test modu kapalı.");
+      if (!testModeEnabled) return blocked(message("Test modu kapalı.", "Test mode is disabled."));
       s.xp = levelRange(s)[1];
-      return done("tap", `Test: seviye ${level(s)}.`);
+      return done("tap", message(`Test: seviye ${level(s)}.`, `Test: level ${level(s)}.`));
     }
     case "test-gold-add":
     case "test-gems-add": {
-      if (!testModeEnabled) return blocked("Test modu kapalı.");
+      if (!testModeEnabled) return blocked(message("Test modu kapalı.", "Test mode is disabled."));
       if (action.type === "test-gold-add") s.gold += 10000;
       else s.gems += 100;
       return done(
         "tap",
         action.type === "test-gold-add"
-          ? "Test: 10.000 altın eklendi."
-          : "Test: 100 elmas eklendi.",
+          ? message("Test: 10.000 altın eklendi.", "Test: added 10,000 gold.")
+          : message("Test: 100 elmas eklendi.", "Test: added 100 gems."),
       );
     }
     case "produce": {
       const p = producerCatalog.find((p) => p.id === action.id);
       if (!p || !c.owned.includes(p.id))
-        return blocked("Önce bu üreticiyi aç.");
+        return blocked(message("Önce bu üreticiyi aç.", "Unlock this producer first."));
       if ((c.batches[p.id]?.readyAt ?? 0) > now)
-        return blocked("Üretici hazırlanıyor.");
+        return blocked(message("Üretici hazırlanıyor.", "The producer is recharging."));
       const i = productionCell(
         playableBoard(s),
         Math.random,
         boardColumns(s.cityID),
       );
-      if (i < 0) return blocked("Tahta dolu. Birleştir veya depoya gönder.");
+      if (i < 0) return blocked(message("Tahta dolu. Birleştir veya yer aç.", "The board is full. Merge items or make space."));
       const plan = productionPlan(s, p);
       if (
         !plan.product ||
         (plan.product.tier > 1 && !s.discoveries.includes(plan.product.id))
       )
-        return blocked("Güç modu için önce bu ürünü birleştirerek keşfet.");
-      if (s.stamina < plan.cost) return blocked("Dayanıklılık yenileniyor.");
+        return blocked(message("Güç modu için önce bu ürünü birleştirerek keşfet.", "Merge to discover this item before using this power mode."));
+      if (s.stamina < plan.cost) return blocked(message("Dayanıklılık yenileniyor.", "Not enough energy. It’s recharging."));
       if (s.stamina >= 100) s.energyAt = now;
       s.stamina -= plan.cost;
       if (s.stamina === 0 && s.welcomeEnergy === "available")
         s.welcomeEnergy = "pending";
-      if (s.onboarding === "produce" && s.cityID === "city1")
-        s.onboarding = "merge";
+      if (s.onboarding === "produce" && (s.cityID === "city1" || s.cityID === startingCityID))
+        s.onboarding = c.arc ? "deliver" : "merge";
       const item = plan.product.id;
       c.board[i] = tile(s, item);
       const b = c.batches[p.id] ?? {
@@ -1043,10 +1507,13 @@ export function transition(
         readyAt: 0,
       };
       b.remaining--;
-      if (b.remaining === 0) b.readyAt = now + productionCooldownMs;
+      if (b.remaining === 0) {
+        if (s.cityID === "city1" && (c.arc ? c.arc.stage : level(s)) < 9) b.remaining = productionBatchSize;
+        else b.readyAt = now + productionCooldownMs;
+      }
       c.batches[p.id] = b;
       discover(item);
-      return done("produce", plan.product.name, undefined, i);
+      return done("produce", name(plan.product.id), undefined, i);
     }
     case "power": {
       const p = producerCatalog.find((p) => p.id === action.id);
@@ -1058,16 +1525,17 @@ export function transition(
         action.mode > 4 ||
         !p.products[action.mode - 1]
       )
-        return blocked("Güç modu geçersiz.");
+        return blocked(message("Güç modu geçersiz.", "Invalid power mode."));
       if (
         action.mode > 1 &&
         !s.discoveries.includes(p.products[action.mode - 1]!.id)
       )
-        return blocked("Önce bu ürünü birleştirerek keşfet.");
+        return blocked(message("Önce bu ürünü birleştirerek keşfet.", "Merge to discover this item first."));
+      if (productionLock(s, p, action.mode)) return blocked(message("Bu güç modu şu anda kullanılamıyor.", "This power mode is currently unavailable."));
       c.powers = { ...c.powers, [p.id]: action.mode };
       return done(
         "tap",
-        `${productionPowerCosts[action.mode - 1]}x seçildi. 100 ve altında üretim 1x olur.`,
+        message(`${productionPowerCosts[action.mode - 1]}x seçildi.`, `Selected ${productionPowerCosts[action.mode - 1]}×.`),
       );
     }
     case "producer-refill": {
@@ -1077,24 +1545,28 @@ export function transition(
         !c.owned.includes(p.id) ||
         !((c.batches[p.id]?.readyAt ?? 0) > now)
       )
-        return blocked("Üretici zaten hazır.");
-      if (s.gems < 3) return blocked("3 elmas gerekiyor.");
+        return blocked(message("Üretici zaten hazır.", "The producer is already ready."));
+      if (s.gems < 3) return blocked(message("3 elmas gerekiyor.", "Requires 3 gems."));
       s.gems -= 3;
       c.batches[p.id] = { remaining: productionBatchSize, readyAt: 0 };
-      return done("tap", "Üretici hazır.");
+      return done("tap", message("Üretici hazır.", "Producer ready."));
     }
     case "energy-capacity": {
       const cost = energyUpgradeCost(s);
-      if (s.gems < cost) return blocked(`${cost} elmas gerekiyor.`);
+      if (s.gems < cost) return blocked(message(`${cost} elmas gerekiyor.`, `Requires ${cost} gems.`));
       s.gems -= cost;
       grantEnergy(s, 0, 25, now);
-      return done("unlock", "+25 enerji.");
+      return done("unlock", message("+25 enerji.", "+25 energy."));
     }
     case "claim-achievement": {
       const a = achievements.find((a) => a.id === action.id);
       if (!a || achievementState(s, a) !== "ready")
-        return blocked("Bu başarı ödülü henüz alınamaz.");
+        return blocked(message("Bu başarı ödülü henüz alınamaz.", "This achievement reward is not ready yet."));
       s.claimedAchievements = [...(s.claimedAchievements ?? []), a.id];
+      const tickets = s.season
+        ? ["rank1", "rank2"].includes(a.rank_id ?? "") ? 1 : (a.reward.gems ?? 0) >= 2 ? 2 : 0
+        : 0;
+      if (s.season && tickets) s.season = earnSeasonTickets(s.season, tickets);
       s.gold += a.reward.gold ?? 0;
       s.gems += a.reward.gems ?? 0;
       s.xp += a.reward.xp ?? 0;
@@ -1112,8 +1584,9 @@ export function transition(
         gems: a.reward.gems ?? 0,
         energy: a.reward.energy ?? 0,
         xp: a.reward.xp ?? 0,
+        ...(tickets ? { tickets } : {}),
       });
-      return done("reward", `${achievementName(a)}: Ödüller alındı.`);
+      return done("reward", message(`${achievementName(a)}: Ödüller alındı.${tickets ? ` +${tickets} bilet` : ""}`, `${achievementName(a)}: rewards claimed.${tickets ? ` +${tickets} tickets` : ""}`));
     }
     case "move": {
       const { from, to } = action;
@@ -1135,22 +1608,23 @@ export function transition(
         c.board[from] = null;
         return done("move", "", from, to);
       }
-      if (a.item !== b.item) return blocked("Yalnızca iki aynı ürün birleşir.");
+      if (a.item !== b.item) return blocked(message("Yalnızca iki aynı ürün birleşir.", "Merge two matching items."));
       const p = product(a.item),
         next = producerCatalog[p.producer]!.products[p.tier];
-      if (!next) return blocked("Bu zincirin son ürünü.");
+      if (!next) return blocked(message("Bu zincirin son ürünü.", "This is the final item in the chain."));
       if (!c.opened.includes(next.id)) c.opened.push(next.id);
       c.board[from] = null;
       c.board[to] = tile(s, next.id);
       discover(next.id);
-      if (s.onboarding === "merge" && s.cityID === "city1")
+      if (s.onboarding === "merge" && (s.cityID === "city1" || s.cityID === startingCityID))
         s.onboarding = "deliver";
       return done("merge", "", from, to);
     }
     case "deliver": {
-      const o = orders(base).find((o) => o.id === action.id);
+      const currentOrders = orders(base);
+      const o = currentOrders.find((entry) => entry.id === action.id);
       if (!o || !canDeliver(base, o))
-        return blocked("İlanın ürünleri henüz hazır değil.");
+        return blocked(message("İlanın ürünleri henüz hazır değil.", "The order items are not ready yet."));
       for (const r of o.requirements) {
         let n = r.quantity;
         for (let i = 0; i < capacity && n; i++)
@@ -1164,8 +1638,43 @@ export function transition(
           n--;
         }
       }
-      if (cityIntro(s)[c.introIndex]?.id === o.id) c.introIndex++;
-      else c.repeatIndex++;
+      if (s.warmUp?.cityID === s.cityID && s.warmUp.cards.some((card) => card.id === o.id)) {
+        s.warmUp = { ...s.warmUp, cards: s.warmUp.cards.filter((card) => card.id !== o.id) };
+        c.orderXp = Math.min(cityThresholds[9], cityOrderXp(c) + o.xp);
+        s.gold += o.gold;
+        s.xp += o.xp;
+        return done("reward", message(`+${o.gold} altın  ·  +${o.xp} XP`, `+${o.gold} gold  ·  +${o.xp} XP`));
+      }
+      let tickets = 0;
+      if (c.arc) {
+        const card = c.arc.cards.find((entry) => entry.id === o.id)!;
+        if (s.season && (card.purpose === "normal" || card.purpose === "variety") && o.xp > 0) {
+          const items = o.requirements.map(({ item_id }) => product(item_id));
+          const groups = new Set(items.map((item) => item.producer)).size;
+          const highest = Math.max(...items.map((item) => item.tier));
+          tickets = groups >= 3 && highest >= 6 ? 2 : groups >= 2 && highest >= 4 ? 1 : 0;
+          if (tickets) s.season = earnSeasonTickets(s.season, tickets);
+        }
+        deliverArc(c.arc, o.id, cityProducers(s));
+        if (card.purpose === "variety" && card.requirements.length >= 2) {
+          const [floor] = tierRange(card.stage);
+          const earlier = Array.from({ length: floor - 1 }, (_, i) => i + 1);
+          c.arc.masteryCredits = [...new Set([...(c.arc.masteryCredits ?? []), ...earlier])];
+        }
+        if (card.purpose === "starter") c.introIndex++;
+        if (s.cityID === startingCityID && s.onboarding && s.onboarding !== "done" && s.onboarding !== "welcome") {
+          if (card.purpose === "gate" && card.stage === 2) s.onboarding = "merge";
+          else if (card.purpose === "starter") s.onboarding = "deliver";
+          else if (s.onboarding === "deliver" && card.requirements.some((line) => line.item_id === "frostpine-item-1-2"))
+            s.onboarding = "energy";
+        }
+      } else if (cityIntro(s)[c.introIndex]?.id === o.id) c.introIndex++;
+      else if (o.id.includes("-repeat-")) c.repeatIndex++;
+      else if (o.id === `${s.cityID}-producer-${c.producerOrder}`) {
+        delete c.producerOrder;
+        delete c.producerOrderItem;
+      }
+      retainOrders(c, s.cityID, currentOrders, o.id);
       s.deliveryProgress = recordDelivery(
         s.deliveryProgress,
         s.cityID,
@@ -1175,8 +1684,9 @@ export function transition(
           quantity: r.quantity,
         })),
       );
-      if (s.onboarding === "deliver" && s.cityID === "city1")
+      if (s.onboarding === "deliver" && (o.id === intro[0]!.id || o.id === frostpineOpening.id))
         s.onboarding = "energy";
+      c.orderXp = c.arc ? Math.min(cityThresholds[9], cityOrderXp(city(base)) + o.xp) : cityOrderXp(city(base)) + o.xp;
       s.gold += o.gold;
       s.xp += o.xp;
       s.titles = Array.from(new Set([...s.titles, ...o.titles]));
@@ -1190,27 +1700,48 @@ export function transition(
         if (profession)
           s.mastery[profession] = (s.mastery[profession] ?? 0) + o.xp;
       }
-      return done("reward", `+${o.gold} altın  ·  +${o.xp} XP`);
+      return done("reward", message(
+        `+${o.gold} altın  ·  +${o.xp} XP${tickets ? `  ·  +${tickets} bilet` : ""}`,
+        `+${o.gold} gold  ·  +${o.xp} XP${tickets ? `  ·  +${tickets} ${tickets === 1 ? "ticket" : "tickets"}` : ""}`,
+      ));
     }
     case "buy": {
       const p = producerCatalog.find((p) => p.id === action.id);
       if (!p || p.cityID !== s.cityID || c.owned.includes(p.id))
         return blocked("");
-      if (level(s) < p.level) return blocked(`${p.level}. seviye gerekiyor.`);
-      if (s.gold < p.price) return blocked(`${p.price} altın gerekiyor.`);
-      s.gold -= p.price;
+      const required = producerRequiredLevel(s, p);
+      const price = producerUnlockCost(s, p);
+      if (producerAccessLevel(s) < required) return blocked(message(`Şehir seviyesi ${required} gerekiyor.`, `Requires town level ${required}.`));
+      if (s.gold < price) return blocked(message(`${price} altın gerekiyor.`, `Requires ${price} gold.`));
+      const currentOrders = orders(base);
+      retainOrders(c, s.cityID, currentOrders);
+      const featured = currentOrders.find((order) => order.id === `${s.cityID}-producer-${p.id}`);
+      if (featured) {
+        c.producerOrder = p.id;
+        c.producerOrderItem = featured.requirements[0]!.item_id;
+      }
+      s.gold -= price;
       c.owned.push(p.id);
       c.opened = Array.from(
         new Set([...c.opened, ...p.products.slice(0, 2).map((p) => p.id)]),
       );
-      return done("unlock", `${p.name} açıldı.`);
+      return done("unlock", message(`${p.name} açıldı.`, `${name(p.id)} unlocked.`));
     }
     case "unlock": {
       return blocked(
-        "Ürünleri satın alma; aynı iki ürünü birleştirerek keşfet.",
+        message("Ürünleri satın alma; aynı iki ürünü birleştirerek keşfet.", "Merge two matching items to discover the next item."),
       );
     }
+    case "emergency-discard": {
+      const index = action.index;
+      if (!Number.isInteger(index) || index < 0 || index >= capacity ||
+          c.board[index]?.id !== action.expectedID || !needsEmergencyBoardSpace(base))
+        return blocked(message("Tahtada yer açma koşulları değişti.", "The board has another way to make space now."));
+      c.board[index] = null;
+      return done("tap", message("Tahtada bir alan açıldı.", "One board space is free."));
+    }
     case "store": {
+      if (s.season) return blocked("");
       if (
         !Number.isInteger(action.index) ||
         action.index < 0 ||
@@ -1219,12 +1750,13 @@ export function transition(
         return blocked("");
       const t = c.board[action.index];
       if (!t) return blocked("");
-      if (c.storage.length >= c.storageCapacity) return blocked("Depo dolu.");
+      if (c.storage.length >= c.storageCapacity) return blocked(message("Depo dolu.", "Storage is full."));
       c.storage.push(t);
       c.board[action.index] = null;
-      return done("tap", "Depoya gönderildi.");
+      return done("tap", message("Depoya gönderildi.", "Moved to storage."));
     }
     case "restore": {
+      if (s.season) return blocked("");
       if (
         !Number.isInteger(action.index) ||
         action.index < 0 ||
@@ -1234,21 +1766,22 @@ export function transition(
       const t = c.storage[action.index],
         i = playableBoard(s).indexOf(null);
       if (action.expectedID !== undefined && t?.id !== action.expectedID)
-        return blocked("Seçtiğin eşya artık depoda değil.");
-      if (!t || i < 0) return blocked("Tahta dolu.");
+        return blocked(message("Seçtiğin eşya artık depoda değil.", "This item is no longer in storage."));
+      if (!t || i < 0) return blocked(message("Tahta dolu.", "The board is full."));
       c.storage.splice(action.index, 1);
       c.board[i] = t;
-      return done("move", "Tahtaya alındı.", undefined, i);
+      return done("move", message("Tahtaya alındı.", "Moved to the board."), undefined, i);
     }
     case "expand": {
+      if (s.season) return blocked("");
       const factor = 1 + (c.storageCapacity - 12) / 4,
         cost = action.gems ? 5 * factor : 100 * factor;
       if (action.gems ? s.gems < cost : s.gold < cost)
-        return blocked("Yeterli bakiye yok.");
+        return blocked(message("Yeterli bakiye yok.", "Insufficient balance."));
       if (action.gems) s.gems -= cost;
       else s.gold -= cost;
       c.storageCapacity += 4;
-      return done("unlock", "Depoya 4 alan eklendi.");
+      return done("unlock", message("Depoya 4 alan eklendi.", "Added 4 storage slots."));
     }
     case "sound":
       s.sound = !s.sound;
@@ -1258,13 +1791,51 @@ export function transition(
       return done("tap", "");
   }
 }
+const nonNegative = (v: unknown) =>
+  typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+
+function validOrder(order: Order, cityID: string) {
+  return order && typeof order.id === "string" && nonNegative(order.gold) && nonNegative(order.xp) &&
+    Array.isArray(order.titles) && order.titles.every((title) => typeof title === "string") &&
+    Array.isArray(order.requirements) && order.requirements.length > 0 && order.requirements.length <= 4 &&
+    order.requirements.every((line) => line && Number.isInteger(line.quantity) && line.quantity > 0 &&
+      producerCatalog[product(line.item_id)?.producer]?.cityID === cityID);
+}
+
+function validCityArc(arc: CityArc, cityID: string, owned: string[]) {
+  const validProducer = (id: string) => producerCatalog.some((entry) => entry.id === id && entry.cityID === cityID);
+  const includesOnly = (items: unknown, predicate: (id: string) => boolean) =>
+    Array.isArray(items) && items.every((id) => typeof id === "string" && predicate(id));
+  return arc && Number.isInteger(arc.stage) && arc.stage >= 1 && arc.stage <= 10 &&
+    Number.isInteger(arc.opening) && arc.opening >= 0 && arc.opening <= 2 &&
+    Number.isSafeInteger(arc.sequence) && arc.sequence >= 0 &&
+    Number.isInteger(arc.lowerCards) && arc.lowerCards >= 0 && arc.lowerCards <= 2 &&
+    typeof arc.mixed === "boolean" &&
+    includesOnly(arc.entered, (id) => validProducer(id) && owned.includes(id)) &&
+    includesOnly(arc.used, validProducer) &&
+    Array.isArray(arc.history) && arc.history.length <= 8 && includesOnly(arc.history, () => true) &&
+    Array.isArray(arc.cards) && arc.cards.length <= 5 && arc.cards.every((card) =>
+      validOrder(card, cityID) && Number.isInteger(card.stage) && card.stage >= 0 && card.stage <= arc.stage &&
+      ["starter", "gate", "variety", "normal", "support"].includes(card.purpose) &&
+      (card.purpose !== "gate" || (!!card.producerID && validProducer(card.producerID)))) &&
+    new Set(arc.cards.map((card) => card.id)).size === arc.cards.length &&
+    new Set(arc.cards.map(deliverySignature)).size === arc.cards.length &&
+    new Set(arc.cards.filter((card) => card.purpose !== "support").map(orderSignature)).size ===
+      arc.cards.filter((card) => card.purpose !== "support").length &&
+    (arc.legacyReady === undefined || includesOnly(arc.legacyReady, (id) =>
+      achievements.some((entry) => entry.id === id && entry.city_id === cityID))) &&
+    (arc.legacyPowers === undefined || (Array.isArray(arc.legacyPowers) &&
+      arc.legacyPowers.every((power) => [2, 4, 8].includes(power)))) &&
+    (arc.masteryCredits === undefined || (Array.isArray(arc.masteryCredits) &&
+      arc.masteryCredits.every((tier) => Number.isInteger(tier) && tier >= 1 && tier <= 9))) &&
+    (arc.previousXp === undefined || nonNegative(arc.previousXp));
+}
+
 export function validateSave(value: unknown): value is Save {
   if (!value || typeof value !== "object") return false;
   const s = value as Save;
-  const nonNegative = (v: unknown) =>
-    typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
   const known = (id: unknown) =>
-    typeof id === "string" && products.some((p) => p.id === id);
+    typeof id === "string" && productCatalog.has(id);
   const tileValid = (t: unknown): t is Tile =>
     !!t &&
     typeof t === "object" &&
@@ -1285,9 +1856,10 @@ export function validateSave(value: unknown): value is Save {
     (s.deliveryProgress !== undefined &&
       !validDeliveryProgress(
         s.deliveryProgress,
-        (id) => producers.find((p) => p.id === id)?.cityID,
-        (id) => producers[product(id)?.producer]?.cityID,
+        (id) => producerCatalog.find((p) => p.id === id)?.cityID,
+        (id) => producerCatalog[product(id)?.producer]?.cityID,
       )) ||
+    (s.season !== undefined && !validSeason(s.season)) ||
     s.schema !== 2 ||
     (s.progressionVersion !== undefined && s.progressionVersion !== 2) ||
     (s.boardLayoutVersion !== undefined &&
@@ -1302,8 +1874,11 @@ export function validateSave(value: unknown): value is Save {
         ) ||
         new Set(s.claimedAchievements).size !==
           s.claimedAchievements.length)) ||
+    (s.orderModelVersion !== undefined && s.orderModelVersion !== 1) ||
+    (s.generalOrderOffset !== undefined && !Number.isSafeInteger(s.generalOrderOffset)) ||
     (s.onboarding !== undefined && !["welcome", "produce", "merge", "deliver", "energy", "done"].includes(s.onboarding)) ||
     (s.welcomeEnergy !== undefined && !["available", "pending", "claimed"].includes(s.welcomeEnergy)) ||
+    (s.cityInvitations !== undefined && (!Array.isArray(s.cityInvitations) || !s.cityInvitations.every((id) => !!cityRule(id)))) ||
     (s.powerHintSeen !== undefined && typeof s.powerHintSeen !== "boolean") ||
     (s.rewardQueue !== undefined &&
       (!Array.isArray(s.rewardQueue) ||
@@ -1316,6 +1891,7 @@ export function validateSave(value: unknown): value is Save {
               q.kind,
             ) &&
             [q.gold, q.gems, q.energy, q.xp].every(nonNegative) &&
+            (q.tickets === undefined || nonNegative(q.tickets)) &&
             (!q.itemID || known(q.itemID)),
         ))) ||
     (s.energyPurchases !== undefined &&
@@ -1342,14 +1918,31 @@ export function validateSave(value: unknown): value is Save {
     !s.cities?.[s.cityID]
   )
     return false;
+  if (s.warmUp !== undefined) {
+    const round = s.warmUp;
+    if (!round || typeof round.cityID !== "string" || !s.cities[round.cityID]?.arc ||
+        !nonNegative(round.openedAt) || !Array.isArray(round.cards) || round.cards.length > 5) return false;
+    const seen = new Set<number>();
+    for (const order of round.cards) {
+      if (!validOrder(order, round.cityID) || order.warmUp !== true || order.titles.length ||
+          order.requirements.length !== 1) return false;
+      const line = order.requirements[0]!;
+      const item = product(line.item_id);
+      if (line.quantity > 3 || item.tier < 3 || item.tier > 10 || seen.has(item.producer) ||
+          !s.cities[round.cityID]!.owned.includes(producerCatalog[item.producer]!.id)) return false;
+      const expected = warmUpCard(round.cityID, round.openedAt, item, line.quantity);
+      if (order.id !== expected.id || order.gold !== expected.gold || order.xp !== expected.xp) return false;
+      seen.add(item.producer);
+    }
+  }
   const identities: string[] = [];
-  for (const c of Object.values(s.cities)) {
+  for (const [id, c] of Object.entries(s.cities)) {
     if (
       !c ||
       !Array.isArray(c.board) ||
       (c.board.length !== BOARD_CAPACITY &&
         !(s.boardLayoutVersion === undefined &&
-          c.board.length === BELENYAKA_COLUMNS * BOARD_ROWS)) ||
+          c.board.length === BELENYAKA_COLUMNS * SAVED_BOARD_ROWS)) ||
       !c.board.every((t) => t === null || tileValid(t)) ||
       !Array.isArray(c.storage) ||
       !c.storage.every(tileValid) ||
@@ -1361,15 +1954,30 @@ export function validateSave(value: unknown): value is Save {
           typeof c.powers !== "object" ||
           !Object.entries(c.powers).every(
             ([id, power]) =>
-              producers.some((p) => p.id === id) &&
+              producerCatalog.some((p) => p.id === id) &&
               Number.isInteger(power) &&
               power >= 1 &&
               power <= 4,
           ))) ||
       !nonNegative(c.introIndex) ||
       !nonNegative(c.repeatIndex) ||
+      (c.orderXp !== undefined && !nonNegative(c.orderXp)) ||
+      (c.orderHistory !== undefined && (!Array.isArray(c.orderHistory) ||
+        c.orderHistory.length > 8 || !c.orderHistory.every((signature) => typeof signature === "string"))) ||
+      (c.belenyakaOrderMix !== undefined && (!c.belenyakaOrderMix ||
+        !Number.isInteger(c.belenyakaOrderMix.level) || c.belenyakaOrderMix.level < 1 ||
+        c.belenyakaOrderMix.level > 10 || !Array.isArray(c.belenyakaOrderMix.counts) ||
+        c.belenyakaOrderMix.counts.length !== 3 || !c.belenyakaOrderMix.counts.every(nonNegative))) ||
+      (c.activeOrders !== undefined && (!Array.isArray(c.activeOrders) || c.activeOrders.length > 5 ||
+        !c.activeOrders.every((o) => validOrder(o, id) && o.id.startsWith(`${id}-repeat-`) && o.titles.length === 0))) ||
+      (c.fixedOrders !== undefined && (!Array.isArray(c.fixedOrders) || c.fixedOrders.length > (id === "city1" ? 6 : 3) ||
+        !c.fixedOrders.every((o) => validOrder(o, id) &&
+          (o.id.startsWith(`${id}-producer-`) || o.id.startsWith(`${id}-mastery-`) ||
+            (id === startingCityID && o.id === frostpineOpening.id) ||
+            plans[Number(id.slice(4)) - 1]?.intro_quests.some((entry) => entry.id === o.id))))) ||
       !Array.isArray(c.owned) ||
-      !c.owned.every((id) => producers.some((p) => p.id === id)) ||
+      !c.owned.every((id) => producerCatalog.some((p) => p.id === id)) ||
+      (s.orderModelVersion === 1 && !validCityArc(c.arc!, id, c.owned)) ||
       !Array.isArray(c.opened) ||
       !c.opened.every(known) ||
       !c.batches ||
@@ -1391,7 +1999,7 @@ export function validateSave(value: unknown): value is Save {
   return new Set(identities).size === identities.length;
 }
 export function visualFixture(now: number): Save {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   s.xp = 172;
   s.gold = 750;
   s.gems = 12;

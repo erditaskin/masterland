@@ -19,6 +19,46 @@ final class MasterlandTests:XCTestCase {
     func drag(_ a:Int,_ b:Int){cell(a).press(forDuration:0.1,thenDragTo:cell(b))}
     func energy(_ expected:String){XCTAssertTrue(app.buttons["stamina"].label.contains(expected),app.buttons["stamina"].label)}
     func shot(_ name:String){let a=XCTAttachment(screenshot:app.screenshot());a.name=name;a.lifetime = .keepAlways;add(a)}
+    func testProgressHelpAndPowerLocks() {
+        app.buttons["profile-menu"].tap()
+        let progress = app.descendants(matching: .any)["accountLevelProgress"].firstMatch
+        XCTAssertTrue(progress.waitForExistence(timeout: 5))
+        shot("account-level-progress")
+        app.buttons["closePage"].tap()
+        let info = app.buttons["openHowToPlay"]
+        XCTAssertLessThan(info.frame.midY, app.buttons["allOrders"].frame.midY)
+        XCTAssertEqual(app.buttons["cityAchievementsHUD"].frame.midY, app.buttons["allOrders"].frame.midY, accuracy: 3)
+        info.tap()
+        XCTAssertTrue(app.otherElements["howToPlay"].waitForExistence(timeout: 5))
+        shot("city-mastery-help")
+        app.buttons["closePage"].tap()
+        app.buttons["producer1"].press(forDuration: 0.7)
+        XCTAssertTrue(app.otherElements["producerPowerMenu"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["power-2"].isEnabled)
+        shot("power-lock-reason")
+    }
+    func testClaimAchievementDirectlyFromList() {
+        app.open(URL(string:"masterland://review")!)
+        XCTAssertTrue(app.buttons["cityAchievementsHUD"].waitForExistence(timeout:10))
+        app.buttons["cityAchievementsHUD"].tap()
+        let claim = app.buttons["claim-list-achievement1"]
+        XCTAssertTrue(claim.waitForExistence(timeout:5))
+        shot("achievement-list-claim")
+        claim.tap()
+        XCTAssertTrue(app.buttons["dismissReward"].waitForExistence(timeout:5))
+        app.buttons["dismissReward"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["cityAchievementList"].firstMatch.exists)
+        XCTAssertFalse(claim.exists)
+    }
+    func testCityCardShowsLevelAndGoldRequirements() {
+        app.buttons["tab-cities"].tap()
+        let badinca = app.buttons["travel-city2"]
+        XCTAssertTrue(badinca.waitForExistence(timeout: 5))
+        XCTAssertFalse(badinca.isEnabled)
+        let cost = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "4.000 altın")).firstMatch
+        XCTAssertTrue(cost.exists)
+        shot("city-unlock-requirements")
+    }
     func testThemedDetailScreensRemainNavigable() {
         app.open(URL(string:"masterland://review")!)
         app.buttons["tab-collection"].tap()
@@ -418,7 +458,7 @@ final class MasterlandTests:XCTestCase {
         app.terminate()
     }
     func testOfflineAccountPanelAndContentLanguage() {
-        let gold=app.buttons["gold"].label, xp=app.buttons["profile"].label, frame=cell(0).frame
+        let gold=app.buttons["gold"].label, xp=app.buttons["profile-menu"].label, frame=cell(0).frame
         app.buttons["profile-menu"].tap()
         let panel=app.descendants(matching:.any).matching(identifier:"accountPanel").firstMatch
         XCTAssertTrue(panel.waitForExistence(timeout:5))
@@ -433,7 +473,7 @@ final class MasterlandTests:XCTestCase {
         app.buttons["closeAccount"].tap()
         XCTAssertFalse(panel.exists)
         XCTAssertTrue(app.buttons["producer1"].label.contains("Wheat Field"))
-        XCTAssertEqual(app.buttons["gold"].label,gold);XCTAssertEqual(app.buttons["profile"].label.components(separatedBy:CharacterSet.decimalDigits.inverted).filter {!$0.isEmpty},xp.components(separatedBy:CharacterSet.decimalDigits.inverted).filter {!$0.isEmpty})
+        XCTAssertEqual(app.buttons["gold"].label,gold);XCTAssertEqual(app.buttons["profile-menu"].label.components(separatedBy:CharacterSet.decimalDigits.inverted).filter {!$0.isEmpty},xp.components(separatedBy:CharacterSet.decimalDigits.inverted).filter {!$0.isEmpty})
         XCTAssertEqual(cell(0).frame,frame)
         shot("english-board")
         for tab in ["collection","cities","market"] {
@@ -449,13 +489,13 @@ final class MasterlandTests:XCTestCase {
         shot("account-language-restored")
     }
     func testDebugLevelButtonAddsOneLevelPerPress() {
-        XCTAssertTrue(app.buttons["profile"].label.contains("Seviye 1,"))
+        XCTAssertTrue(app.buttons["profile-menu"].label.contains("Seviye 1"))
         app.buttons["testLevelUp"].tap()
-        XCTAssertTrue(app.buttons["profile"].label.contains("Seviye 2,"))
+        XCTAssertTrue(app.buttons["profile-menu"].label.contains("Seviye 2"))
         XCTAssertTrue(app.buttons["dismissReward"].waitForExistence(timeout:5))
         app.buttons["dismissReward"].tap()
         app.buttons["testLevelUp"].tap()
-        XCTAssertTrue(app.buttons["profile"].label.contains("Seviye 3,"))
+        XCTAssertTrue(app.buttons["profile-menu"].label.contains("Seviye 3"))
         app.buttons["dismissReward"].tap()
         let buttons=["testEnergyFill","testGoldAdd","testGemsAdd","testLevelUp"].map {app.buttons[$0]}
         for button in buttons {XCTAssertTrue(button.isHittable)}
@@ -806,16 +846,6 @@ final class MasterlandTests:XCTestCase {
         app.buttons["producer1"].tap(withNumberOfTaps:10,numberOfTouches:1);energy("70")
         app.buttons["producer1"].tap();energy("70");XCTAssertEqual(cells(named:"Buğday başağı").count,30);XCTAssertEqual(cells(named:"Boş hücre").count,24);shot("rn-rapid-input")
     }
-    func testSelectionInvalidReleaseAndNextGesture(){
-        app.buttons["producer1"].tap();app.buttons["producer1"].tap()
-        let pair=cells(named:"Buğday başağı"), first=pair[0], second=pair[1]
-        cell(first).tap()
-        XCTAssertEqual(cell(first).value as? String,"Seçili")
-        XCTAssertEqual(cell(second).value as? String,"")
-        let frame=cell(first).frame;XCTAssertEqual(frame.width,frame.height,accuracy:0.01)
-        cell(first).coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.5)).press(forDuration:0.1,thenDragTo:app.coordinate(withNormalizedOffset:CGVector(dx:0,dy:0)).withOffset(CGVector(dx:2,dy:frame.midY)))
-        XCTAssertEqual(cell(first).label,"Buğday başağı");energy("98");drag(first,second);XCTAssertEqual(cell(second).label,"Buğday demeti");shot("rn-selection-and-merge")
-    }
     func testFullScreenPagesAndStorage(){
         app.buttons["producer1"].tap();let index=cells(named:"Buğday başağı")[0];cell(index).press(forDuration:0.6)
         XCTAssertTrue(app.buttons["storeSelected"].waitForExistence(timeout:5));app.buttons["storeSelected"].tap();XCTAssertEqual(cell(index).label,"Boş hücre")
@@ -883,9 +913,9 @@ final class MasterlandTests:XCTestCase {
     }
     func testBackgroundAndNormalSaveReload(){
         app.launch();XCTAssertTrue(app.buttons["producer1"].waitForExistence(timeout:20))
-        let gold=app.buttons["gold"].label,gems=app.buttons["gems"].label,profile=app.buttons["profile"].label
+        let gold=app.buttons["gold"].label,gems=app.buttons["gems"].label,profile=app.buttons["profile-menu"].label
         XCUIDevice.shared.press(.home);app.activate();XCTAssertEqual(app.buttons["gold"].label,gold)
-        app.terminate();app.launch();XCTAssertTrue(app.buttons["producer1"].waitForExistence(timeout:20));XCTAssertEqual(app.buttons["gold"].label,gold);XCTAssertEqual(app.buttons["gems"].label,gems);XCTAssertEqual(app.buttons["profile"].label,profile);shot("rn-normal-save")
+        app.terminate();app.launch();XCTAssertTrue(app.buttons["producer1"].waitForExistence(timeout:20));XCTAssertEqual(app.buttons["gold"].label,gold);XCTAssertEqual(app.buttons["gems"].label,gems);XCTAssertEqual(app.buttons["profile-menu"].label,profile);shot("rn-normal-save")
     }
     func testVisualMeasurements() throws {
         app.open(URL(string:"masterland://review")!)
@@ -1064,9 +1094,9 @@ final class MasterlandTests:XCTestCase {
 
     func testTestFlightBetaPurchasePolicy() {
         XCTAssertTrue(app.buttons["testEnergyFill"].exists)
-        let before=app.buttons["profile"].label
+        let before=app.buttons["profile-menu"].label
         app.open(URL(string:"masterland://milestone-review")!)
-        XCTAssertEqual(app.buttons["profile"].label,before)
+        XCTAssertEqual(app.buttons["profile-menu"].label,before)
         app.buttons["testEnergyFill"].tap();energy("100")
         app.buttons["tab-market"].tap()
         app.buttons["market-gems"].tap()
@@ -1891,5 +1921,528 @@ final class MasterlandPresentationTests:XCTestCase {
             capture("city1-" + view)
             if view == "market" { capture("city1-market-repeat") }
         }
+    }
+}
+
+final class BoardGuideNavigationTests: XCTestCase {
+    func testSelectionInvalidReleaseAndNextGesture() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.open(URL(string: "masterland://qa-reset")!)
+        let producer = app.buttons["frostpine-producer-1"]
+        XCTAssertTrue(producer.waitForExistence(timeout: 45))
+        let finish = app.buttons["tutorialFinish"]
+        if finish.isHittable { finish.tap() }
+        producer.tap()
+        producer.tap()
+
+        let cells = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cell-'"))
+        let snowballs = cells.matching(NSPredicate(format: "label IN %@", ["Snowball", "Kar topu"]))
+        XCTAssertEqual(snowballs.count, 2)
+        let first = app.buttons[snowballs.element(boundBy: 0).identifier]
+        let second = app.buttons[snowballs.element(boundBy: 1).identifier]
+        first.tap()
+        XCTAssertEqual(first.value as? String, "Seçili")
+        XCTAssertNotEqual(second.value as? String, "Seçili")
+        let frame = first.frame
+
+        for phase in 1...3 {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "selection-phase-\(phase)"
+            shot.lifetime = .keepAlways
+            add(shot)
+            Thread.sleep(forTimeInterval: 0.22)
+        }
+
+        let center = first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let outside = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 2, dy: frame.midY))
+        center.press(forDuration: 0.1, thenDragTo: outside)
+        XCTAssertEqual(snowballs.count, 2)
+        center.press(forDuration: 0.1, thenDragTo: second.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
+        XCTAssertTrue(["Snowman Body", "Kardan adam gövdesi"].contains(second.label))
+    }
+
+
+    func testCityShortcutsMarketAndGuideInBothLanguages() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.open(URL(string: "masterland://qa-reset")!)
+        let town = app.buttons["tab-town"]
+        let cities = app.buttons["tab-cities"]
+        let market = app.buttons["tab-market"]
+        XCTAssertTrue(town.waitForExistence(timeout: 45))
+        let finish = app.buttons["tutorialFinish"]
+        if finish.isHittable { finish.tap() }
+        XCTAssertGreaterThanOrEqual(town.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(market.frame.width, 44)
+        let guide = app.descendants(matching: .any)["board-guide"].firstMatch
+        XCTAssertTrue(guide.exists)
+        XCTAssertFalse(app.buttons["tab-board"].exists)
+        XCTAssertFalse(app.buttons["allOrders"].exists)
+        let previousDockTop = market.frame.minY
+        func assertPageFooter() {
+            let footer = app.descendants(matching: .any)["city-navigation"].firstMatch
+            XCTAssertTrue(footer.waitForExistence(timeout: 5))
+            XCTAssertFalse(town.exists)
+            XCTAssertFalse(market.exists)
+            XCTAssertGreaterThan(footer.frame.maxY, previousDockTop)
+            XCTAssertTrue(app.buttons["tab-board"].isHittable)
+        }
+        func capture(_ name: String) {
+            let screen = XCTAttachment(screenshot: app.screenshot())
+            screen.name = name
+            screen.lifetime = .keepAlways
+            add(screen)
+        }
+        let progressStrip = app.buttons["board-town-progress"]
+        XCTAssertTrue(progressStrip.isHittable)
+        XCTAssertTrue(app.buttons["cell-47"].exists)
+        XCTAssertFalse(app.buttons["cell-48"].exists)
+        XCTAssertGreaterThan(progressStrip.frame.minY, app.buttons["cell-47"].frame.maxY)
+        XCTAssertLessThan(progressStrip.frame.maxY, market.frame.minY)
+        capture("wooden-board-dock")
+        let headerCollection = app.buttons["board-collection"]
+        XCTAssertTrue(headerCollection.isHittable)
+        let achievements = app.buttons["cityAchievementsHUD"]
+        XCTAssertEqual(headerCollection.frame.width, achievements.frame.width, accuracy: 1)
+        XCTAssertEqual(headerCollection.frame.height, achievements.frame.height, accuracy: 1)
+        XCTAssertLessThan(headerCollection.frame.minX, app.frame.width * 0.06)
+        XCTAssertEqual(headerCollection.frame.midY, achievements.frame.midY, accuracy: 1)
+        XCTAssertEqual((headerCollection.frame.midX + achievements.frame.midX) / 2, app.frame.midX, accuracy: 1)
+        headerCollection.tap()
+        assertPageFooter()
+        XCTAssertTrue(app.buttons["closePage"].waitForExistence(timeout: 5))
+        app.buttons["closePage"].tap()
+
+        town.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["current-city-overview"].firstMatch.waitForExistence(timeout: 5))
+        assertPageFooter()
+        XCTAssertFalse(app.buttons["tab-collection"].exists)
+        XCTAssertTrue(app.staticTexts["20 XP to town level 2"].exists)
+        for power in ["2×", "4×", "8×"] { XCTAssertTrue(app.staticTexts[power].exists) }
+        XCTAssertGreaterThan(app.buttons["town-achievements"].frame.minY, app.staticTexts["Rewards ready"].firstMatch.frame.maxY)
+        capture("current-city-overview")
+        cities.tap()
+        let cityList = app.descendants(matching: .any)["city-list-area"].firstMatch
+        let board = app.buttons["tab-board"]
+        XCTAssertTrue(board.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["tab-storage"].isHittable)
+        XCTAssertTrue(cityList.exists)
+        XCTAssertGreaterThanOrEqual(board.frame.minY, cityList.frame.maxY)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "city-shortcuts"
+        shot.lifetime = .keepAlways
+        add(shot)
+        XCTAssertTrue(cities.isSelected)
+        app.buttons["tab-storage"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["storage-0"].firstMatch.waitForExistence(timeout: 5))
+        assertPageFooter()
+        board.tap()
+        XCTAssertFalse(app.buttons["closePage"].exists)
+
+        market.tap()
+        assertPageFooter()
+        XCTAssertTrue(app.buttons["closePage"].waitForExistence(timeout: 5))
+        app.buttons["closePage"].tap()
+
+        app.buttons["cityAchievementsHUD"].tap()
+        assertPageFooter()
+        capture("achievements-footer")
+        app.buttons["closePage"].tap()
+
+        app.buttons["profile-menu"].tap()
+        assertPageFooter()
+        capture("account-footer")
+        func chooseLanguage(_ language: String) {
+            let option = app.buttons["language-\(language)"]
+            let scroll = app.scrollViews["pageScroll"]
+            for _ in 0..<6 where !option.isHittable { scroll.swipeUp() }
+            XCTAssertTrue(option.isHittable)
+            option.tap()
+        }
+        chooseLanguage("tr")
+        app.buttons["closePage"].tap()
+        XCTAssertEqual(town.label, "Şehir")
+        XCTAssertEqual(headerCollection.label, "Koleksiyon")
+        XCTAssertTrue(guide.label.contains("Karbasan"), guide.label)
+        app.buttons["profile-menu"].tap()
+        chooseLanguage("en")
+        XCTAssertTrue(app.staticTexts["Settings"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Ayarlar"].exists)
+        app.buttons["tab-storage"].tap()
+        XCTAssertTrue(app.staticTexts["Expand storage"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Depoyu genişlet"].exists)
+        app.buttons["closePage"].tap()
+        XCTAssertEqual(town.label, "Town")
+        XCTAssertEqual(headerCollection.label, "Collection")
+        XCTAssertTrue(guide.label.contains("Frostpine"), guide.label)
+
+        app.buttons["frostpine-producer-1"].tap()
+        let cell = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@", "cell-", "Snowball")).firstMatch
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        cell.tap()
+        let target = app.buttons["board-guide-target"]
+        let selectedCopy = target.exists ? target.label : guide.label
+        XCTAssertTrue(selectedCopy.contains("Snowball"), selectedCopy)
+        cell.press(forDuration: 0.6)
+        XCTAssertTrue(app.buttons["storeSelected"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["View producer"].exists)
+        XCTAssertFalse(app.buttons["Üreticiyi gör"].exists)
+    }
+}
+
+final class NotificationSettingsTests: XCTestCase {
+    func testNotificationPreferencesCanBeDisabledInGame() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.open(URL(string: "masterland://qa-reset")!)
+        let profile = app.buttons["profile-menu"]
+        XCTAssertTrue(profile.waitForExistence(timeout: 45))
+        let finish = app.buttons["tutorialFinish"]
+        if finish.isHittable { finish.tap() }
+        profile.tap()
+        let scroll = app.descendants(matching: .any)["pageScroll"].firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: 5))
+        let toggle = app.descendants(matching: .any)["setting-notifications"].firstMatch
+        let comeback = app.descendants(matching: .any)["setting-return-reminder"].firstMatch
+        for _ in 0..<6 where !toggle.isHittable { scroll.swipeUp() }
+        XCTAssertTrue(toggle.isHittable)
+        let initiallyEnabled = comeback.exists
+        if !initiallyEnabled { toggle.tap() }
+        XCTAssertTrue(comeback.waitForExistence(timeout: 5))
+        let permission = app.buttons["request-notification-permission"]
+        if permission.exists && !permission.label.lowercased().contains("ios") {
+            for _ in 0..<3 where !permission.isHittable { scroll.swipeUp() }
+            XCTAssertTrue(permission.isHittable)
+            permission.tap()
+            let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            let allow = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "İzin Ver"])).firstMatch
+            XCTAssertTrue(allow.waitForExistence(timeout: 8))
+            allow.tap()
+            let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: permission)
+            XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 5), .completed)
+        }
+        for _ in 0..<3 where !toggle.isHittable { scroll.swipeDown() }
+        XCTAssertTrue(toggle.isHittable)
+        toggle.tap()
+        let disabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: comeback)
+        XCTAssertEqual(XCTWaiter.wait(for: [disabled], timeout: 5), .completed)
+        if initiallyEnabled { toggle.tap() }
+    }
+}
+
+final class TownWelcomeGiftTests: XCTestCase {
+    func testNewTownGiftShowsRefillAndGems() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.open(URL(string: "masterland://milestone-review")!)
+        let town = app.buttons["tab-town"]
+        XCTAssertTrue(town.waitForExistence(timeout: 45))
+        let visit = app.buttons["visitUnlockedCity"]
+        if visit.isHittable {
+            visit.tap()
+        } else {
+            town.tap()
+            let cities = app.buttons["tab-cities"]
+            XCTAssertTrue(cities.waitForExistence(timeout: 5))
+            cities.tap()
+            let destination = app.buttons["travel-city2"]
+            XCTAssertTrue(destination.waitForExistence(timeout: 5))
+            destination.tap()
+        }
+        let refill = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "100")).allElementsBoundByIndex
+        XCTAssertTrue(refill.contains { $0.label.contains("refilled") || $0.label.contains("tamamlandı") })
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["5 gems", "5 elmas"])).firstMatch.exists)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "town-welcome-gift"
+        shot.lifetime = .keepAlways
+        add(shot)
+        app.buttons["dismissReward"].tap()
+        XCTAssertTrue(app.buttons["stamina"].label.contains("100"))
+        XCTAssertTrue(app.buttons["gems"].label.contains("17"))
+    }
+}
+
+final class CityArcOnboardingTests: XCTestCase {
+    func testFrostpineTutorialUsesTwoOrdersAndUnlocksTheBakery() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.open(URL(string: "masterland://arc-qa")!)
+        let start = app.buttons["tutorialStart"]
+        XCTAssertTrue(start.waitForExistence(timeout: 45))
+        start.tap()
+
+        let snow = app.buttons["frostpine-producer-1"]
+        let first = app.buttons["order-city6-arc-1"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertTrue(first.label.contains("100 XP"))
+        snow.tap()
+        first.tap()
+
+        let second = app.buttons["order-city6-arc-2"]
+        XCTAssertTrue(second.waitForExistence(timeout: 5))
+        XCTAssertTrue(second.label.contains("100 XP"))
+        snow.tap()
+        snow.tap()
+        second.tap()
+
+        let gate = app.buttons["order-city6-arc-3"]
+        XCTAssertTrue(gate.waitForExistence(timeout: 5))
+        XCTAssertTrue(gate.label.contains("100 XP"))
+        func capture(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = name
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        capture("frostpine-bakery-spotlight")
+        let bakery = app.buttons["frostpine-producer-2"]
+        bakery.tap()
+        let buy = app.buttons["buyProducer"]
+        XCTAssertTrue(buy.waitForExistence(timeout: 5))
+        buy.tap()
+        let close = app.buttons["closePage"]
+        if close.exists { close.tap() }
+        XCTAssertTrue(gate.waitForExistence(timeout: 5))
+        bakery.tap()
+        gate.tap()
+
+        let mergeOrder = app.buttons["order-city6-arc-4"]
+        XCTAssertTrue(mergeOrder.waitForExistence(timeout: 5))
+        snow.tap()
+        snow.tap()
+        let cells = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cell-'"))
+        let matching = cells.matching(NSPredicate(format: "label IN %@", ["Snowball", "Kar topu"]))
+        XCTAssertEqual(matching.count, 2)
+        capture("frostpine-merge-spotlight")
+        let a = app.buttons[matching.element(boundBy: 0).identifier]
+        let b = app.buttons[matching.element(boundBy: 1).identifier]
+        a.press(forDuration: 0.1, thenDragTo: b)
+        mergeOrder.tap()
+        let finish = app.buttons["tutorialFinish"]
+        XCTAssertTrue(finish.waitForExistence(timeout: 5))
+        finish.tap()
+        XCTAssertFalse(finish.exists)
+    }
+}
+
+final class SixCityBoardThemeTests: XCTestCase {
+    func testCityThemesShareBoardGeometryAndKeepFiveOrders() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        let fixtures = [
+            ("city6", "frostpine-producer-1", "frostpine-producer-2"),
+            ("city1", "producer1", "producer5"),
+            ("city2", "producer10", "producer11"),
+            ("city3", "producer3", "producer4"),
+            ("city4", "producer18", "producer19"),
+            ("city5", "producer23", "producer24"),
+        ]
+        for (id, first, second) in fixtures {
+            app.open(URL(string: "masterland://arc-qa/\(id)")!)
+            let producer = app.buttons[first]
+            XCTAssertTrue(producer.waitForExistence(timeout: 25), id)
+            let strip = app.buttons["board-town-progress"]
+            let board = app.descendants(matching: .any)["mergeBoard"].firstMatch
+            let market = app.buttons["tab-market"]
+            XCTAssertTrue(strip.isHittable, id)
+            XCTAssertTrue(strip.label.contains("level") || strip.label.contains("seviyesi"), id)
+            XCTAssertGreaterThanOrEqual(strip.frame.height, 43, id)
+            XCTAssertTrue(app.buttons["cell-47"].exists, id)
+            XCTAssertFalse(app.buttons["cell-48"].exists, id)
+            XCTAssertEqual(board.frame.width, strip.frame.width, accuracy: 1, id)
+            XCTAssertEqual(board.frame.minX, strip.frame.minX, accuracy: 1, id)
+            XCTAssertLessThanOrEqual(board.frame.maxY, strip.frame.minY, id)
+            XCTAssertLessThan(strip.frame.maxY, market.frame.minY, id)
+
+            func dismissRewards() {
+                let dismiss = app.buttons["dismissReward"]
+                for _ in 0..<4 where dismiss.isHittable { dismiss.tap() }
+            }
+            let firstOrder = app.buttons["order-\(id)-arc-1"]
+            producer.tap()
+            dismissRewards()
+            firstOrder.tap()
+            dismissRewards()
+            let secondOrder = app.buttons["order-\(id)-arc-2"]
+            producer.tap()
+            producer.tap()
+            secondOrder.tap()
+            dismissRewards()
+
+            let gate = app.buttons["order-\(id)-arc-3"]
+            XCTAssertTrue(gate.waitForExistence(timeout: 5), id)
+            XCTAssertTrue(app.buttons[second].isHittable, id)
+            let rail = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "order-\(id)-arc-"))
+            XCTAssertEqual(rail.count, 5, id)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "themed-board-\(id)"
+            shot.lifetime = .keepAlways
+            add(shot)
+            strip.tap()
+            XCTAssertTrue(app.descendants(matching: .any)["current-city-overview"].firstMatch.waitForExistence(timeout: 5), id)
+        }
+    }
+}
+
+final class FullBoardRescueTests: XCTestCase {
+    func testRescueNeedsConfirmationAndProductionResumes() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.open(URL(string: "masterland://arc-qa/rescue")!)
+        let first = app.buttons["cell-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 45))
+        let original = first.label
+        first.press(forDuration: 0.62)
+        let rescue = app.buttons["emergencyDiscard"]
+        XCTAssertTrue(rescue.waitForExistence(timeout: 5))
+        rescue.tap()
+        let confirmation = app.alerts.firstMatch
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        let cancel = confirmation.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Vazgeç"])).firstMatch
+        XCTAssertTrue(cancel.exists)
+        cancel.tap()
+        XCTAssertTrue(rescue.isHittable)
+        rescue.tap()
+        let remove = confirmation.buttons.matching(NSPredicate(format: "label IN %@", ["Remove item", "Ürünü kaldır"])).firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        remove.tap()
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertNotEqual(first.label, original)
+        app.buttons["frostpine-producer-1"].tap()
+        XCTAssertTrue(["Snowball", "Kar topu"].contains(first.label))
+    }
+}
+
+final class ChristmasMarketSeasonTests: XCTestCase {
+    func testSharedCarvedNavigationAcrossCitiesAndPages() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        func check(_ name: String) {
+            let tabs = ["board", "cities", "season"].map { app.buttons["tab-" + $0] }
+            XCTAssertTrue(tabs[2].waitForExistence(timeout: 8), name)
+            for tab in tabs {
+                XCTAssertTrue(tab.isHittable, name)
+                XCTAssertGreaterThanOrEqual(tab.frame.height, 44, name)
+                XCTAssertEqual(tab.frame.width, tabs[0].frame.width, accuracy: 1, name)
+                XCTAssertEqual(tab.frame.minY, tabs[0].frame.minY, accuracy: 1, name)
+            }
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "carved-nav-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        for city in 1...6 {
+            app.open(URL(string: "masterland://arc-qa/city\(city)")!)
+            let town = app.buttons["tab-town"]
+            XCTAssertTrue(town.waitForExistence(timeout: 25))
+            town.tap()
+            check("town-city\(city)")
+            app.buttons["tab-cities"].tap()
+            check("cities-city\(city)")
+        }
+        app.buttons["tab-board"].tap()
+        for (name, target) in [("profile", "profile-menu"), ("collection", "board-collection"), ("achievements", "cityAchievementsHUD"), ("market", "tab-market")] {
+            let button = app.buttons[target]
+            XCTAssertTrue(button.waitForExistence(timeout: 8), name)
+            button.tap()
+            check(name)
+            app.buttons["tab-board"].tap()
+        }
+    }
+
+    func testSeasonShowsMissingTicketsBeforePurchase() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.open(URL(string: "masterland://arc-qa/season-low")!)
+        let town = app.buttons["tab-town"]
+        XCTAssertTrue(town.waitForExistence(timeout: 30))
+        town.tap()
+        let season = app.buttons["tab-season"]
+        XCTAssertTrue(season.waitForExistence(timeout: 8))
+        season.tap()
+        let ribbon = app.buttons["season-box-ribbon"]
+        XCTAssertTrue(ribbon.waitForExistence(timeout: 8))
+        XCTAssertFalse(ribbon.isEnabled)
+        XCTAssertTrue(["3 more tickets needed", "3 bilet daha gerekli"].contains(ribbon.label))
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "christmas-market-insufficient"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    func testSeasonBoxConsumesTicketsAndCanOpenAgain() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.open(URL(string: "masterland://arc-qa/season")!)
+        let town = app.buttons["tab-town"]
+        XCTAssertTrue(town.waitForExistence(timeout: 45))
+        town.tap()
+        let season = app.buttons["tab-season"]
+        XCTAssertTrue(season.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["tab-storage"].exists)
+        season.tap()
+        let balance = app.staticTexts["season-ticket-balance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        func checkBalance(_ expected: String) {
+            let digits = balance.label.split { !$0.isNumber }.map(String.init)
+            XCTAssertEqual(digits, [expected], balance.label)
+        }
+        checkBalance("100")
+        XCTAssertFalse(app.buttons["close-season-guide-welcome"].exists)
+        XCTAssertFalse(app.buttons["close-season-guide-affordable"].exists)
+        let ticketInfo = app.buttons["season-ticket-info"]
+        let closeTicketInfo = app.buttons["season-ticket-info-close"]
+        XCTAssertTrue(ticketInfo.isHittable)
+        XCTAssertFalse(closeTicketInfo.exists)
+        ticketInfo.tap()
+        XCTAssertTrue(closeTicketInfo.waitForExistence(timeout: 5))
+        let infoShot = XCTAttachment(screenshot: app.screenshot())
+        infoShot.name = "christmas-market-ticket-info"
+        infoShot.lifetime = .keepAlways
+        add(infoShot)
+        closeTicketInfo.tap()
+        XCTAssertTrue(ticketInfo.isHittable)
+        let marketShot = XCTAttachment(screenshot: app.screenshot())
+        marketShot.name = "christmas-market"
+        marketShot.lifetime = .keepAlways
+        add(marketShot)
+        let ribbon = app.buttons["season-box-ribbon"]
+        let reveal = app.buttons["season-reveal-action"]
+        for remaining in ["96", "92"] {
+            XCTAssertTrue(ribbon.isHittable)
+            ribbon.tap()
+            XCTAssertTrue(reveal.waitForExistence(timeout: 8))
+            if remaining == "96" {
+                let finished = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                    ["Open", "Aç"].contains(reveal.label)
+                }, object: nil)
+                XCTAssertEqual(XCTWaiter.wait(for: [finished], timeout: 6), .completed)
+                let surpriseShot = XCTAttachment(screenshot: app.screenshot())
+                surpriseShot.name = "christmas-reveal-surprise"
+                surpriseShot.lifetime = .keepAlways
+                add(surpriseShot)
+                reveal.tap()
+            }
+            let finishedOpening = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                ["Back to market", "Pazara dön"].contains(reveal.label)
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [finishedOpening], timeout: 6), .completed)
+            if remaining == "96" {
+                let rewardShot = XCTAttachment(screenshot: app.screenshot())
+                rewardShot.name = "christmas-reveal"
+                rewardShot.lifetime = .keepAlways
+                add(rewardShot)
+            }
+            reveal.tap()
+            checkBalance(remaining)
+        }
+        app.buttons["season-ticket-wallet"].tap()
+        XCTAssertTrue(app.staticTexts["92"].exists)
+        XCTAssertTrue(app.staticTexts["12"].exists)
+        let archiveShot = XCTAttachment(screenshot: app.screenshot())
+        archiveShot.name = "christmas-market-wallet"
+        archiveShot.lifetime = .keepAlways
+        add(archiveShot)
     }
 }

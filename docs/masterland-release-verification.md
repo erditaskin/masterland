@@ -95,3 +95,19 @@ Yeni çizim yerleşik imagegen ile üretildi: mobile/assets/art/world-map-v2.png
 ## 15 Kasım 2026 — Birleşik parşömen sayfaları
 
 TypeScript, lint ve diff boşluk kontrolü geçti. Son uygulama kodunda sayfa/depo etkileşimi ve haritadan dönüş konumu testleri geçti. Yeni ortak yerleşim testi ayrıca geçti: Koleksiyon, Depo, Market, Şehirler ve Özel Başarı kapatma başlıkları aynı koordinatlardadır; içerik ekran kenarlarından içeridedir ve harita viewportu kâğıdın alt kıvrımına taşmaz. İlk test denemelerinde native ScrollView kimliğinin Other sarmalayıcısında bulunması nedeniyle test sorgusu düzeltildi; bu hatalar geçilmiş test olarak sayılmadı. Gerçek Release ekranları tek tek incelendi. Görsel kullanıcı kabulü yerine test başarısı kullanılmaz.
+
+## 29 Kasım 2026 — Bir sonraki App Store sürümü
+
+Erdi, TestFlight’a yüklenen Masterland 1.0.3 (15) paketini bir sonraki canlı sürüm adayı olarak belirledi. App Store Connect uygulama kimliği `6835346739`, bundle kimliği `com.erditaskin.masterland`. Bir sonraki App Store inceleme gönderiminde bu paketi seç. Şu an Türkiye App Store’da 1.0.2 yayında.
+
+## 30 Kasım 2026 — 1.0.3 (17) dağıtım paketi
+
+App Store Connect’te önceki canlı sürüm 1.0.2, düzenlenebilir 1.0.3 taslağında seçili build 16 idi. Üretim ayarlarıyla derlenen 1.0.3 (17), hesap silme açık olarak iPhone 13 Pro’ya yüklendi ve cihazın uygulama listesinde doğrulandı. Test modu kapalıdır.
+
+İmzalı arşivde uygulama kimliği, sürüm, build, AppIcon ve Sign in with Apple yetkisi doğrulandı. Telefon ve arşivdeki Hermes çıktıları yalnız derleme yolu bilgisinde farklıdır. Arşivdeki 192 oyun varlığı cihaz paketindeki karşılıklarıyla eşleşir. Panayır varlıklarının 30’u da çalışma ağacıyla aynı baytlara sahiptir. Arşiv ve cihaz paketinin AppIcon verileri eşleşir.
+
+Apple’a yükleme başarılı oldu. Xcode, React, ReactNativeDependencies ve Hermes için dSYM uyarısı verdi. Mevcut mağaza ekran görüntüleri ve videolar kullanıcı yönlendirmesiyle korundu.
+
+Build 17, App Store Connect işlemesi tamamlandıktan sonra Masterland İç Test grubuna eklendi. 1.0.3 App Store taslağında build 17 seçilip kaydedildi. İnceleme gönderimi ve canlı yayın, video güncellemesi sonrası için açık kaldı. Bu işlemlerden sonra iPhone 13 Pro’da 1.0.3 (17) tekrar doğrulandı.
+
+1.0.3 (17), 30 Kasım 2026 saat 03.24’te App Review’a gönderildi. App Store Connect durumu Waiting for Review olarak doğrulandı. Manuel yayın seçili kaldı. Mevcut mağaza medyası gönderime dahil edildi.

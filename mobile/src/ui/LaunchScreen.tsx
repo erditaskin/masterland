@@ -10,8 +10,10 @@ import * as SplashScreen from "expo-splash-screen";
 import { ActionButton, Button, Label } from "./Controls";
 import { name } from "../game/engine";
 import { ParchmentPanel } from "./Skin";
+import { accountText as tx } from "../i18n/locale";
 import { colors } from "./theme";
 export function LaunchScreen({
+  cityID,
   progress,
   error,
   reduced,
@@ -19,6 +21,7 @@ export function LaunchScreen({
   onContinue,
   onRetry,
 }: {
+  cityID?: string;
   progress: number;
   error: string | null;
   reduced: boolean;
@@ -51,7 +54,7 @@ export function LaunchScreen({
   return (
     <ImageBackground
       testID="launchScreen"
-      source={require("../../assets/art/skara-brand-v1.png")}
+      source={require("../../assets/art/masterland-castle-splash.png")}
       resizeMode="cover"
       style={{ flex: 1 }}
       onLoadEnd={() => SplashScreen.hide()}
@@ -76,14 +79,14 @@ export function LaunchScreen({
           color={colors.ink}
           style={{ textAlign: "center", marginBottom: 8 }}
         >
-          {name("city1")}
+          {cityID ? name(cityID) : "Masterland"}
         </Label>
         <Animated.View style={{ opacity: pulse }}>
           <Label
             color={colors.ink}
             style={{ textAlign: "center", marginBottom: 12 }}
           >
-            {error ?? "Yolculuk hazırlanıyor"}
+            {error ?? tx("Yolculuk hazırlanıyor", "Preparing your journey")}
           </Label>
         </Animated.View>
         <View

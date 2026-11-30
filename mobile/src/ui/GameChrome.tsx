@@ -1,14 +1,23 @@
+import { TicketRewardIcon } from "./RewardAmounts";
+import { activeSeason } from "../game/season";
+import Animated, { interpolateColor, useAnimatedStyle } from "react-native-reanimated";
 import {
   cityAchievementsTitle,
   earnedAchievementsLabel,
   languageStore,
 } from "../i18n/locale";
 import { Fragment, memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Image, PixelRatio, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Label } from "./Controls";
+import { Item } from "./Art";
+import type { Language } from "../i18n/locale";
+import { renderBoardGuide, type BoardGuide } from "../game/boardGuide";
+import { ReadyGlow, useReadyPulse } from "./ReadyGlow";
 import { Button } from "./Controls";
 import {
   approvedDesignRect,
   approvedLayout,
+  cityNavigationHeight,
   referenceNavigationRect,
 } from "./layout";
 import {
@@ -17,16 +26,19 @@ import {
   DesignSpace,
   DesignSurface,
   DesignText,
+  useDesignSpace,
+  type DesignRect,
 } from "./DesignSpace";
 import { MaterialTray } from "./DesignMaterial";
 import { belenyakaLayout, belenyakaRect } from "./belenyakaLayout";
-import { standardArtForCity } from "./standardCityArt";
+import { frostpineWinterArt, standardArtForCity } from "./standardCityArt";
 import { cityArt } from "./cityArt";
 import { art } from "./theme";
 import { useCityTheme } from "./CityThemeProvider";
 import {
   achievementState,
   cityAchievements,
+  cityOrderProgress,
   level,
   nextEnergySeconds,
   name,
@@ -168,7 +180,8 @@ export const WalletHUD = memo(function WalletHUD({
     languageStore.get,
   );
   const scale = width / 1206;
-  const standardArt = standardArtForCity(useCityTheme().id);
+  const theme = useCityTheme();
+  const standardArt = standardArtForCity(theme.id);
   const source = standardArt ? belenyakaLayout : approvedLayout.wallet;
   const place = standardArt ? belenyakaRect : approvedDesignRect;
   const levelRect = place(source.level, width, height);
@@ -179,49 +192,100 @@ export const WalletHUD = memo(function WalletHUD({
   };
   const [, shieldY, , shieldH] = rect(source.level);
   const badge = [76, shieldY - 5, 112, shieldH + 10] as const;
-  const earned = useMemo(
-    () =>
-      cityAchievements(save.cityID)
-        .map((a) => achievementState(save, a))
-        .filter((state) => state === "ready" || state === "claimed").length,
-    [save],
-  );
-  const achievementRect = [1000, badge[1], 130, badge[3]] as const;
+  const profileScale = 1.2;
+  const profileRect = ([x, y, w, h]: DesignRect): DesignRect =>
+    [badge[0] + 120 + (x - 120) * profileScale,
+      badge[1] + 35 + (y - 35) * profileScale, w * profileScale, h * profileScale];
+  const shield = profileRect([22, 55, 66, 69]);
+  const shieldImage = standardArt ? standardArt.level : require("../../assets/art/level-shield-v11.png");
+  const profileRing = profileRect([-12, -39, 134, 134]);
+  const ringRadius = profileRing[2] / 2;
+  const woodRim = 13 * profileScale;
+  const profileWell = [
+    profileRing[0] + woodRim, profileRing[1] + woodRim,
+    profileRing[2] - 2 * woodRim, profileRing[3] - 2 * woodRim,
+  ] as const;
+  const portrait = require("../../assets/art/tutorial/reward-celebration-duo.png");
+  const portraitWidth = profileRing[2] * 1.13;
+  const portraitHeight = portraitWidth * 2 / 3;
+  const duo = [
+    profileWell[0] + (profileWell[2] - portraitWidth) / 2,
+    profileWell[1] + profileWell[3] - portraitHeight,
+    portraitWidth, portraitHeight,
+  ] as const;
+  const handWindows = [[0.015, 0.335, 0.14, 0.16], [0.785, 0.27, 0.13, 0.31]] as const;
+  const wood = require("../../assets/art/city-achievement-wood-v1.png");
+  const woodGrain = [310, 266, 450, 270] as const;
+  const profileHitRect = [
+    duo[0], profileRing[1], Math.max(duo[2], shield[0] + shield[2] - duo[0]), shield[1] + shield[3] - profileRing[1],
+  ] as const;
+  const walletStride = 264;
+  const walletWidth = 249;
+  const [, gemY, , gemHeight] = rect(source.gems);
+  const infoSize = Math.min(76, gemHeight * 0.88);
+  const infoRight = 1152;
+  const gemRight = infoRight - infoSize - 20;
+  const walletStart = gemRight - 2 * walletStride - walletWidth;
+  const infoRect = [infoRight - infoSize, gemY + (gemHeight - infoSize) / 2, infoSize, infoSize] as const;
   return (
     <View style={{ position: "absolute", inset: 0 }} pointerEvents="box-none">
       <DesignSpace scale={scale}>
+        <DesignBox rect={profileRing} style={{
+          pointerEvents: "none",
+          borderRadius: ringRadius * scale,
+          backgroundColor: "#3d210f",
+          shadowColor: "#07131c",
+          shadowOpacity: 0.75,
+          shadowRadius: 9 * scale,
+          shadowOffset: { width: 0, height: 7 * scale },
+          elevation: 4,
+        }} />
         <DesignImage
-          source={
-            standardArt
-              ? standardArt.level
-              : require("../../assets/art/level-shield-v11.png")
-          }
-          rect={badge}
+          source={wood}
+          rect={profileRing}
+          crop={woodGrain}
+          radius={ringRadius}
+        />
+        <DesignSurface rect={profileRing} stroke="#6a3918" radius={ringRadius} line={3.5} />
+        <DesignSurface rect={profileWell} fill="#315c64" end="#143b51"
+          stroke="#db9e50" radius={ringRadius - woodRim} line={3} />
+        <DesignBox rect={profileWell} style={{
+          overflow: "hidden",
+          borderRadius: (ringRadius - woodRim) * scale,
+          pointerEvents: "none",
+        }}>
+          <DesignImage source={portrait}
+            rect={[duo[0] - profileWell[0], duo[1] - profileWell[1], duo[2], duo[3]]}
+            fit />
+        </DesignBox>
+        {handWindows.map(([x, y, w, h]) => (
+          <DesignBox key={x} rect={[duo[0] + x * duo[2], duo[1] + y * duo[3], w * duo[2], h * duo[3]]}
+            style={{ overflow: "hidden", pointerEvents: "none" }}>
+            <DesignImage source={portrait} rect={[-x * duo[2], -y * duo[3], duo[2], duo[3]]} fit />
+          </DesignBox>
+        ))}
+        <DesignImage
+          source={shieldImage}
+          rect={shield}
           crop={standardArt ? undefined : [161, 85, 930, 1050]}
           fit
         />
-        <DesignText
-          rect={badge}
-          size={48}
-          bold
-          color="#fff2bf"
-          align="center"
-          accessible={false}
-        >
+        <DesignText rect={shield} size={30 * profileScale} bold fit
+          color="#fff2bf" align="center" accessible={false}>
           {level(save)}
         </DesignText>
-        <DesignBox
-          rect={[
-            badge[0] - 10,
-            badge[1] - 8,
-            132,
-            Math.max(132, badge[3] + 16),
-          ]}
-        >
+        <DesignBox rect={profileHitRect}>
           <Button
-            testID="profile"
-            label={`Seviye ${level(save)}, profil`}
+            testID="profile-menu"
+            label={language === "tr" ? `Genel seviye ${level(save)}, hesap` : `General level ${level(save)}, account`}
             onPress={() => open({ kind: "profile" })}
+            feedbackFrame={{
+              left: (profileRing[0] - profileHitRect[0]) * scale,
+              top: 0,
+              width: profileRing[2] * scale,
+              height: profileRing[3] * scale,
+              borderRadius: ringRadius * scale,
+            }}
             style={{ flex: 1 }}
           >
             <View />
@@ -240,8 +304,8 @@ export const WalletHUD = memo(function WalletHUD({
           ] as const
         ).map(([id, value, index, bounds]) => {
           const [, y, , h] = rect(bounds);
-          const x = 208 + (index - 5) * 264;
-          const w = 249;
+          const x = walletStart + (index - 5) * walletStride;
+          const w = walletWidth;
           const diameter = h * 0.54;
           return (
             <Fragment key={id}>
@@ -315,22 +379,269 @@ export const WalletHUD = memo(function WalletHUD({
             </Fragment>
           );
         })}
+        <DesignSurface rect={infoRect} fill="#195847" end="#0b342e" stroke="#e4b65d" radius={infoSize / 2} line={3} />
+        <DesignText rect={infoRect} size={40} bold align="center" color="#fff0c2">i</DesignText>
+        <DesignBox rect={[gemRight, gemY + (gemHeight - 132) / 2, 132, 132]}>
+          <Button testID="openHowToPlay" label={language === "tr" ? "Nasıl oynanır?" : "How to play"}
+            onPress={() => open({ kind: "how-to-play" })} style={{ flex: 1 }}><View /></Button>
+        </DesignBox>
+      </DesignSpace>
+    </View>
+  );
+});
+
+const pageShortcuts = [
+  ["board", "Tahta", "Board", require("../../assets/art/board-dock/nav-board.png")],
+  ["cities", "Şehirler", "Cities", require("../../assets/art/board-dock/nav-cities.png")],
+  ["season", activeSeason.tr, activeSeason.en, require("../../assets/art/board-dock/nav-market.png")],
+] as const;
+
+export const GameNavigation = memo(function GameNavigation({
+  width, height, bottom, language, guide, open, onGuide, save, boardEnd, boardLeft, boardWidth,
+}: {
+  width: number;
+  height: number;
+  bottom: number;
+  language: Language;
+  guide: BoardGuide;
+  save: Save;
+  boardEnd: number;
+  boardLeft: number;
+  boardWidth: number;
+  open: (page: Page) => void;
+  onGuide: (order: string) => void;
+}) {
+  const theme = useCityTheme();
+  const scale = width / 1206;
+  const standardArt = standardArtForCity(theme.id);
+  const [left, top, w, h] = referenceNavigationRect(width, height, bottom, theme.id);
+  const navWidth = w * scale;
+  const buttonSize = Math.max(44, Math.min(55, h * scale - 9));
+  const sidePadding = 15;
+  const gap = 6;
+  const panelWidth = navWidth - 2 * (buttonSize + sidePadding + gap);
+  const panelHeight = buttonSize - 3;
+  const loc = (tr: string, en: string) => language === "tr" ? tr : en;
+  const [shown, setShown] = useState(guide);
+  const changedAt = useRef(Date.now());
+  const identity = JSON.stringify(guide);
+  const displayedIdentity = JSON.stringify(shown);
+  useEffect(() => {
+    if (identity === displayedIdentity) return;
+    const remaining = Math.max(0, 1800 - (Date.now() - changedAt.current));
+    const timer = setTimeout(() => {
+      changedAt.current = Date.now();
+      setShown(JSON.parse(identity) as BoardGuide);
+    }, remaining);
+    return () => clearTimeout(timer);
+  }, [identity, displayedIdentity]);
+  guide = shown;
+  const copy = renderBoardGuide(guide, language);
+  const progress = cityOrderProgress(save);
+  const progressHeight = Math.min(44, Math.max(37, top * scale - boardEnd - 5));
+  const fill = progress.remaining === null ? 1 : progress.earned / Math.max(1, progress.needed);
+  const progressLabel = progress.remaining === null ? loc("Tamamlandı", "Complete")
+    : progress.remaining === 0 ? loc("Teslimat gerekli", "Delivery required")
+    : loc(`${progress.remaining.toLocaleString("tr-TR")} XP kaldı`, `${progress.remaining.toLocaleString("en-US")} XP left`);
+  const guideLabel = guide.itemID ? `${name(guide.itemID)}. ${copy}` : copy;
+  const panel = (
+    <>
+      <Image accessible={false} pointerEvents="none"
+        source={require("../../assets/art/board-dock/guide-plaque.png")}
+        resizeMode="stretch" style={{ position: "absolute", left: 0, top: 0, width: panelWidth, height: panelHeight }} />
+      {guide.itemID && <Item id={guide.itemID} size={24} />}
+      {!!guide.params?.ticketsEarned && <TicketRewardIcon size={23} />}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        {guide.itemID && <Label numberOfLines={1} title size={13} color="#513017">{name(guide.itemID)}</Label>}
+        <Label numberOfLines={2} size={guide.itemID ? 13 : 15} color="#513017">{copy}</Label>
+      </View>
+    </>
+  );
+  const panelStyle = {
+    width: panelWidth, height: panelHeight, paddingHorizontal: 10, gap: 5, overflow: "hidden" as const,
+    flexDirection: "row" as const, alignItems: "center" as const,
+  };
+  return (
+    <View pointerEvents="box-none" style={{ position: "absolute", inset: 0 }}>
+      {standardArt && (
+        <Pressable testID="board-town-progress" accessibilityRole="button"
+          accessibilityLabel={loc(`Şehir seviyesi ${progress.stage}. ${progressLabel}`, `Town level ${progress.stage}. ${progressLabel}`)}
+          onPress={() => open({ kind: "town" })}
+          style={{ position: "absolute", left: boardLeft, width: boardWidth,
+            top: boardEnd + 2, height: progressHeight,
+            paddingHorizontal: 13, justifyContent: "center", gap: 5, borderRadius: 7, overflow: "hidden",
+            borderWidth: 1.5, borderColor: theme.edge, backgroundColor: theme.primary }}>
+          <Image source={standardArt.heading} resizeMode="stretch" accessible={false}
+            style={{ position: "absolute", top: 0, left: 0, height: "100%", width: boardWidth, opacity: 0.22 }} />
+          <View pointerEvents="none" style={{ position: "absolute", top: 1, left: 8, right: 8, height: 1, backgroundColor: theme.primaryLight }} />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }}>
+            <View accessible={false} style={{ width: progressHeight - 8, height: progressHeight - 7, alignItems: "center", justifyContent: "center" }}>
+              <Image source={standardArt.level} resizeMode="contain" accessible={false}
+                style={{ position: "absolute", width: "100%", height: "100%" }} />
+              <Image source={standardArt.level} resizeMode="contain" accessible={false}
+                style={{ position: "absolute", width: "88%", height: "88%", tintColor: theme.primary }} />
+              <Label size={18} title color="#fff1c2">{progress.stage}</Label>
+            </View>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                <Label size={13} title color="#fff1c2">{loc("Şehir ilerlemesi", "Town progress")}</Label>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Label size={12} color="#fff1c2">{progressLabel}</Label>
+                  <Label size={18} color={theme.highlight}>›</Label>
+                </View>
+              </View>
+              <View style={{ height: 7, backgroundColor: "#26190fa6", borderRadius: 3, overflow: "hidden" }}>
+                <View style={{ width: `${Math.min(1, fill) * 100}%`, height: "100%", borderRadius: 3, backgroundColor: theme.highlight }} />
+              </View>
+            </View>
+          </View>
+        </Pressable>
+      )}
+      <DesignSpace scale={scale}>
+        {standardArt ? (
+          <DesignImage rect={[left, top, w, h]} source={standardArt.navigation}
+            crop={standardArt.navigationCrop} radius={standardArt.navigationCrop ? 52 : 0} />
+        ) : <MaterialTray rect={[left, top, w, h]} />}
+        {save.cityID === "city6" && (
+          <DesignImage source={frostpineWinterArt.dockHolly}
+            rect={[left + w - 355, top - 22, 310, 45]} fit />
+        )}
+      </DesignSpace>
+      {save.cityID === "city6" && (
+        <Image source={frostpineWinterArt.boardBottom} resizeMode="stretch"
+          accessible={false} pointerEvents="none"
+          style={{ position: "absolute", top: boardEnd - 16, left: boardLeft - 5, width: boardWidth + 10, height: 18 }} />
+      )}
+      <View style={{
+        position: "absolute", left: left * scale, top: top * scale, width: navWidth, height: h * scale,
+        paddingHorizontal: sidePadding, gap, flexDirection: "row", alignItems: "center",
+      }}>
+        <BoardDockButton id="cities" testID="tab-town" label={loc("Şehir", "Town")}
+          size={buttonSize} onPress={() => open({ kind: "town" })} />
+        {guide?.orderID ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={guideLabel}
+            testID="board-guide-target" onPress={() => onGuide(guide.orderID!)} style={panelStyle}>{panel}</Pressable>
+        ) : <View accessible accessibilityLabel={guideLabel} testID="board-guide" style={panelStyle}>{panel}</View>}
+        <BoardDockButton id="market" testID="tab-market" label="Market"
+          size={buttonSize} onPress={() => open({ kind: "market" })} />
+      </View>
+    </View>
+  );
+});
+
+const dockButtonArt = {
+  cities: require("../../assets/art/board-dock/cities.png"),
+  market: require("../../assets/art/board-dock/market.png"),
+};
+
+function BoardDockButton({ id, testID, label, size, onPress }: {
+  id: keyof typeof dockButtonArt;
+  testID: string;
+  label: string;
+  size: number;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} testID={testID}
+      onPress={onPress} style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      {({ pressed }) => (
+        <Image accessible={false} pointerEvents="none" resizeMode="contain"
+          source={dockButtonArt[id]} style={{
+            width: size - 2, height: size - 2, transform: [{ scale: pressed ? 0.96 : 1 }],
+          }} />
+      )}
+    </Pressable>
+  );
+}
+
+const pageDockArt = require("../../assets/art/yalikoru/navigation.png");
+const dockInsetArt = require("../../assets/art/board-dock/reference-cities.png");
+
+export function CityNavigation({ language, active, onBoard, open }: {
+  language: Language;
+  active: string;
+  onBoard: () => void;
+  open: (page: Page) => void;
+}) {
+  return (
+    <View testID="city-navigation" style={{ height: cityNavigationHeight, paddingHorizontal: 20,
+      paddingVertical: 8, gap: 6, flexDirection: "row" }}>
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Image source={pageDockArt} resizeMode="stretch" accessible={false}
+          style={{ width: "100%", height: cityNavigationHeight }} />
+      </View>
+      {pageShortcuts.map(([id, tr, en, icon]) => {
+        const label = language === "tr" ? tr : en;
+        const selected = id === active || (id === "cities" && active === "town");
+        return (
+          <Pressable key={id} testID={`tab-${id}`} accessibilityRole="button" accessibilityLabel={label}
+            accessibilityState={{ selected }} onPress={() => id === "board" ? onBoard() : open({ kind: id })}
+            style={({ pressed }) => ({ flex: 1, minHeight: 44, flexDirection: "row",
+              justifyContent: "center", alignItems: "center", gap: 3, paddingHorizontal: 4,
+              borderRadius: 8, borderWidth: 1.5, overflow: "hidden",
+              borderColor: selected ? "#ffd289" : "#aa7139",
+              backgroundColor: selected ? "#c38a43" : "#693a22",
+              transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+            <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+              <Image source={dockInsetArt} resizeMode="stretch" accessible={false}
+                style={{ width: "100%", height: "100%", opacity: selected ? 0.55 : 1 }} />
+            </View>
+            <Image source={icon} resizeMode="contain" style={{ width: 27, height: 27 }} accessible={false} />
+            <Label title size={id === "season" ? 10 : 11} style={{ flexShrink: 1, textAlign: "center" }}
+              color="#fff1c6" numberOfLines={2}>{label}</Label>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function CityAchievementBadge({ save, reduced, achievementRect, open }: {
+  save: Save; reduced: boolean; achievementRect: DesignRect; open: (page: Page) => void;
+}) {
+  const language = useSyncExternalStore(languageStore.subscribe, languageStore.get);
+  const { earned, claimable } = useMemo(() => {
+    let earned = 0;
+    let claimable = false;
+    for (const achievement of cityAchievements(save.cityID)) {
+      const state = achievementState(save, achievement);
+      if (state === "ready") claimable = true;
+      if (state === "ready" || state === "claimed") earned++;
+    }
+    return { earned, claimable };
+  }, [save]);
+  const badgePulse = useReadyPulse(claimable, reduced || !!save.reducedMotion, earned, -1);
+  const achievementFill = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(badgePulse.get(), [0, 1], ["#214928", "#567c2b"]),
+  }));
+  const [x, y, w, h] = achievementRect;
+  const badgeRect = achievementRect;
+  const { scale } = useDesignSpace();
+  return <>
         <DesignSurface
-          rect={achievementRect}
-          fill="#163749"
-          end="#071f2e"
-          stroke="#d8ae58"
+          rect={badgeRect}
+          fill={claimable ? "#376c31" : "#163749"}
+          end={claimable ? "#1a4227" : "#071f2e"}
+          stroke={claimable ? "#fff0a1" : "#d8ae58"}
           radius={31}
           line={3}
         />
+        {claimable && (
+          <DesignBox rect={badgeRect} style={{ pointerEvents: "none" }}>
+            <Animated.View
+              pointerEvents="none"
+              style={[{ position: "absolute", inset: 3 * scale, borderRadius: 27 * scale }, achievementFill]}
+            />
+          </DesignBox>
+        )}
         <DesignImage
           source={require("../../assets/art/route-icons-v2.png")}
           crop={achievementBadgeCrop}
-          rect={[1011, badge[1] + 20, 61, badge[3] - 40]}
+          rect={[x + w * 0.08, y + h * 0.18, w * 0.46, h * 0.64]}
           fit
         />
         <DesignText
-          rect={[1069, badge[1], 54, badge[3]]}
+          rect={[x + w * 0.53, y, w * 0.4, h]}
           size={42}
           bold
           fit
@@ -340,8 +651,9 @@ export const WalletHUD = memo(function WalletHUD({
         >
           {earned}
         </DesignText>
+        {claimable && <DesignBox rect={badgeRect} style={{ pointerEvents: "none" }}><ReadyGlow pulse={badgePulse} /></DesignBox>}
         <DesignBox
-          rect={[999, badge[1] - 9, 132, Math.max(132, badge[3] + 18)]}
+          rect={[x, y - (Math.max(132, h) - h) / 2, w, Math.max(132, h)]}
         >
           <Button
             testID="cityAchievementsHUD"
@@ -352,152 +664,5 @@ export const WalletHUD = memo(function WalletHUD({
             <View />
           </Button>
         </DesignBox>
-      </DesignSpace>
-    </View>
-  );
-});
-
-const tabs = [
-  ["Tahta", "board"],
-  ["Koleksiyon", "collection"],
-  ["Şehirler", "cities"],
-  ["Depo", "storage"],
-  ["Market", "market"],
-] as const;
-
-const belenyakaTabIcons = [
-  [91, 106, 291, 289],
-  [457, 92, 388, 291],
-  [921, 41, 374, 346],
-  [1384, 85, 327, 316],
-  [50, 511, 370, 320],
-] as const;
-
-export const GameNavigation = memo(function GameNavigation({
-  width,
-  height,
-  bottom,
-  active,
-  open,
-  onBoard,
-}: {
-  width: number;
-  height: number;
-  bottom: number;
-  active: string;
-  open: (page: Page) => void;
-  onBoard: () => void;
-}) {
-  const theme = useCityTheme();
-  const scale = width / 1206;
-  const standardArt = standardArtForCity(theme.id);
-  const [left, top, w, h] = referenceNavigationRect(
-    width,
-    height,
-    bottom,
-    theme.id,
-  );
-  const iconSize = h * 0.34;
-  const labelHeight = h * 0.28;
-  const iconTopMargin = 1 / (PixelRatio.get() * scale);
-  const iconTop = standardArt
-    ? top + (h - iconSize - labelHeight - iconTopMargin) / 2 + iconTopMargin
-    : top + h * 0.08;
-  const labelTop = standardArt
-    ? iconTop + iconSize
-    : Math.min(top + h * 0.78, (height - Math.min(bottom, 20)) / scale) -
-      labelHeight;
-  return (
-    <View pointerEvents="box-none" style={{ position: "absolute", inset: 0 }}>
-      <DesignSpace scale={scale}>
-        {standardArt ? (
-          <DesignImage
-            rect={[left, top, w, h]}
-            source={standardArt.navigation}
-            crop={standardArt.navigationCrop}
-            radius={standardArt.navigationCrop ? 52 : 0}
-          />
-        ) : cityArt[theme.id]!.navigationFrame ? (
-          <DesignImage
-            rect={[left, top, w, h]}
-            source={cityArt[theme.id]!.navigationFrame!}
-          />
-        ) : (
-          <MaterialTray rect={[left, top, w, h]} />
-        )}
-        {tabs.map(([label, id], index) => {
-          const inset = w * 0.024;
-          const tabWidth = (w - 2 * inset) / tabs.length;
-          const x = left + inset + index * tabWidth;
-          const selected = active === id;
-          return (
-            <Fragment key={id}>
-              {standardArt &&
-                !standardArt.navigationBakedDividers &&
-                index > 0 && (
-                  <DesignSurface
-                    rect={[x - 2, top + 14, 4, h - 28]}
-                    fill="#2f130d"
-                    end="#4c2416"
-                  />
-                )}
-              {selected &&
-                (standardArt?.navigationSelected ? (
-                  <DesignImage
-                    source={standardArt.navigationSelected}
-                    rect={[x + 5, top + 7, tabWidth - 10, h - 14]}
-                  />
-                ) : (
-                  <DesignSurface
-                    rect={
-                      standardArt
-                        ? [x + 5, top + 7, tabWidth - 10, h - 14]
-                        : [x + 8, top + 9, tabWidth - 16, h - 24]
-                    }
-                    fill={theme.navSelectedLight}
-                    end={theme.navSelected}
-                    stroke={theme.highlight}
-                    radius={27}
-                    line={4}
-                  />
-                ))}
-              <ChromeSprite
-                index={index}
-                crop={standardArt ? belenyakaTabIcons[index] : undefined}
-                rect={[
-                  x + (tabWidth - iconSize) / 2,
-                  iconTop,
-                  iconSize,
-                  iconSize,
-                ]}
-              />
-              <DesignText
-                rect={[x, labelTop, tabWidth, labelHeight]}
-                size={34}
-                bold
-                color={selected ? theme.navSelectedInk : "#fff0cb"}
-                align="center"
-                accessible={false}
-              >
-                {label}
-              </DesignText>
-              <DesignBox rect={[x, top, tabWidth, h]}>
-                <Button
-                  testID={"tab-" + id}
-                  selected={selected}
-                  label={label}
-                  onPress={() =>
-                    id === "board" ? onBoard() : open({ kind: id })
-                  }
-                  style={{ flex: 1 }}
-                >
-                  <View />
-                </Button>
-              </DesignBox>
-            </Fragment>
-          );
-        })}
-      </DesignSpace>
-    </View>
-  );
-});
+  </>;
+}

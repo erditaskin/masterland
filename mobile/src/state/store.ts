@@ -1,3 +1,4 @@
+import { activeSeason } from "../game/season";
 import * as Crypto from "expo-crypto";
 import { presentationFixture } from "../game/presentationFixture";
 import {
@@ -22,6 +23,11 @@ import {
   levelRange,
   advance,
   migrateCurrentSave,
+  activateOrderModel,
+  activateSeason,
+  city,
+  cityProducers,
+  playableBoard,
   fresh,
   transition,
   validateSave,
@@ -62,6 +68,7 @@ type LocalMode =
   | "review"
   | "qa"
   | "milestone"
+  | "arc-qa"
   | "presentation"
   | "presentation-full";
 let beforeTutorial: Snapshot | undefined;
@@ -108,6 +115,34 @@ async function removeLegacyImports() {
     await FS.deleteAsync(FS.documentDirectory + file, { idempotent: true });
   }
 }
+const generationKey = "@masterland/progress-generation/v1";
+type GenerationSource = {
+  fetch: () => Promise<number | null>;
+  confirm: (value: number) => void;
+};
+let generationSource: GenerationSource | undefined;
+let generationCheck: Promise<boolean> | undefined;
+let generationRefresh: Promise<void> | undefined;
+function reconcileProgressGeneration() {
+  if (!generationSource) return Promise.resolve(false);
+  const source = generationSource;
+  generationCheck ??= (async () => {
+    const generation = await source.fetch().catch(() => null);
+    if (generation === null) return false;
+    const stored = Number(await AsyncStorage.getItem(generationKey) ?? "0");
+    if (generation < stored) return false;
+    if (generation > stored) {
+      if (snapshot.ready) publish({ ...snapshot, ready: false, result: null });
+      pending = null;
+      await persist();
+      await eraseDeletedAccountProgress(AsyncStorage, Crypto.randomUUID(), removeLegacyImports);
+      await AsyncStorage.setItem(generationKey, String(generation));
+    }
+    source.confirm(generation);
+    return generation > stored;
+  })().finally(() => { generationCheck = undefined; });
+  return generationCheck;
+}
 async function load(mode: LocalMode = "normal", presentationView?: string) {
   // TestFlight sessions always use the tester's persistent normal save.
   // Production likewise rejects transient QA/preview saves, including direct store calls.
@@ -135,6 +170,27 @@ async function load(mode: LocalMode = "normal", presentationView?: string) {
         : mode === "review" || mode === "milestone"
           ? visualFixture(Date.now())
           : fresh(Date.now());
+      if (mode === "arc-qa") {
+        const cityID = presentationView && /^city[1-6]$/.test(presentationView) ? presentationView : undefined;
+        save = activateOrderModel(cityID ? { ...fresh(Date.now(), cityID), onboarding: "done" } : save, false);
+        if (presentationView === "season" || presentationView === "season-low" || presentationView === "season-300") {
+          // Stable QA opening includes a bonus so the full reveal is reproducible.
+          save = activateSeason({ ...save, onboarding: "done" }, () => "0000002b-b27c-4a5a-809a-7736e79abb41");
+          save.season!.balances[activeSeason.id] = presentationView === "season-low" ? 1
+            : presentationView === "season-300" ? 300 : 100;
+          save.season!.balances["harvest-fair"] = 12;
+        }
+        if (presentationView === "rescue") {
+          save.onboarding = "done";
+          save.gold = 0;
+          save.gems = 0;
+          const current = city(save);
+          const terminal = cityProducers(save)[0]!.products.at(-1)!.id;
+          for (const index of playableBoard(save).keys()) current.board[index] = { id: `rescue-board-${index}`, item: terminal };
+          current.storage = Array.from({ length: current.storageCapacity }, (_, index) =>
+            ({ id: `rescue-storage-${index}`, item: terminal }));
+        }
+      }
       if (mode === "milestone") {
         while (level(save) < 12) save.xp = levelRange(save)[1];
         save.gold = 8000;
@@ -142,17 +198,19 @@ async function load(mode: LocalMode = "normal", presentationView?: string) {
       }
     } else {
       await resumeDeletionReset(AsyncStorage, removeLegacyImports);
+      await reconcileProgressGeneration();
       await resumeCloudAdoption(AsyncStorage, KEY, Crypto.randomUUID);
       const stored = await AsyncStorage.getItem(KEY);
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
         if (!validateSave(parsed)) throw Error("Kayıt doğrulanamadı.");
         await preservePreCloudSave(AsyncStorage, stored);
-        save = advance(migrateCurrentSave(parsed, Date.now()), Date.now());
+        save = advance(activateOrderModel(migrateCurrentSave(parsed, Date.now()), true), Date.now());
       } else {
-        save = fresh(Date.now());
+        save = activateOrderModel(fresh(Date.now()), false);
       }
     }
+    if (mode === "normal") save = activateSeason(save, () => Crypto.randomUUID());
     if (token !== loadEpoch) return;
     publish({
       save,
@@ -161,6 +219,7 @@ async function load(mode: LocalMode = "normal", presentationView?: string) {
       result: null,
       revision: 0,
       review: mode !== "normal",
+      tutorialPractice: mode === "arc-qa" && !presentationView,
     });
     if (mode === "normal") {
       pending = JSON.stringify(save);
@@ -183,15 +242,29 @@ export const gameStore = {
     };
   },
   load,
+  configureGeneration: (source: GenerationSource) => { generationSource = source; },
+  refreshGeneration: () => {
+    if (generationRefresh) return generationRefresh;
+    if (!snapshot.ready || snapshot.review || snapshot.tutorialPractice || !generationSource)
+      return Promise.resolve();
+    generationRefresh = (async () => {
+      try {
+        if (await reconcileProgressGeneration()) await load("normal");
+      } catch {
+        publish({ ...snapshot, ready: false, error: "İlerleme sıfırlaması tamamlanamadı. Tekrar dene." });
+      }
+    })().finally(() => { generationRefresh = undefined; });
+    return generationRefresh;
+  },
   dispatch: (action: Action) => {
     if (!snapshot.ready) return null;
     const previous = snapshot.save;
-    if (action.type === "onboarding-replay" && !beforeTutorial && previous.cityID === "city1") {
+    if (action.type === "onboarding-replay" && !beforeTutorial) {
       const result = transition(previous, action, Date.now());
       beforeTutorial = snapshot;
       publish({
         ...snapshot,
-        save: { ...fresh(Date.now()), sound: previous.sound, reducedMotion: previous.reducedMotion },
+        save: { ...activateOrderModel(fresh(Date.now()), false), sound: previous.sound, reducedMotion: previous.reducedMotion },
         result: null,
         revision: snapshot.revision + 1,
         review: true,

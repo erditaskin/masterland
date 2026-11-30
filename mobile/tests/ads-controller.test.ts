@@ -118,9 +118,9 @@ test("stale SDK callbacks cannot alter a replacement ad", () => {
 });
 test("test earned receipts persist quota, ignore duplicates and reset on next UTC day", () => {
   const script = `
-    import assert from 'node:assert/strict';
-    import {fresh,transition,validateSave} from './src/game/engine.ts';
-    const now=1700000000000;let s=fresh(now);s.stamina=100;
+    const assert = require('node:assert/strict');
+    const {fresh,transition,validateSave} = require('./src/game/engine.ts');
+    const now=1700000000000;let s=fresh(now, "city1");s.stamina=100;
     const act=(id,time=now)=>{const r=transition(s,{type:'test-ad-reward',receipt:id},time);s=r.state;return r;};
     const id=(n)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
     act(id(1));assert.equal(s.stamina,125);assert.equal(s.testOnly,true);act(id(1));assert.equal(s.stamina,125);
@@ -132,7 +132,7 @@ test("test earned receipts persist quota, ignore duplicates and reset on next UT
   `;
   execFileSync(
     process.execPath,
-    ["--import", "tsx", "--input-type=module", "-e", script],
+    ["--import", "tsx", "--input-type=commonjs", "-e", script],
     {
       cwd: process.cwd(),
       env: { ...process.env, EXPO_PUBLIC_TEST_MODE: "true" },
@@ -141,9 +141,9 @@ test("test earned receipts persist quota, ignore duplicates and reset on next UT
 });
 test("all five local city rewards preserve energy on producer refill and share quota", () => {
   const script = `
-    import assert from 'node:assert/strict';
-    import {city,cityProducers,transition,productionBatchSize} from './src/game/engine.ts';
-    import {presentationFixture} from './src/game/presentationFixture.ts';
+    const assert = require('node:assert/strict');
+    const {city,cityProducers,transition,productionBatchSize} = require('./src/game/engine.ts');
+    const {presentationFixture} = require('./src/game/presentationFixture.ts');
     const now=1794996000000;
     for (const view of ['board','badinca','yalikoru','demirdere','ipekyolu']) {
       const save=presentationFixture(now,false,view);
@@ -159,7 +159,7 @@ test("all five local city rewards preserve energy on producer refill and share q
       assert.equal(energy.state.testOnly,true);
     }
   `;
-  execFileSync(process.execPath, ["--import","tsx","--input-type=module","-e",script], {
+  execFileSync(process.execPath, ["--import","tsx","--input-type=commonjs","-e",script], {
     env: { ...process.env, EXPO_PUBLIC_TEST_MODE: "true" },
   });
 });
@@ -170,10 +170,10 @@ test("production rejects client-side test ad credit", () => {
     [
       "--import",
       "tsx",
-      "--input-type=module",
+      "--input-type=commonjs",
       "-e",
       `
-    import assert from 'node:assert/strict';import {fresh,transition} from './src/game/engine.ts';
+    const assert = require('node:assert/strict');const {fresh,transition} = require('./src/game/engine.ts');
     const s=fresh(Date.now());const r=transition(s,{type:'test-ad-reward',receipt:'00000000-0000-4000-8000-000000000001'},Date.now());
     assert.equal(r.kind,'blocked');assert.equal(r.state.stamina,s.stamina);assert.equal(r.state.testAdRewards,undefined);
   `,

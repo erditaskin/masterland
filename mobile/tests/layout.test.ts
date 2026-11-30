@@ -49,10 +49,11 @@ test("approved viewport keeps the board near both edges with a uniform physical 
       layout.boardTop + 9 * layout.cellHeight + 2 * layout.frameInset <
         layout.navTop,
     );
+    assert.ok(layout.navTop - (layout.boardTop + 8 * layout.cellHeight + 2 * layout.frameInset) >= 37);
     assert.ok(layout.navTop + layout.navHeight <= height!);
     assert.ok(
       height! - (layout.navTop + layout.navHeight) >=
-        Math.max(13, bottom! - 21) - 0.001,
+        Math.max(7, bottom! - 22) - 0.001,
     );
   }
 });

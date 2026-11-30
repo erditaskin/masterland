@@ -2,15 +2,16 @@ import { product, producerCatalog as producers } from "../game/engine";
 import { DesignContent } from "./DesignContent";
 import { DesignText } from "./DesignSpace";
 import { DesignItem } from "./BoardChrome";
+import { accountText as tx } from "../i18n/locale";
 import { AppButton } from "./Controls";
 
 export function ItemDetails({
   itemID,
-  onStore,
+  onDiscard,
   onProducer,
 }: {
   itemID: string;
-  onStore: () => void;
+  onDiscard?: () => void;
   onProducer: () => void;
 }) {
   const item = product(itemID),
@@ -22,20 +23,23 @@ export function ItemDetails({
         {item.name}
       </DesignText>
       <DesignText rect={[90, 1410, 1026, 90]} size={42} align="center">
-        Basamak {item.tier} · {producer.name}
+        {tx(`Basamak ${item.tier}`, `Tier ${item.tier}`)} · {producer.name}
       </DesignText>
       <DesignText rect={[130, 1530, 946, 150]} size={43} align="center">
-        Bu ürünü ilanlarda teslim edebilir veya depoya kaldırabilirsin.
+        {onDiscard
+          ? tx("Tahta dolu. Bu ürünü kaldırarak yer açabilirsin.", "The board is full. Remove this item to make space.")
+          : tx("Bu ürünü siparişte kullanabilir veya eşiyle birleştirebilirsin.", "Use this item in an order or merge it with its match.")}
       </DesignText>
-      <AppButton
+      {onDiscard && <AppButton
         designRect={[90, 1740, 1026, 132]}
-        text="Depoya gönder"
-        testID="storeSelected"
-        onPress={onStore}
-      />
+        text={tx("Ürünü kaldır ve yer aç", "Remove item and make space")}
+        tone="danger"
+        testID="emergencyDiscard"
+        onPress={onDiscard}
+      />}
       <AppButton
-        designRect={[90, 1910, 1026, 132]}
-        text="Üreticiyi gör"
+        designRect={[90, onDiscard ? 1910 : 1740, 1026, 132]}
+        text={tx("Üreticiyi gör", "View producer")}
         tone="secondary"
         onPress={onProducer}
       />

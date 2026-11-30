@@ -36,15 +36,26 @@ async function getDevice() {
   });
   return { id: await installationID, os };
 }
+let progressGeneration: number | null = null;
+export function setProgressGeneration(value: number) {
+  progressGeneration = value;
+}
 export const accountClient = accountConfig.enabled
   ? createAccountClient({
       url: accountConfig.url,
       key: `masterland.api.auth.${accountConfig.environment}`,
       storage,
       device: getDevice,
+      progressGeneration: () => progressGeneration,
       fetch: (...args) => fetch(...args),
     })
   : null;
+export async function fetchProgressGeneration() {
+  const response = await accountClient?.request("/v1/bootstrap", { anonymous: true, timeoutMs: 2200 });
+  if (!response || typeof response !== "object" || !("progress_generation" in response)) return null;
+  const value = response.progress_generation;
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
 export const facebookLoginVisible =
   process.env.EXPO_PUBLIC_FACEBOOK_LOGIN_HIDDEN !== "true";
 export const authRedirect = "masterland://auth/callback";

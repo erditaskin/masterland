@@ -1,3 +1,4 @@
+import frostpineBounds from "../../assets/art/frostpine/bounds.json";
 import ironBounds from "../../assets/art/demirdere/item-bounds.json";
 import silkBounds from "../../assets/art/ipekyolu/item-bounds.json";
 import harborBounds from "../../assets/art/yalikoru/item-bounds.json";
@@ -104,11 +105,23 @@ const previewItemArtwork = [
     });
   return entries;
 }, new Map<string, { source: ImageSourcePropType; crop: [number, number, number, number] }>());
+const frostpineSheets = [
+  require("../../assets/art/frostpine/items-0.png"),
+  require("../../assets/art/frostpine/items-1.png"),
+  require("../../assets/art/frostpine/items-2.png"),
+  require("../../assets/art/frostpine/snowman-items.png"),
+  require("../../assets/art/frostpine/santa-items.png"),
+];
 /** One measured crop per canonical item; both board and page views use these layers. */
 export function itemArtwork(id: string): {
   source: ImageSourcePropType;
   crop: readonly [number, number, number, number];
 } {
+  const frostpine = (frostpineBounds as Record<string, number[]>)[id];
+  if (frostpine) {
+    const [sheet, x, y, width, height] = frostpine;
+    return { source: frostpineSheets[sheet!], crop: [x!, y!, width!, height!] };
+  }
   const preview = previewItemArtwork.get(id);
   if (preview) return preview;
   const custom = (

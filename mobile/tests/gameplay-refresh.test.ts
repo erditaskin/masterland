@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   fresh,
   city,
+  cityProducers,
   producers,
   transition,
   orders,
@@ -20,7 +21,7 @@ const run = (
 ) => transition(s, a, time, () => false);
 test("every chain can be merged to its final tier with zero gold at level one", () => {
   for (const p of producers) {
-    let s = fresh(now);
+    let s = fresh(now, "city1");
     if (!s.cities[p.cityID]) {
       s.xp = 100000;
       s.gold = 100000;
@@ -46,33 +47,40 @@ test("every chain can be merged to its final tier with zero gold at level one", 
     }
   }
 });
-test("early orders favor two products and later cities offer at most one triple", () => {
-  let s = fresh(now);
-  while (level(s) < 3) s.xp++;
-  city(s).owned = producers
-    .filter((p) => p.cityID === "city1")
-    .slice(0, 3)
-    .map((p) => p.id);
-  const list = orders(s);
-  assert(list.some((o) => o.requirements.length === 2));
-  assert(!list.some((o) => o.requirements.length === 3));
-  city(s).repeatIndex = 18;
-  assert.equal(orders(s).filter((o) => o.requirements.length === 3).length, 1);
-  for (const o of list) {
-    assert.equal(
-      new Set(
-        o.requirements.map(
-          (r) =>
-            producers.find((p) => p.products.some((a) => a.id === r.item_id))!
-              .id,
-        ),
-      ).size,
-      o.requirements.length,
-    );
+test("order variety grows to triples and fours without duplicate active products", () => {
+  const s = fresh(now, "city1");
+  s.xp = 320;
+  const c = city(s);
+  c.owned = producers.filter((p) => p.cityID === "city1").map((p) => p.id);
+  c.introIndex = 50;
+  for (const [xp, max] of [[1100, 2], [2700, 3], [7000, 4]] as const) {
+    c.orderXp = xp;
+    c.repeatIndex = 0;
+    const eligible = orders(s);
+    const signatures = eligible.map((o) => o.requirements.map((r) => r.item_id).sort().join(","));
+    assert.equal(new Set(signatures).size, eligible.length);
+    assert(eligible.some((o) => o.requirements.length === max));
+    assert(eligible.every((o) => o.requirements.length <= max));
+  }
+});
+test("repeat orders spread across distinct products when each city has a full producer pool", () => {
+  for (const cityID of ["city2", "city3", "city4", "city5"]) {
+    const s = fresh(now, "city1");
+    s.xp = 10000;
+    s.cities[cityID] ??= structuredClone(city(s));
+    s.cityID = cityID;
+    const current = city(s);
+    current.owned = cityProducers(s).map((p) => p.id);
+    current.introIndex = 50;
+    current.repeatIndex = 30;
+    const repeat = orders(s).filter((order) => order.id.includes("-repeat-"));
+    assert.equal(repeat.length, 5, cityID);
+    const items = repeat.flatMap((order) => order.requirements.map((r) => r.item_id));
+    assert.equal(new Set(items).size, items.length, cityID);
   }
 });
 test("producer refresh is charged once only while waiting and survives serialization", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   s.gems = 3;
   city(s).batches.producer1 = { remaining: 0, readyAt: now + 1000 };
   const r = run(s, { type: "producer-refill", id: "producer1" });
@@ -84,7 +92,7 @@ test("producer refresh is charged once only while waiting and survives serializa
   assert.equal(again.state.gems, 0);
 });
 test("insufficient gems do not refresh or charge", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   s.gems = 2;
   city(s).batches.producer1 = { remaining: 0, readyAt: now + 1000 };
   const r = run(s, { type: "producer-refill", id: "producer1" });
@@ -93,7 +101,7 @@ test("insufficient gems do not refresh or charge", () => {
   assert.equal(city(r.state).batches.producer1!.readyAt, now + 1000);
 });
 test("idle hint skips ready and partially fulfilled requirements", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   const chain = producers[0]!.products;
   for (const [index, tier] of [1, 1, 2, 2, 3, 3].entries()) {
     city(s).board[index] = { id: "hint-" + index, item: chain[tier - 1]!.id };
@@ -112,7 +120,7 @@ test("idle hint skips ready and partially fulfilled requirements", () => {
   assert.deepEqual(idleHint(s, now, sample), { producerID: producers[0]!.id });
 });
 test("idle hint never points to a waiting or energy-starved producer", () => {
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   assert.deepEqual(idleHint(s, now), { producerID: "producer1" });
   s.stamina = 0;
   assert.equal(idleHint(s, now), null);
@@ -123,7 +131,7 @@ test("idle hint never points to a waiting or energy-starved producer", () => {
 
 test("new progression preserves every existing level and relative progress exactly once", () => {
   for (let xp = 0; xp <= 20000; xp += 37) {
-    const s = fresh(now);
+    const s = fresh(now, "city1");
     delete s.progressionVersion;
     s.xp = xp;
     const before = level(s),

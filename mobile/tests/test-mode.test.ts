@@ -4,14 +4,14 @@ import { execFileSync } from "node:child_process";
 test("production release rejects test currency and StoreKit credits", () => {
   execFileSync(
     process.execPath,
-    ["--import", "tsx", "--input-type=module", "-e", `
-      import assert from 'node:assert/strict';
-      import { fresh,transition } from './src/game/engine.ts';
-      import { productionRelease,testModeEnabled,storeKitTestEnabled } from './src/game/testMode.ts';
+    ["--import", "tsx", "--input-type=commonjs", "-e", `
+      const assert = require('node:assert/strict');
+      const { fresh,transition } = require('./src/game/engine.ts');
+      const { productionRelease,testModeEnabled,storeKitTestEnabled } = require('./src/game/testMode.ts');
       assert.equal(productionRelease,true);
       assert.equal(testModeEnabled,false);
       assert.equal(storeKitTestEnabled,false);
-      const s=fresh(1700000000000);
+      const s=fresh(1700000000000, "city1");
       for (const action of [
         {type:'test-energy-fill'}, {type:'test-gold-add'},
         {type:'test-gems-add'}, {type:'test-level-up'},
@@ -34,9 +34,9 @@ test("production release rejects test currency and StoreKit credits", () => {
 });
 test("test build refills without reducing overflow and credits each StoreKit transaction once", () => {
   const script = `
- import assert from 'node:assert/strict';
- import { fresh,transition,level,levelRange } from './src/game/engine.ts';
- const now=1700000000000;let s=fresh(now);s.stamina=4;
+ const assert = require('node:assert/strict');
+ const { fresh,transition,level,levelRange } = require('./src/game/engine.ts');
+ const now=1700000000000;let s=fresh(now, "city1");s.stamina=4;
  const act=(a)=>{const r=transition(s,a,now,()=>false);s=r.state;return r;};
  assert.equal(act({type:'test-energy-fill'}).kind,'tap');assert.equal(s.stamina,100);
  s.stamina=130;act({type:'test-energy-fill'});assert.equal(s.stamina,130);
@@ -55,7 +55,7 @@ test("test build refills without reducing overflow and credits each StoreKit tra
  console.log('verified');`;
   const output = execFileSync(
     process.execPath,
-    ["--import", "tsx", "--input-type=module", "-e", script],
+    ["--import", "tsx", "--input-type=commonjs", "-e", script],
     {
       env: {
         ...process.env,
@@ -70,11 +70,11 @@ test("test build refills without reducing overflow and credits each StoreKit tra
 
 test("TestFlight retains energy refill but rejects every StoreKit credit", () => {
   const script = `
-    import assert from 'node:assert/strict';
-    import { fresh,transition } from './src/game/engine.ts';
-    import { storeKitTestEnabled,testFlightBeta } from './src/game/testMode.ts';
+    const assert = require('node:assert/strict');
+    const { fresh,transition } = require('./src/game/engine.ts');
+    const { storeKitTestEnabled,testFlightBeta } = require('./src/game/testMode.ts');
     assert.equal(testFlightBeta,true);assert.equal(storeKitTestEnabled,false);
-    const now=1700000000000;const s=fresh(now);s.stamina=7;
+    const now=1700000000000;const s=fresh(now, "city1");s.stamina=7;
     const refill=transition(s,{type:'test-energy-fill'},now);assert.equal(refill.state.stamina,100);
     const credit=transition(refill.state,{type:'storekit-credit',sku:'com.erditaskin.masterland.gems30',transaction:'testflight-forged'},now);
     assert.equal(credit.kind,'blocked');assert.equal(credit.state.gems,25);assert.equal(credit.state.gold,0);assert.equal(credit.state.transactions.length,0);
@@ -85,7 +85,7 @@ test("TestFlight retains energy refill but rejects every StoreKit credit", () =>
     console.log('beta-verified');`;
   const output = execFileSync(
     process.execPath,
-    ["--import", "tsx", "--input-type=module", "-e", script],
+    ["--import", "tsx", "--input-type=commonjs", "-e", script],
     {
       env: {
         ...process.env,

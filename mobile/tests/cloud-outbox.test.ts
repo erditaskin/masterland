@@ -38,7 +38,7 @@ test("offline queue survives restart and retries the same request receipt", asyn
     if (!online) throw Error("offline");
     return { kind: "saved", revision: task.expectedRevision + 1 };
   });
-  await f.box.stage(fresh(100));
+  await f.box.stage(fresh(100, "city1"));
   await assert.rejects(f.box.flush());
   online = true;
   const restarted = createCloudOutbox(f.deps);
@@ -57,10 +57,10 @@ test("mutations during an in-flight request coalesce and use its acknowledged re
     if (sent.length === 1) await gate;
     return { kind: "saved", revision: task.expectedRevision + 1 };
   });
-  await f.box.stage(fresh(100));
+  await f.box.stage(fresh(100, "city1"));
   const work = f.box.flush();
   while (!sent.length) await new Promise((resolve) => setTimeout(resolve, 0));
-  const later = fresh(100);
+  const later = fresh(100, "city1");
   later.gold = 20;
   await f.box.stage(later);
   later.gold = 30;
@@ -78,7 +78,7 @@ test("a lost local acknowledgement retries idempotently after the server committ
     receipts.set(task.requestID, committed);
     return { kind: "saved", revision: committed };
   });
-  await f.box.stage(fresh(100));
+  await f.box.stage(fresh(100, "city1"));
   const original = f.deps.storage.setItem;
   let fail = true;
   f.deps.storage.setItem = async (key, value) => {
@@ -102,7 +102,7 @@ test("conflict stops writes until an explicit whole-save choice", async () => {
       ? { kind: "conflict", revision: 3 }
       : { kind: "saved", revision: task.expectedRevision + 1 };
   });
-  const local = fresh(100);
+  const local = fresh(100, "city1");
   local.gold = 22;
   await f.box.stage(local);
   assert.equal(await f.box.flush(), "conflict");
@@ -115,7 +115,7 @@ test("conflict stops writes until an explicit whole-save choice", async () => {
 });
 test("test progress, foreign owners and malformed server acknowledgements fail closed", async () => {
   const f = fixture(async () => ({ kind: "saved", revision: 99 }));
-  const save = fresh(100);
+  const save = fresh(100, "city1");
   save.testOnly = true;
   await assert.rejects(f.box.stage(save));
   save.testOnly = false;

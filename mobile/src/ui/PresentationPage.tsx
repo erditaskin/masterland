@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { energyPurchaseOffer } from "../game/engine";
 import { AchievementDetails } from "./Achievements";
 import { ProducerDetails } from "./ProducerDetails";
@@ -27,6 +28,7 @@ export function PresentationPage({
   height,
   close,
   dispatch,
+  footer,
 }: {
   view: string;
   save: Save;
@@ -34,6 +36,7 @@ export function PresentationPage({
   height: number;
   close: () => void;
   dispatch: (a: Action) => Result | null;
+  footer?: ReactNode;
 }) {
   const [choice, setChoice] = useState<"device" | "cloud" | null>("device");
   const noop = () => {};
@@ -99,6 +102,7 @@ export function PresentationPage({
         onClose={close}
         reduced
         routeKey={view}
+        footer={footer}
       >
         {view === "account-guest" ||
         view === "account-registered" ||

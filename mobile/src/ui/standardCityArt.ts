@@ -88,7 +88,20 @@ const demirdereArt: typeof belenyakaArt = {
   ],
 };
 
+const frostpineArt: typeof belenyakaArt = {
+  ...yalikoruArt,
+  scene: require("../../assets/art/frostpine/scene.jpg"),
+  producers: [
+    require("../../assets/art/frostpine/producer-1.png"),
+    require("../../assets/art/frostpine/producer-2.jpg"),
+    require("../../assets/art/frostpine/producer-3.jpg"),
+    require("../../assets/art/frostpine/producer-4.jpg"),
+    require("../../assets/art/frostpine/producer-5.jpg"),
+  ],
+};
+
 const cities: Readonly<Partial<Record<string, typeof belenyakaArt>>> = {
+  city6: frostpineArt,
   city1: belenyakaArt,
   city2: badincaArt,
   city3: yalikoruArt,
@@ -99,3 +112,13 @@ const cities: Readonly<Partial<Record<string, typeof belenyakaArt>>> = {
 export function standardArtForCity(cityID: string) {
   return cities[cityID];
 }
+
+export const frostpineWinterArt = {
+  boardLeft: require("../../assets/art/frostpine/snow-board-left.png"),
+  boardBottom: require("../../assets/art/frostpine/snow-board-bottom.png"),
+  boardRight: require("../../assets/art/frostpine/snow-board-right.png"),
+  dockHolly: require("../../assets/art/frostpine/snow-dock-holly.png"),
+  headerSnowman: require("../../assets/art/frostpine/snow-header-snowman.png"),
+  collectionCap: require("../../assets/art/frostpine/snow-collection-cap.png"),
+  achievementsCap: require("../../assets/art/frostpine/snow-achievements-cap.png"),
+};

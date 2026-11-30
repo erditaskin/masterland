@@ -22,14 +22,14 @@ export function contentText(key: string, language = current): string {
   return (reference.locales.tr as Record<string, string>)[`${key}_tr`] ?? key;
 }
 export const contentName = (id: string) => contentText(`${id}_name`);
-export function chooseLanguage(
+export function chooseStorefrontLanguage(
   saved: string | null,
-  deviceLanguages: readonly string[],
+  storefront: string | null,
+  deviceRegion: string | null | undefined,
 ): Language {
   if (saved === "en" || saved === "tr") return saved;
-  return deviceLanguages[0]?.toLowerCase().split(/[-_]/)[0] === "tr"
-    ? "tr"
-    : "en";
+  const country = (storefront || deviceRegion)?.toUpperCase();
+  return country === "TR" || country === "TUR" ? "tr" : "en";
 }
 export function accountText(tr: string, en: string): string {
   return current === "tr" ? tr : en;

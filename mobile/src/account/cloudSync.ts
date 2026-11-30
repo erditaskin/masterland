@@ -128,7 +128,7 @@ export function startCloudSync() {
       network.isConnected &&
       network.isInternetReachable !== false
     )
-      void cloudSync.retry();
+      void gameStore.refreshGeneration().then(() => cloudSync.retry());
   });
   const app = AppState.addEventListener("change", (state) => {
     active = state === "active";

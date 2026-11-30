@@ -29,8 +29,8 @@ function storage() {
 }
 test("remote choice preserves the old whole save and never merges balances", async () => {
   const s = storage(),
-    previous = fresh(100),
-    remote = fresh(100);
+    previous = fresh(100, "city1"),
+    remote = fresh(100, "city1");
   previous.gold = 50;
   remote.gold = 7;
   s.values.set(NORMAL_SAVE_KEY, JSON.stringify(previous));
@@ -51,8 +51,8 @@ test("remote choice preserves the old whole save and never merges balances", asy
 });
 test("interrupted remote choice replays before gameplay without losing the original backup", async () => {
   const s = storage(),
-    previous = fresh(100),
-    remote = fresh(100);
+    previous = fresh(100, "city1"),
+    remote = fresh(100, "city1");
   previous.gold = 70;
   remote.gold = 8;
   await recordCloudAdoption(s, NORMAL_SAVE_KEY, {
@@ -83,14 +83,14 @@ test("interrupted remote choice replays before gameplay without losing the origi
 });
 test("test-only remote payload, wrong namespace and corrupt binding cannot replace progress", async () => {
   const s = storage(),
-    payload = fresh(100);
+    payload = fresh(100, "city1");
   payload.testOnly = true;
   await assert.rejects(
     recordCloudAdoption(s, NORMAL_SAVE_KEY, {
       ownerID,
       revision: 1,
       payload,
-      previous: fresh(100),
+      previous: fresh(100, "city1"),
     }),
   );
   assert.throws(() => cloudKeys("other"));

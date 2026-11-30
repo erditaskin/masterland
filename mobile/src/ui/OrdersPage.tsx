@@ -32,7 +32,7 @@ export function OrdersPage({
   );
   return (
     <DesignContent end={750 + list.length * 600}>
-      {list.map(({ order, ready, requirements }, index) => {
+      {list.map(({ order, ready, requirements, lockedProducer }, index) => {
         const y = 730 + index * 600;
         const step = 880 / Math.max(1, order.requirements.length);
         const orderName = name(order.id);
@@ -80,7 +80,9 @@ export function OrdersPage({
             <DesignRewardAmounts rect={[120, y + 352, 956, 58]} size={39} reward={order} />
             <AppButton
               designRect={[120, y + 410, 966, 132]}
-              text={ready ? "✓ Ver" : "Nasıl elde edilir?"}
+              text={ready ? "✓ Ver" : lockedProducer
+                ? accountText(`${lockedProducer.name} · Aç`, `Open ${lockedProducer.name}`)
+                : accountText("Nasıl elde edilir?", "How to get it?")}
               tone={ready ? "primary" : "secondary"}
               testID={"order-detail-" + order.id}
               onPress={() => (ready ? onDeliver(order.id) : onGuide(order.id))}

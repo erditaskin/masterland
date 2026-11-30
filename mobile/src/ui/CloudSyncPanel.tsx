@@ -60,7 +60,7 @@ export function SaveChoiceView({
             </DesignText>
             <DesignText rect={[520, y + 135, 545, 180]} size={43}>
               {save
-                ? `Seviye ${level(save)}\n${save.gold.toLocaleString("tr-TR")} altın\n${save.gems} elmas`
+                ? `Genel seviye ${level(save)}\n${save.gold.toLocaleString("tr-TR")} altın\n${save.gems} elmas`
                 : "Bu hesapta henüz bulut kaydı yok."}
             </DesignText>
             <DesignBox rect={[90, y, 1026, 340]}>

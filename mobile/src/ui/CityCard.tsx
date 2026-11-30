@@ -8,6 +8,7 @@ import {
   DesignBox,
   DesignImage,
   DesignSpace,
+  DesignSurface,
   DesignText,
   useDesignSpace,
 } from "./DesignSpace";
@@ -18,6 +19,8 @@ export const CityCard = memo(function CityCard({
   title,
   scene,
   status,
+  requirement,
+  cityProgress,
   current,
   selected,
   action,
@@ -30,6 +33,8 @@ export const CityCard = memo(function CityCard({
   scene: ImageSourcePropType;
   width: number;
   status: string;
+  requirement?: string;
+  cityProgress?: { label: string; fill: number };
   current: boolean;
   selected: boolean;
   action: string;
@@ -40,16 +45,16 @@ export const CityCard = memo(function CityCard({
   const theme = useCityTheme(),
     { scale } = useDesignSpace();
   return (
-    <View style={{ width: 1062 * scale, height: 318 * scale }}>
+    <View style={{ width: 1062 * scale, height: 340 * scale }}>
       <DesignSpace scale={scale} x={72} y={712}>
-        <PaperCard designRect={[90, 716, 1026, 312]} selected={current} />
+        <PaperCard designRect={[90, 716, 1026, 334]} selected={current} />
         <DesignImage
           source={(id === "city2" && standardArtForCity(id)?.scene) || scene}
-          rect={[105, 731, 540, 282]}
+          rect={[113, 739, 520, 288]}
           crop={id === "city2" ? [0, 130, 1206, 630] : [0, 130, 789, 430]}
           radius={25}
         />
-        <DesignBox rect={[105, 731, 540, 282]}>
+        <DesignBox rect={[113, 739, 520, 288]}>
           <Button
             testID={`jump-${id}`}
             label={title}
@@ -60,12 +65,21 @@ export const CityCard = memo(function CityCard({
             <View />
           </Button>
         </DesignBox>
-        <DesignText rect={[670, 734, 418, 83]} size={58} bold fit>
+        {cityProgress && (
+          <>
+            <DesignSurface rect={[135, 939, 476, 58]} fill="#1b3029df" radius={15} />
+            <DesignText rect={[135, 939, 476, 58]} size={30} bold color="#fff3d6" align="center" fit>{cityProgress.label}</DesignText>
+            <DesignSurface rect={[146, 1001, 454, 11]} fill="#eee1c2" radius={6} />
+            {cityProgress.fill > 0 && <DesignSurface rect={[146, 1001, 454 * cityProgress.fill, 11]} fill="#79bb4c" radius={6} />}
+          </>
+        )}
+        <DesignText rect={[662, 742, 410, 83]} size={58} bold fit>
           {title}
         </DesignText>
         <DesignText
-          rect={[670, 816, 415, 48]}
-          size={36}
+          rect={[662, 823, 410, requirement ? 40 : 54]}
+          size={requirement ? 30 : 36}
+          fit
           color={
             current
               ? id !== "city1"
@@ -76,8 +90,11 @@ export const CityCard = memo(function CityCard({
         >
           {status}
         </DesignText>
+        {requirement && <DesignText rect={[662, 863, 410, 44]} size={29} fit color={theme.mutedInk}>
+          {requirement}
+        </DesignText>}
         <AppButton
-          designRect={[670, 882, 414, 132]}
+          designRect={requirement ? [670, 914, 395, 108] : [670, 900, 395, 122]}
           text={action}
           testID={`travel-${id}`}
           disabled={disabled}

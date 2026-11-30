@@ -10,7 +10,7 @@ export function decodeLegacy(raw: unknown, now: number): Save {
   if (!raw || typeof raw !== "object") throw Error("Kayıt geçersiz.");
   const r = raw as Record<string, unknown>;
   if (r.schema !== 1) throw Error("Kayıt sürümü desteklenmiyor.");
-  const s = fresh(now);
+  const s = fresh(now, "city1");
   for (const k of ["xp", "gold", "gems", "stamina"] as const) {
     if (typeof r[k] !== "number" || !Number.isFinite(r[k]))
       throw Error("Kayıt sayısı geçersiz.");

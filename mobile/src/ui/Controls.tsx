@@ -32,17 +32,20 @@ export function Label({
   color,
   tone = "default",
   style,
+  numberOfLines,
 }: {
   children: React.ReactNode;
   title?: boolean;
   size?: number;
   color?: string;
   tone?: "default" | "muted" | "success";
+  numberOfLines?: number;
   style?: StyleProp<TextStyle>;
 }) {
   const theme = useCityTheme();
   return (
     <Text
+      numberOfLines={numberOfLines}
       allowFontScaling
       maxFontSizeMultiplier={1.15}
       style={[

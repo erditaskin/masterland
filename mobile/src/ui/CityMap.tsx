@@ -1,10 +1,12 @@
+import { accountText as tx } from "../i18n/locale";
 import { DesignRewardAmounts } from "./RewardAmounts";
 import { useMemo, useState, type ReactElement } from "react";
 import { FlatList, View } from "react-native";
-import { cityThemes } from "./cityTheme";
 import { PaperCard } from "./PagePrimitives";
 import {
   cityRule,
+  cityRules,
+  cityOrderProgress,
   level,
   achievementName,
   cityAchievements,
@@ -14,7 +16,7 @@ import {
   type Achievement,
   type Save,
 } from "../game/engine";
-import { AppButton, Button, Label } from "./Controls";
+import { ActionButton, AppButton, Button, Label } from "./Controls";
 import { CityCard } from "./CityCard";
 import { cityScenes } from "./cityScenes";
 import {
@@ -30,39 +32,41 @@ function RoutePin({
   a,
   save,
   press,
+  claim,
 }: {
   a: Achievement;
   save: Save;
   press: () => void;
+  claim: () => void;
 }) {
   const state = achievementState(save, a),
     progress = Math.min(a.target, achievementProgress(save, a));
   const status = {
-    ready: "Ödül hazır",
-    claimed: "✓ Alındı",
-    locked: "Şehir kilitli",
-    progress: "Devam ediyor",
+    ready: tx("Ödül hazır", "Reward ready"),
+    claimed: tx("✓ Alındı", "✓ Claimed"),
+    locked: tx("Şehir kilitli", "City locked"),
+    progress: tx("Devam ediyor", "In progress"),
   }[state];
   const { scale } = useDesignSpace();
   return (
-    <View style={{ width: 1062 * scale, height: 420 * scale }}>
+    <View style={{ width: 1062 * scale, height: 355 * scale }}>
       <DesignSpace scale={scale} x={72} y={712}>
         <PaperCard
-          designRect={[90, 730, 1026, 360]}
+          designRect={[90, 730, 1026, 320]}
           selected={state === "ready"}
         />
-        <ChromeSprite index={6} rect={[115, 800, 210, 210]} />
-        <DesignText rect={[360, 760, 710, 98]} size={56} bold fit>
+        <ChromeSprite index={6} rect={[127, 804, 150, 150]} />
+        <DesignText rect={[312, 748, 752, 89]} size={52} bold fit>
           {achievementName(a)}
         </DesignText>
         <DesignProgress
-          rect={[365, 885, 700, 52]}
+          rect={[312, 842, 752, 44]}
           value={progress}
           total={a.target}
         />
         <DesignText
-          rect={[360, 945, 710, 62]}
-          size={42}
+          rect={[312, 897, 434, 53]}
+          size={39}
           bold
           color={
             state === "ready" || state === "claimed" ? "#34852b" : undefined
@@ -70,8 +74,16 @@ function RoutePin({
         >
           {status}
         </DesignText>
-        <DesignRewardAmounts rect={[360, 1011, 710, 59]} size={33} reward={a.reward} />
-        <DesignBox rect={[90, 730, 1026, 360]}>
+        <DesignRewardAmounts rect={[312, 957, 400, 64]} size={38} reward={a.reward} align="start" />
+        {state === "ready" && (
+          <ActionButton
+            testID={`claim-list-${a.id}`}
+            designRect={[778, 922, 294, 104]}
+            text={tx("Ödülü al", "Claim reward")}
+            onPress={claim}
+          />
+        )}
+        <DesignBox rect={[90, 730, 1026, 163]}>
           <Button
             testID={"achievement-" + a.id}
             label={`${achievementName(a)}, ${status}`}
@@ -90,15 +102,18 @@ export function CityAchievementsList({
   cityID,
   save,
   onAchievement,
+  onClaim,
   footer,
   legacyFirst = false,
 }: {
   cityID: string;
   save: Save;
   onAchievement: (id: string) => void;
+  onClaim: (id: string) => void;
   footer?: ReactElement;
   legacyFirst?: boolean;
 }) {
+  const { scale } = useDesignSpace();
   const nodes = useMemo(() => {
     const priority: Record<string, number> = { ready: 0, progress: 1, locked: 1, claimed: 2 };
     return cityAchievements(cityID)
@@ -116,13 +131,27 @@ export function CityAchievementsList({
       testID="cityAchievementList"
       data={nodes}
       keyExtractor={(a) => a.id}
+      ItemSeparatorComponent={() => <View style={{ height: 20 * scale }} />}
       showsVerticalScrollIndicator={false}
       renderItem={({ item }) => (
-        <RoutePin a={item} save={save} press={() => onAchievement(item.id)} />
+        <RoutePin a={item} save={save} press={() => onAchievement(item.id)} claim={() => onClaim(item.id)} />
       )}
       ListFooterComponent={footer}
     />
   );
+}
+
+function goldAmount(value: number) {
+  return tx(`${value.toLocaleString("tr-TR")} altın`, `${value.toLocaleString("en-US")} gold`);
+}
+function cityRequirements(rule: NonNullable<ReturnType<typeof cityRule>>) {
+  return tx(`Genel seviye ${rule.level} · ${goldAmount(rule.gold)}`, `General level ${rule.level} · ${goldAmount(rule.gold)}`);
+}
+function cityLockText(save: Save, rule: NonNullable<ReturnType<typeof cityRule>>) {
+  if (!rule.enabled) return tx("Yakında", "Coming soon");
+  if (level(save) < rule.level) return tx(`Genel seviye ${rule.level} gerekiyor`, `Requires general level ${rule.level}`);
+  if (save.gold < rule.gold) return tx(`${goldAmount(rule.gold - save.gold)} eksik`, `${goldAmount(rule.gold - save.gold)} short`);
+  return tx("Açılmaya hazır", "Ready to unlock");
 }
 
 /** City selection is explicit; scrolling achievements never changes the selected city. */
@@ -132,6 +161,7 @@ export function CityMap({
   width,
   height,
   onAchievement,
+  onClaim,
   onReturn,
   onTravel,
   onInteract,
@@ -145,6 +175,7 @@ export function CityMap({
   width: number;
   height: number;
   onAchievement: (id: string) => void;
+  onClaim: (id: string) => void;
   initialOffset?: () => number;
   initialView?: () => { cityID: string; achievements: boolean };
   onViewChange?: (cityID: string, achievements: boolean) => void;
@@ -161,17 +192,15 @@ export function CityMap({
   const [showAchievements, setShowAchievements] = useState(
     () => initialView?.().achievements ?? false,
   );
-  const stops = useMemo(() => Object.keys(cityThemes), []);
-  const rule = cityRule(active)!,
+  const stops = cityRules.map(({ id }) => id);
+  const rule = cityRule(active, save)!,
     here = active === currentCity,
     visited = !!save.cities[active];
-  const travelText = here
-    ? "Tahtaya dön"
-    : visited
-      ? "Bu şehre geç"
-      : !rule.enabled
-        ? "Yakında"
-        : `${rule.gold} altınla şehri aç`;
+  const travelText = here ? tx("Tahtaya dön", "Back to board")
+    : visited ? tx("Bu şehre geç", "Visit city")
+    : save.gold >= rule.gold && level(save) >= rule.level
+      ? tx(`Aç · ${goldAmount(rule.gold)}`, `Unlock · ${goldAmount(rule.gold)}`)
+      : cityLockText(save, rule);
   return (
     <View style={{ width: 1062 * scale, height }}>
       {showAchievements ? (
@@ -180,6 +209,7 @@ export function CityMap({
           legacyFirst
           save={save}
           onAchievement={onAchievement}
+          onClaim={onClaim}
           footer={
             <AppButton
               text="Şehirlere dön"
@@ -197,46 +227,37 @@ export function CityMap({
           key="cities"
           testID="cityRouteScroll"
           data={stops}
-          ItemSeparatorComponent={() => <View style={{ height: 28 * scale }} />}
+          ItemSeparatorComponent={() => <View style={{ height: 34 * scale }} />}
           keyExtractor={(id) => id}
           contentOffset={{ x: 0, y: initialOffset?.() ?? 0 }}
           onScroll={(e) => onOffsetChange(e.nativeEvent.contentOffset.y)}
           scrollEventThrottle={32}
           showsVerticalScrollIndicator={false}
           renderItem={({ item: id }) => {
-            const r = cityRule(id)!,
+            const r = cityRule(id, save)!,
               current = id === currentCity,
               open = !!save.cities[id];
             const canUnlock =
               r.enabled && level(save) >= r.level && save.gold >= r.gold;
+            const progress = open && save.orderModelVersion === 1 ? cityOrderProgress({ ...save, cityID: id }) : null;
             return (
               <CityCard
                 id={id}
                 title={name(id)}
                 scene={cityScenes[id]!.source}
                 width={width}
-                status={
-                  current
-                    ? "Mevcut Şehir"
-                    : open
-                      ? "Açık"
-                      : r.enabled
-                        ? `Seviye ${r.level}`
-                        : "Önizleme"
-                }
+                status={current ? tx("Mevcut Şehir", "Current city")
+                  : open ? tx("Açık", "Unlocked") : cityLockText(save, r)}
+                cityProgress={progress ? {
+                  label: progress.stage === 10 ? tx("10/10 · Tamamlandı", "10/10 · Complete")
+                    : tx(`${progress.stage}/10 · Devam ediyor`, `${progress.stage}/10 · In progress`),
+                  fill: progress.stage === 10 ? 1 : progress.earned / Math.max(1, progress.needed),
+                } : undefined}
+                requirement={!open && r.enabled ? cityRequirements(r) : undefined}
                 current={current}
                 selected={active === id}
-                action={
-                  current
-                    ? "✓ Buradasın"
-                    : open
-                      ? "Git"
-                      : r.enabled
-                        ? canUnlock
-                          ? "Şehri aç"
-                          : "Kilitli"
-                        : "Yakında"
-                }
+                action={current ? tx("✓ Buradasın", "✓ You’re here") : open ? tx("Git", "Visit")
+                  : canUnlock ? tx("Şehri aç", "Unlock city") : tx("Kilitli", "Locked")}
                 disabled={!current && !open && !canUnlock}
                 onSelect={() => {
                   onInteract();
@@ -265,17 +286,13 @@ export function CityMap({
               />
               {!here && !visited && (
                 <View testID={`map-lock-${active}`}>
-                  <Label size={12}>
-                    {!rule.enabled
-                      ? "Yakında"
-                      : `Seviye ${rule.level} · ${rule.gold} altın`}
-                  </Label>
+                  <Label size={12}>{cityRequirements(rule)} · {cityLockText(save, rule)}</Label>
                 </View>
               )}
               <AppButton
                 testID="travelCity"
                 text={travelText}
-                disabled={!rule.enabled}
+                disabled={!here && !visited && (!rule.enabled || level(save) < rule.level || save.gold < rule.gold)}
                 onPress={() => {
                   onInteract();
                   if (here) onReturn();

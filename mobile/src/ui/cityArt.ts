@@ -20,6 +20,11 @@ export const cityArt: Readonly<
     }
   >
 > = Object.freeze({
+  city6: {
+    scene: require("../../assets/art/frostpine/scene.jpg"),
+    chrome: require("../../assets/art/cities-v1/city3-chrome.png"),
+    frame: require("../../assets/art/cities-v1/city3-frame.png"),
+  },
   city1: {
     shelfFrame: require("../../assets/art/wood-composites-v2/navigation.png"),
     navigationFrame: require("../../assets/art/wood-composites-v2/shelf.png"),

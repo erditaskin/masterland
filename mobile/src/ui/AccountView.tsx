@@ -1,9 +1,12 @@
+import { useSyncExternalStore } from "react";
+import { Linking, View } from "react-native";
+import { reminders } from "../notifications/reminders";
 import type { LoginProvider } from "../account/auth";
-import type { Save, Action, Result } from "../game/engine";
+import { level, levelRange, type Save, type Action, type Result } from "../game/engine";
 import { accountText as tx } from "../i18n/locale";
 import { DesignContent } from "./DesignContent";
-import { DesignBox, DesignSurface, DesignText } from "./DesignSpace";
-import { AppButton, AppCheckbox } from "./Controls";
+import { DesignBox, DesignImage, DesignSurface, DesignText, useDesignSpace } from "./DesignSpace";
+import { AppButton, AppCheckbox, AppProgress } from "./Controls";
 import { PaperCard } from "./PagePrimitives";
 import { ProviderButton } from "./ProviderButton";
 import { AdPrivacyControl } from "./EnergyAdPanel";
@@ -46,7 +49,18 @@ export function AccountView({
   model: AccountViewModel;
   actions: AccountViewActions;
 }) {
+  const { scale } = useDesignSpace();
+  const notifications = useSyncExternalStore(reminders.subscribe, reminders.get);
+  const showPermission = notifications.enabled && notifications.permission !== "allowed";
+  const notificationCardHeight = showPermission ? 368 : notifications.enabled ? 258 : 136;
+  const notificationHeight = notificationCardHeight + 24 + (notifications.error ? 40 : 0);
+  const playerLevel = level(save);
+  const [xpStart, xpEnd] = levelRange(save);
+  const headerHeight = 390;
   const settingsY = model.registered ? (actions.purchases ? 1395 : 1250) : 1498;
+  const canDelete = model.registered || model.guestDeletionAvailable;
+  const canReplay = true;
+  const bodyEnd = settingsY + notificationHeight + (canReplay && canDelete ? 1010 : canReplay || canDelete ? 858 : 696);
   const fields = [
     [tx("Ad soyad", "Full name"), model.name],
     [tx("E-posta", "Email"), model.email],
@@ -81,7 +95,18 @@ export function AccountView({
       : tx("Cihazda kayıtlı", "Saved on this device");
 
   return (
-    <DesignContent end={settingsY + 1102} testID="accountPanel">
+    <DesignContent end={bodyEnd + headerHeight} testID="accountPanel">
+      <PaperCard designRect={[90, 853, 1026, 242]} />
+      <DesignImage source={require("../../assets/art/tutorial/reward-celebration-duo.png")} rect={[350, 755, 506, 176]} fit />
+      <DesignImage source={require("../../assets/art/level-shield-v11.png")} crop={[161, 85, 930, 1050]} rect={[545, 866, 116, 120]} fit />
+      <DesignText rect={[545, 866, 116, 120]} size={48} bold align="center" color="#fff2bf">{playerLevel}</DesignText>
+      <DesignBox rect={[135, 993, 936, 34]} testID="accountLevelProgress">
+        <AppProgress value={save.xp - xpStart} total={xpEnd - xpStart} />
+      </DesignBox>
+      <DesignText rect={[110, 1031, 986, 53]} size={36} align="center">
+        {tx(`Genel seviye ${playerLevel + 1} için ${xpEnd - save.xp} XP kaldı.`, `${xpEnd - save.xp} XP to general level ${playerLevel + 1}.`)}
+      </DesignText>
+      <View style={{ height: (bodyEnd - 712) * scale, transform: [{ translateY: headerHeight * scale }] }} pointerEvents="box-none">
       {model.registered ? (
         <>
           <PaperCard designRect={[90, 730, 1026, 345]} />
@@ -135,7 +160,7 @@ export function AccountView({
             {status}
           </DesignText>
           {providers.filter(([id]) => id !== "facebook" || model.facebookVisible).map(([id, label, enabled], index) => (
-            <DesignBox key={id} rect={[90, 867 + index * 160, 1026, 146]}>
+            (id !== "apple" || enabled) && <DesignBox key={id} rect={[90, 867 + index * 160, 1026, 146]}>
               <ProviderButton
                 provider={id}
                 text={label}
@@ -191,16 +216,55 @@ export function AccountView({
           onPress={() => actions.language(code)}
         />
       ))}
-      <DesignBox rect={[90, settingsY + 548, 1026, 112]}>
+      <PaperCard designRect={[90, settingsY + 535, 1026, notificationCardHeight]} />
+      <AppCheckbox
+        designRect={[140, settingsY + 550, 910, 105]}
+        label={tx("Bildirimler", "Notifications")}
+        checked={notifications.enabled}
+        testID="setting-notifications"
+        onChange={() => void reminders.setEnabled(!notifications.enabled)}
+      />
+      {notifications.enabled && (
+        <>
+          <AppCheckbox
+            designRect={[140, settingsY + 660, 910, 105]}
+            label={tx("48 saat sonra geri dönüş hatırlatması", "Remind me to return after 48 hours")}
+            checked={notifications.returnEnabled}
+            testID="setting-return-reminder"
+            onChange={() => void reminders.setReturnEnabled(!notifications.returnEnabled)}
+          />
+          {showPermission && (
+            <AppButton
+              designRect={[140, settingsY + 785, 910, 100]}
+              text={notifications.permission === "blocked"
+                ? tx("iOS bildirim ayarlarını aç", "Open iOS notification settings")
+                : tx("Bildirim izni ver", "Allow notifications")}
+              tone="secondary"
+              disabled={notifications.busy || notifications.permission === "unknown"}
+              testID="request-notification-permission"
+              onPress={() => {
+                if (notifications.permission === "blocked") void Linking.openSettings();
+                else void reminders.requestPermission();
+              }}
+            />
+          )}
+        </>
+      )}
+      {notifications.error && (
+        <DesignText rect={[120, settingsY + 537 + notificationCardHeight, 966, 37]} size={28} fit>
+          {tx("Bildirim ayarı kaydedilemedi.", "Could not update notification settings.")}
+        </DesignText>
+      )}
+      <DesignBox rect={[90, settingsY + 548 + notificationHeight, 1026, 112]}>
         <AdPrivacyControl />
 
       </DesignBox>
-      {model.languageError && <DesignText rect={[90, settingsY + 829, 1026, 72]} size={34} fit>
+      {model.languageError && <DesignText rect={[90, settingsY + 472, 1026, 38]} size={27} fit>
         Dil tercihi kaydedilemedi.
       </DesignText>}
-      {(model.registered || model.guestDeletionAvailable) && (
+      {canDelete && (
         <AppButton
-          designRect={[90, settingsY + 700, 1026, 112]}
+          designRect={[90, settingsY + 700 + notificationHeight, 1026, 112]}
           text={tx("Hesabımı sil", "Delete my account")}
           tone="danger"
           testID="openAccountDeletion"
@@ -208,9 +272,9 @@ export function AccountView({
           onPress={actions.deletion}
         />
       )}
-      {save.cityID === "city1" && (
+      {canReplay && (
         <AppButton
-          designRect={[90, settingsY + 947, 1026, 112]}
+          designRect={[90, settingsY + (canDelete ? 852 : 700) + notificationHeight, 1026, 112]}
           text={tx("Öğreticiyi yeniden aç", "Replay tutorial")}
           tone="secondary"
           testID="replayTutorial"
@@ -220,6 +284,7 @@ export function AccountView({
           }}
         />
       )}
+      </View>
     </DesignContent>
   );
 }

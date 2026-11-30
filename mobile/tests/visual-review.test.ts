@@ -11,8 +11,9 @@ test("theme-only inspection cannot escape the explicit local test channel", () =
       channel === "local" ? "city5" : null,
     );
   }
+  assert.equal(visualReviewCity("masterland://city-theme-review/city6", true, "local"), "city6");
   for (const malformed of [
-    "masterland://city-theme-review/city6",
+    "masterland://city-theme-review/city7",
     "https://city-theme-review/city1",
     url + "?city=city1",
     url + "/extra",

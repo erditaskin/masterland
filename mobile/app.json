@@ -2,7 +2,7 @@
   "expo": {
     "name": "Masterland",
     "slug": "masterland",
-    "version": "1.0.1",
+    "version": "1.0.3",
     "scheme": "masterland",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
         "UIStatusBarHidden": true
       },
       "appleTeamId": "F3F723W4SF",
-      "buildNumber": "6"
+      "buildNumber": "17"
     },
     "plugins": [
       "expo-asset",
@@ -24,14 +24,16 @@
         "expo-audio",
         {
           "microphonePermission": false,
-          "recordAudioAndroid": false
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
         }
       ],
       [
         "expo-splash-screen",
         {
           "backgroundColor": "#0b638f",
-          "image": "./assets/art/skara-brand-v1.png",
+          "image": "./assets/art/masterland-castle-splash.png",
           "imageWidth": 430,
           "resizeMode": "cover",
           "enableFullScreenImage_legacy": true
@@ -39,9 +41,22 @@
       ],
       "./plugins/with-ui-tests",
       "expo-localization",
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "Allow Masterland to use your device’s advertising identifier to show more relevant ads and measure ad performance."
+        }
+      ],
       "expo-secure-store",
       "expo-web-browser"
     ],
+    "locales": {
+      "tr": {
+        "ios": {
+          "NSUserTrackingUsageDescription": "Masterland’ın daha alakalı reklamlar göstermek ve reklam performansını ölçmek için cihazının reklam tanımlayıcısını kullanmasına izin ver."
+        }
+      }
+    },
     "icon": "./assets/icon.png"
   }
 }

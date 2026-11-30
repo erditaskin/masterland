@@ -1,3 +1,7 @@
+import { CityThemeProvider } from "./CityThemeProvider";
+import { Alert, View } from "react-native";
+import { CurrentCityPage } from "./CurrentCityPage";
+import { CityNavigation } from "./GameChrome";
 import { PurchaseHistory } from "./PurchaseHistory";
 import { accountText as purchaseText, cityAchievementsTitle } from "../i18n/locale";
 import { CloudSyncPanel } from "./CloudSyncPanel";
@@ -5,7 +9,7 @@ import { AccountDeletionPanel } from "./AccountDeletionPanel";
 import { ItemDetails } from "./ItemDetails";
 import { OrdersPage } from "./OrdersPage";
 import { CollectionPage } from "./CollectionPage";
-import { StoragePage } from "./StoragePage";
+import { SeasonPage } from "./SeasonPage";
 import { PageShell } from "./PageShell";
 import { EnergyAdPanel } from "./EnergyAdPanel";
 import { AccountPanel } from "./AccountPanel";
@@ -13,9 +17,13 @@ import { OrderGuide } from "./OrderGuide";
 import { Market } from "./Market";
 import { memo, useRef, useState } from "react";
 import { Label } from "./Controls";
+import { HowToPlay } from "./PlayGuide";
 import {
   city,
   name,
+  orders,
+  missingOrderProducer,
+  needsEmergencyBoardSpace,
   producerCatalog as producers,
   product,
   type Action,
@@ -31,9 +39,11 @@ export type Page = {
     | "account-deletion"
     | "collection"
     | "cities"
-    | "storage"
+    | "town"
+    | "season"
     | "market"
     | "profile"
+    | "how-to-play"
     | "purchases"
     | "orders"
     | "order-guide"
@@ -51,22 +61,23 @@ export type Page = {
   purchaseSKU?: string;
 };
 const titles = {
-  cloud: "Bulut kaydı",
-  "account-deletion": "Hesabımı sil",
-  collection: "Koleksiyon",
-  cities: "Şehirler",
-  storage: "Depo",
-  market: "Market",
-  profile: "Hesap",
-  purchases: "Satın Almalarım",
-  orders: "Şehir İlanları",
-  "order-guide": "Üretim Rehberi",
-  producer: "Üretici",
-  info: "Eşya",
-  energy: "Enerji al",
-  achievement: "Başarı",
-  achievements: "Başarılar",
-};
+  cloud: ["Bulut kaydı", "Cloud save"],
+  "account-deletion": ["Hesabımı sil", "Delete my account"],
+  collection: ["Koleksiyon", "Collection"],
+  cities: ["Şehirler", "Cities"],
+  town: ["Şehir", "Town"],
+  market: ["Market", "Market"],
+  profile: ["Hesap", "Account"],
+  "how-to-play": ["Nasıl oynanır?", "How to play"],
+  purchases: ["Satın Almalarım", "My purchases"],
+  orders: ["Şehir İlanları", "Town orders"],
+  "order-guide": ["Üretim Rehberi", "Production guide"],
+  producer: ["Üretici", "Producer"],
+  info: ["Eşya", "Item"],
+  energy: ["Enerji al", "Get energy"],
+  achievement: ["Başarı", "Achievement"],
+  achievements: ["Başarılar", "Achievements"],
+} as const;
 export const Pages = memo(function Pages({
   language,
   page,
@@ -79,6 +90,7 @@ export const Pages = memo(function Pages({
   reduced,
   onInteract,
   presentationView,
+  onBoard,
 }: {
   language: string;
   page: Page;
@@ -90,6 +102,7 @@ export const Pages = memo(function Pages({
   open: (p: Page) => void;
   reduced: boolean;
   onInteract: () => void;
+  onBoard: () => void;
   presentationView?: string | null;
 }) {
   const routeOffset = useRef(0);
@@ -106,21 +119,24 @@ export const Pages = memo(function Pages({
         ? { kind: "achievements", cityID: page.cityID }
         : { kind: "cities" },
     );
+  if (page.kind === "season")
+    return <CityThemeProvider cityID="city6"><SeasonPage season={save.season} language={language} reduced={reduced}
+      dispatch={dispatch} close={close} width={width} height={height}
+      footer={<CityNavigation language={language === "en" ? "en" : "tr"} active="season"
+        onBoard={onBoard} open={open} />} /></CityThemeProvider>;
   return (
     <PageShell
       title={
         page.kind === "producer"
           ? page.variant === "collection"
-            ? "Ürün zinciri"
+            ? purchaseText("Ürün zinciri", "Item chain")
             : p.name
           : page.kind === "cities" &&
               (cityHeading || presentationView === "achievements")
             ? (cityHeading ?? cityAchievementsTitle(name(save.cityID)))
             : page.kind === "achievements"
               ? cityAchievementsTitle(name(page.cityID ?? save.cityID))
-              : page.kind === "purchases"
-                ? purchaseText("Satın Almalarım", "My purchases")
-                : titles[page.kind]
+              : titles[page.kind][language === "en" ? 1 : 0]
       }
       width={width}
       height={height}
@@ -132,7 +148,12 @@ export const Pages = memo(function Pages({
       dimmed={page.kind === "achievement"}
       scroll={page.kind !== "cities" && page.kind !== "achievements"}
       onBodyHeight={setBodyHeight}
+      footer={<CityNavigation language={language === "en" ? "en" : "tr"} active={page.kind}
+        onBoard={onBoard} open={open} />}
     >
+      {page.kind === "town" && <CurrentCityPage save={save}
+        onAchievements={() => open({ kind: "achievements", cityID: save.cityID })} />}
+      {page.kind === "how-to-play" && <HowToPlay save={save} />}
       {page.kind === "cloud" && (
         <CloudSyncPanel onCancel={() => open({ kind: "profile" })} />
       )}
@@ -174,55 +195,55 @@ export const Pages = memo(function Pages({
           dispatch={dispatch}
         />
       )}
-      {page.kind === "storage" && (
-        <StoragePage
-          key={save.cityID}
-          save={save}
-          width={w - 32}
-          dispatch={dispatch}
-          onBoard={close}
-        />
-      )}
       {page.kind === "orders" && (
         <OrdersPage
           save={save}
           onDeliver={(id) => act({ type: "deliver", id })}
-          onGuide={(id, itemID) => open({ kind: "order-guide", id, itemID })}
+          onGuide={(id, itemID) => {
+            const order = orders(save).find((entry) => entry.id === id);
+            const locked = order && missingOrderProducer(save, order);
+            if (locked) open({ kind: "producer", index: producers.indexOf(locked) });
+            else open({ kind: "order-guide", id, itemID });
+          }}
         />
       )}
       {page.kind === "cities" && (
-        <CityMap
-          width={w - 32}
-          save={save}
-          height={Math.max(1, bodyHeight)}
-          onAchievement={(id) => open({ kind: "achievement", id })}
-          initialView={() =>
-            presentationView === "achievements"
-              ? { cityID: save.cityID, achievements: true }
-              : cityView.current
-          }
-          onViewChange={(cityID, achievements) => {
-            cityView.current = { cityID, achievements };
-            setCityHeading(
-              achievements ? cityAchievementsTitle(name(cityID)) : null,
-            );
-          }}
-          initialOffset={() => routeOffset.current}
-          onOffsetChange={(y) => {
-            routeOffset.current = y;
-          }}
-          onTravel={(id) => {
-            const result = dispatch({ type: "travel", id });
-            if (result?.kind === "tap") close();
-          }}
-          currentCity={save.cityID}
-          onReturn={close}
-          onInteract={onInteract}
-          reduced={reduced}
-        />
+        <View testID="city-list-area" collapsable={false}>
+          <CityMap
+            width={w - 32}
+            save={save}
+            height={Math.max(1, bodyHeight)}
+            onAchievement={(id) => open({ kind: "achievement", id })}
+            onClaim={(id) => act({ type: "claim-achievement", id })}
+            initialView={() =>
+              presentationView === "achievements"
+                ? { cityID: save.cityID, achievements: true }
+                : cityView.current
+            }
+            onViewChange={(cityID, achievements) => {
+              cityView.current = { cityID, achievements };
+              setCityHeading(
+                achievements ? cityAchievementsTitle(name(cityID)) : null,
+              );
+            }}
+            initialOffset={() => routeOffset.current}
+            onOffsetChange={(y) => {
+              routeOffset.current = y;
+            }}
+            onTravel={(id) => {
+              const result = dispatch({ type: "travel", id });
+              if (result?.kind === "tap") close();
+            }}
+            currentCity={save.cityID}
+            onReturn={close}
+            onInteract={onInteract}
+            reduced={reduced}
+          />
+        </View>
       )}
       {page.kind === "achievements" && (
         <CityAchievementsList
+          onClaim={(id) => act({ type: "claim-achievement", id })}
           cityID={page.cityID ?? save.cityID}
           save={save}
           onAchievement={(id) =>
@@ -264,10 +285,19 @@ export const Pages = memo(function Pages({
           return t ? (
             <ItemDetails
               itemID={t.item}
-              onStore={() => {
-                const result = act({ type: "store", index: page.index! });
-                if (result?.kind === "tap") close();
-              }}
+              onDiscard={needsEmergencyBoardSpace(save) ? () => {
+                const itemName = product(t.item).name;
+                Alert.alert(purchaseText("Tahtada yer aç", "Make space"), purchaseText(
+                  `${itemName} kalıcı olarak kaldırılacak. Bir alan açılacak.`,
+                  `${itemName} will be permanently removed to free one space.`,
+                ), [
+                  { text: purchaseText("Vazgeç", "Cancel"), style: "cancel" },
+                  { text: purchaseText("Ürünü kaldır", "Remove item"), style: "destructive", onPress: () => {
+                    const result = act({ type: "emergency-discard", index: page.index!, expectedID: t.id });
+                    if (result?.kind === "tap") close();
+                  } },
+                ]);
+              } : undefined}
               onProducer={() =>
                 open({ kind: "producer", index: product(t.item).producer })
               }

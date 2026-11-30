@@ -1,3 +1,4 @@
+import { getTrackingPermissionsAsync, requestTrackingPermissionsAsync, PermissionStatus } from "expo-tracking-transparency";
 import { accountStore } from "../account/auth";
 import { cloudSync } from "../account/cloudSync";
 import {
@@ -235,19 +236,27 @@ async function updateConsent(privacy = false) {
         await AdsConsent.gatherConsent();
       }
       const info = await AdsConsent.getConsentInfo();
+      let trackingSettled = true;
+      if (info.canRequestAds && !adsConfig.testAds) {
+        let permission = await getTrackingPermissionsAsync();
+        if (permission.status === PermissionStatus.UNDETERMINED && AppState.currentState === "active")
+          permission = await requestTrackingPermissionsAsync();
+        trackingSettled = permission.status !== PermissionStatus.UNDETERMINED;
+      }
+      const canRequestAds = info.canRequestAds && trackingSettled;
       publish({
-        canRequestAds: info.canRequestAds,
         privacyRequired:
           info.privacyOptionsRequirementStatus ===
           AdsConsentPrivacyOptionsRequirementStatus.REQUIRED,
       });
-      if (info.canRequestAds && !initialized) {
+      if (canRequestAds && !initialized) {
         await (await sdk()).default().setRequestConfiguration({
           testDeviceIdentifiers: adsConfig.testDeviceIDs,
         });
         await (await sdk()).default().initialize();
         initialized = true;
       }
+      publish({ canRequestAds });
     } catch {
       // No ad request on a failed update; retry remains available and gameplay continues.
       publish({ error: "consent", canRequestAds: false });
@@ -275,7 +284,10 @@ export const energyAds = {
     ) {
       liveRecoveryStarted = true;
       AppState.addEventListener("change", (state) => {
-        if (state === "active") void recoverVerifiedRewards();
+        if (state === "active") {
+          if (!snapshot.canRequestAds) void updateConsent();
+          void recoverVerifiedRewards();
+        }
         if (
           state === "background" &&
           liveIntent &&
@@ -354,6 +366,8 @@ export const energyAds = {
       publish({ error: null });
       const { RewardedAd, RewardedAdEventType, AdEventType, TestIds } =
         await sdk();
+      const trackingAllowed = !adsConfig.testAds && (await getTrackingPermissionsAsync()).granted;
+      if (revision !== consentRevision || snapshot.consentBusy || !snapshot.canRequestAds) return;
       controller.load(Crypto.randomUUID(), (events) => {
         const ad = RewardedAd.createForAdRequest(
           adsConfig.testAds
@@ -361,14 +375,15 @@ export const energyAds = {
             : target
               ? adsConfig.producerRewardedUnit!
               : adsConfig.rewardedUnit!,
-          !adsConfig.testAds && liveIntent
-            ? {
-                serverSideVerificationOptions: {
-                  userId: liveIntent.ownerID,
-                  customData: liveIntent.intentID,
-                },
-              }
-            : undefined,
+          {
+            requestNonPersonalizedAdsOnly: !trackingAllowed,
+            ...(!adsConfig.testAds && liveIntent && {
+              serverSideVerificationOptions: {
+                userId: liveIntent.ownerID,
+                customData: liveIntent.intentID,
+              },
+            }),
+          },
         );
         const unsubscribe = [
           ad.addAdEventListener(RewardedAdEventType.LOADED, events.loaded),

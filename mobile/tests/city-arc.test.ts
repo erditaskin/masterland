@@ -1,0 +1,215 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  activateOrderModel, city, cityOrderStage, cityProducers, cityRule, fresh, level,
+  orders, producerRequiredLevel, producerUnlockCost, product, transition, validateSave, type Order, type Save,
+} from "../src/game/engine";
+import { cityThresholds, generalFloor, tierRange } from "../src/game/orders/cityArc";
+
+const now = 10;
+function deliver(save: Save, order: Order) {
+  let index = 0;
+  for (const line of order.requirements)
+    for (let n = 0; n < line.quantity; n++)
+      city(save).board[index++] = { id: "test-" + ++save.serial, item: line.item_id };
+  const result = transition(save, { type: "deliver", id: order.id }, now);
+  assert.equal(result.kind, "reward", JSON.stringify({ city: save.cityID, order, owned: city(save).owned, stage: cityOrderStage(save), feedback: result.message }));
+  assert.equal(result.state.xp - save.xp, order.xp);
+  assert.equal(city(result.state).orderXp, Math.min(cityThresholds[9], (city(save).orderXp ?? 0) + order.xp));
+  return result.state;
+}
+
+test("Frostpine starts with two protected cards and P2 keeps its order after purchase", () => {
+  let save = activateOrderModel(fresh(now), false);
+  const [first] = orders(save);
+  assert.equal(first!.xp, 100);
+  assert.deepEqual(first!.requirements, [{ item_id: "frostpine-item-1-1", quantity: 1 }]);
+  save = deliver(save, first!);
+  const [second] = orders(save);
+  assert.equal(second!.xp, 100);
+  assert.equal(second!.requirements[0]!.quantity, 2);
+  assert.equal(transition(save, { type: "deliver", id: first!.id }, now).kind, "blocked");
+  save = deliver(save, second!);
+  assert.equal(cityOrderStage(save), 2);
+  const [gate] = city(save).arc!.cards;
+  assert.equal(gate!.purpose, "gate");
+  assert.equal(orders(save).length, 5);
+  const p2 = cityProducers(save)[1]!;
+  const bought = transition(save, { type: "buy", id: p2.id }, now);
+  assert.equal(bought.kind, "unlock");
+  assert.deepEqual(orders(bought.state), orders(save));
+  save = deliver(bought.state, gate!);
+  assert.ok(orders(save).some((order) => order.requirements[0]!.item_id === "frostpine-item-1-2"));
+  assert.ok(city(save).arc!.entered.includes(p2.id));
+});
+
+test("all six cities sustain 500 deliveries with mandatory gates and real catalogue tiers", () => {
+  for (const id of ["city6", "city1", "city2", "city3", "city4", "city5"]) {
+    let save = activateOrderModel(fresh(now, id), false);
+    const producers = cityProducers(save);
+    for (let i = 0; i < 500; i++) {
+      const arc = city(save).arc!;
+      const cards = arc.cards;
+      assert.equal(cards.length, arc.stage === 1 ? 1 : 5, `${id} at order ${i}, level ${arc.stage}`);
+      assert.equal(new Set(cards.map((card) => card.requirements.map((line) => line.item_id).sort().join())).size, cards.length);
+      const gate = cards.find((entry) => entry.purpose === "gate");
+      const pending = producers.find((entry) => entry.id === gate?.producerID);
+      const card = pending && producerUnlockCost(save, pending) <= save.gold
+        ? gate! : cards.find((entry) => entry.purpose !== "gate")!;
+      if (card.purpose === "gate") {
+        const producer = producers.find((entry) => entry.id === card.producerID)!;
+        assert.equal(producerRequiredLevel(save, producer), producers.indexOf(producer) + 1);
+        assert.equal(product(card.requirements[0]!.item_id).tier, 1);
+        save = transition(save, { type: "buy", id: producer.id }, now).state;
+      } else if (card.purpose !== "starter" && card.purpose !== "support") {
+        const [min, max] = tierRange(card.stage);
+        const items = card.requirements.map((line) => product(line.item_id));
+        assert(items.every((item) => item.tier >= min && item.tier <= max));
+        assert.equal(new Set(items.map((item) => item.producer)).size, items.length);
+      }
+      save = deliver(save, card);
+      assert(validateSave(JSON.parse(JSON.stringify(save))));
+    }
+    assert.equal(cityOrderStage(save), 10);
+    assert.equal(city(save).orderXp, cityThresholds[9]);
+    assert.equal(city(save).arc!.entered.length, 5);
+  }
+});
+
+test("normal save migration retains earned level and town IDs; travel preserves frozen orders", () => {
+  const legacy = fresh(now);
+  legacy.xp = 2300;
+  legacy.gold = 4000;
+  const save = activateOrderModel(legacy, true);
+  assert.equal(level(save), level(legacy));
+  assert.equal(save.xp, legacy.xp);
+  assert.equal(cityRule("city1", save)?.gold, 4000);
+  const original = orders(save);
+  const next = transition(save, { type: "travel", id: "city1" }, now).state;
+  assert.equal(next.cityID, "city1");
+  assert.equal(next.gold, 0);
+  assert.equal(cityOrderStage(next), 1);
+  const back = transition(next, { type: "travel", id: "city6" }, now).state;
+  assert.deepEqual(orders(back), original);
+  assert.equal(generalFloor(8), 10500);
+});
+
+test("using only the first box cannot fill an XP rail indefinitely", () => {
+  let save = activateOrderModel(fresh(now, "city1"), false);
+  for (let i = 0; i < 2; i++) save = deliver(save, orders(save)[0]!);
+  const p1 = cityProducers(save)[0]!;
+  const p2 = cityProducers(save)[1]!;
+  const gate = orders(save)[0]!;
+  assert.equal(transition(save, { type: "deliver", id: gate.id }, now).kind, "blocked");
+  for (let i = 0; i < 100; i++) {
+    const previous = save;
+    save = transition(save, { type: "produce", id: p1.id }, now + i).state;
+    assert.deepEqual(orders(save), orders(previous));
+  }
+  save = transition(save, { type: "buy", id: p2.id }, now).state;
+  save = deliver(save, gate);
+  for (let i = 0; i < 100; i++) {
+    const firstOnly = orders(save).find((card) => card.requirements.every((line) =>
+      p1.products.some((item) => item.id === line.item_id)));
+    if (!firstOnly) break;
+    save = deliver(save, firstOnly);
+  }
+  assert.equal(cityOrderStage(save), 2);
+  assert.ok(level(save) < 8);
+  assert.ok(orders(save).length > 0);
+  assert.ok(orders(save).filter((card) => card.xp > 0).every((card) => card.requirements.some((line) =>
+    p2.products.some((item) => item.id === line.item_id))));
+});
+
+test("a clean save can fund all five city unlocks with orders and no purchases", () => {
+  let save = activateOrderModel(fresh(now), false);
+  for (const destination of ["city1", "city2", "city3", "city4", "city5"]) {
+    const rule = cityRule(destination, save)!;
+    let completed = 0;
+    while (level(save) < rule.level || save.gold < rule.gold) {
+      const producer = cityProducers(save).find(({ id }) =>
+        city(save).arc!.cards.some((card) => card.purpose === "gate" && card.producerID === id));
+      if (producer && producerUnlockCost(save, producer) <= save.gold && !city(save).owned.includes(producer.id)) {
+        const purchase = transition(save, { type: "buy", id: producer.id }, now);
+        assert.equal(purchase.kind, "unlock");
+        save = purchase.state;
+      }
+      const card = city(save).arc!.cards.find((order) => !order.producerID || city(save).owned.includes(order.producerID));
+      assert.ok(card, destination);
+      save = deliver(save, card);
+      assert.ok(++completed < 500, destination);
+    }
+    const goldBefore = save.gold;
+    const result = transition(save, { type: "travel", id: destination }, now);
+    assert.equal(result.kind, "tap");
+    assert.equal(result.state.gold, goldBefore - rule.gold);
+    save = result.state;
+  }
+  assert.equal(Object.keys(save.cities).length, 6);
+  assert.equal(cityOrderStage(save), 1);
+});
+
+test("a resumed level-four gate keeps five cards without awarding repeatable XP", () => {
+  let save = activateOrderModel(fresh(now), false);
+  const producers = cityProducers(save);
+  const fourth = producers[3]!;
+  city(save).owned = producers.slice(0, 4).map(({ id }) => id);
+  city(save).orderXp = 2463;
+  const arc = city(save).arc!;
+  const gate = {
+    id: "city6-arc-16", stage: 4, purpose: "gate" as const, producerID: fourth.id,
+    requirements: [{ item_id: fourth.products[0]!.id, quantity: 1 }],
+    xp: 100, gold: 46, titles: [],
+  };
+  Object.assign(arc, { stage: 4, opening: 2, sequence: 16, entered: city(save).owned.slice(0, 3), cards: [gate] });
+  save = activateOrderModel(save, true);
+  assert.deepEqual(orders(save)[0], gate);
+  assert.equal(orders(save).length, 5);
+  for (let i = 0; i < 100; i++) {
+    const order = orders(save)[1]!;
+    assert.ok(order.requirements.every(({ item_id }) => product(item_id).producer !== fourth.products[0]!.producer));
+    assert.equal(order.xp, 0);
+    save = deliver(save, order);
+    assert.equal(orders(save).length, 5);
+  }
+  save = activateOrderModel(save, true);
+  assert.deepEqual(orders(save)[0], gate);
+  assert.equal(cityOrderStage(save), 4);
+  save = deliver(save, gate);
+  assert.ok(city(save).arc!.entered.includes(fourth.id));
+  assert.ok(orders(save).length > 1);
+});
+
+test("quantity-only legacy side cards are replaced with distinct products", () => {
+  let save = activateOrderModel(fresh(now), false);
+  for (let i = 0; i < 2; i++) save = deliver(save, orders(save)[0]!);
+  const arc = city(save).arc!;
+  const gate = arc.cards[0]!;
+  const side = arc.cards.find((card) => card.purpose === "support")!;
+  const obsolete = [1, 2, 3, 4].map((quantity, index) => ({
+    ...side, id: `city6-arc-old-${index}`,
+    requirements: [{ item_id: "frostpine-item-1-2", quantity }],
+  }));
+  arc.cards = [gate, ...obsolete];
+  const upgraded = activateOrderModel(save, true);
+  assert.equal(orders(upgraded).length, 5);
+  assert.deepEqual(orders(upgraded)[0], gate);
+  assert.equal(new Set(orders(upgraded).map((card) => card.requirements.map((line) => line.item_id).sort().join())).size, 5);
+  assert.equal(orders(upgraded).filter(({ xp }) => xp === 0).length, 4);
+  assert.deepEqual(orders(activateOrderModel(upgraded, true)), orders(upgraded));
+});
+
+test("the level-four progression order does not require a high-effort recipe roll", () => {
+  const save = activateOrderModel(fresh(now), false);
+  const c = city(save);
+  c.owned = cityProducers(save).slice(0, 4).map(({ id }) => id);
+  c.orderXp = 1450;
+  Object.assign(c.arc!, { stage: 4, opening: 2, entered: c.owned, cards: [] });
+  const settled = activateOrderModel(save, true);
+  const required = city(settled).arc!.cards.find(({ purpose }) => purpose === "variety");
+  assert.ok(required);
+  const effort = required.requirements.reduce((sum, { item_id, quantity }) =>
+    sum + quantity * 2 ** (product(item_id).tier - 1), 0);
+  assert.ok(effort <= 6);
+  assert.equal(orders(settled).length, 5);
+});

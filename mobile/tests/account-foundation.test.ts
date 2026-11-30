@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { resolveAccountConfig } from "../src/account/config";
 import { oauthCode } from "../src/account/oauthReturn";
 import { createSecureSessionStorage } from "../src/account/secureStorage";
-import { chooseLanguage, contentText, languageStore } from "../src/i18n/locale";
+import { chooseStorefrontLanguage, contentText, languageStore } from "../src/i18n/locale";
 import { producers, product, fresh, city } from "../src/game/engine";
 import english from "../../data/locales/en.json";
 import reference from "../../data/content-reference.json";
@@ -124,7 +124,7 @@ test("every existing content key has an English translation", () => {
     assert(Object.hasOwn(english, key.replace(/_tr$/, "")), key);
 });
 test("language changes resolve existing product objects without changing save identities", () => {
-  const save = fresh(1),
+  const save = fresh(1, "city1"),
     before = JSON.stringify(save),
     p = producers[0]!;
   languageStore.set("en");
@@ -139,12 +139,6 @@ test("language changes resolve existing product objects without changing save id
   assert.equal(JSON.stringify(save), before);
   assert.equal(city(save).board.length, 63);
 });
-test("language selection respects saved choice and normalizes device locales", () => {
-  assert.equal(chooseLanguage("en", ["tr-TR"]), "en");
-  assert.equal(chooseLanguage(null, ["tr_TR"]), "tr");
-  assert.equal(chooseLanguage(null, ["de-DE"]), "en");
-});
-
 test("cloud snapshots reject another owner, future schema and corrupted inventory", async () => {
   const { readCloudRow, readWriteResult } =
     await import("../src/account/cloudProtocol");
@@ -152,7 +146,7 @@ test("cloud snapshots reject another owner, future schema and corrupted inventor
     user_id: "player-1",
     schema_version: 1,
     revision: 2,
-    payload: fresh(1),
+    payload: fresh(1, "city1"),
     updated_at: "2026-11-16T10:00:00Z",
   };
   assert.equal(readCloudRow(row, "player-1").revision, 2);
@@ -231,4 +225,12 @@ test("atlas achievement ranks and city labels have complete Turkish and English 
   assert.equal(earnedAchievementsLabel(2, "en"), "2 achievements earned");
   assert.equal(displayText("✓ Alındı", "en"), "✓ Claimed");
   assert.equal(displayText("Tümü ⌄", "en"), "All ⌄");
+});
+
+test("default language follows the storefront and preserves manual choices", () => {
+  assert.equal(chooseStorefrontLanguage(null, "TUR", "US"), "tr");
+  assert.equal(chooseStorefrontLanguage(null, "DEU", "TR"), "en");
+  assert.equal(chooseStorefrontLanguage("en", "TUR", "TR"), "en");
+  assert.equal(chooseStorefrontLanguage(null, null, "TR"), "tr");
+  assert.equal(chooseStorefrontLanguage(null, null, null), "en");
 });
