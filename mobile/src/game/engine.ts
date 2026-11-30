@@ -638,7 +638,7 @@ export type Action =
   | { type: "energy-capacity" }
   | { type: "producer-refill"; id: string }
   | {
-      type: "test-ad-reward";
+      type: "test-ad-reward" | "verified-ad-reward";
       receipt: string;
       producerID?: string;
       cityID?: string;
@@ -1426,6 +1426,22 @@ export function transition(
         xp: 0,
       });
       return done("reward", message("StoreKit test paketi alındı.", "StoreKit test pack received."));
+    }
+    case "verified-ad-reward": {
+      if (s.testOnly || !/^[0-9a-f-]{36}$/i.test(action.receipt))
+        return blocked(message("Geçersiz reklam ödülü.", "Invalid ad reward."));
+      const transaction = "ad:" + action.receipt;
+      if (s.transactions!.includes(transaction)) return done("none", "");
+      if (action.producerID) {
+        const target = action.cityID ? s.cities[action.cityID] : null;
+        if (!target?.owned.includes(action.producerID))
+          return blocked(message("Üretici bulunamadı.", "Producer not found."));
+        target.batches[action.producerID] = { remaining: productionBatchSize, readyAt: 0 };
+      } else {
+        grantEnergy(s, 0, 25, now);
+      }
+      s.transactions!.push(transaction);
+      return done("reward", "");
     }
     case "test-ad-reward": {
       if (!testModeEnabled) return blocked(message("Test modu kapalı.", "Test mode is disabled."));

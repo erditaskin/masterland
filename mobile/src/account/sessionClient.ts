@@ -101,7 +101,7 @@ export function createAccountClient(deps: {
     const pinned = options.anonymous ? null : session;
     if (options.ownerID && pinned?.user.id !== options.ownerID)
       throw Error("Account changed");
-    const device = ["/v1/bootstrap", "/v1/auth/guest", "/v1/auth/me", "/v1/auth/apple", "/v1/auth/oauth/exchange"].includes(path)
+    const device = (path.startsWith("/v1/rewards/device") || ["/v1/bootstrap", "/v1/auth/guest", "/v1/auth/me", "/v1/auth/apple", "/v1/auth/oauth/exchange", "/v1/rewards/prepare"].includes(path))
       ? await deps.device?.()
       : null;
     const progressGeneration = deps.progressGeneration?.();

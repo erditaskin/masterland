@@ -29,8 +29,9 @@ export function EnergyGiftView({
 }) {
   const offer = purchase?.offer;
   const offset = purchase ? 170 : 0;
+  const feedbackOffset = message ? 145 : 0;
   return (
-    <DesignContent end={(message ? 2580 : 2300) + offset}>
+    <DesignContent end={2300 + offset + feedbackOffset}>
       <ChromeSprite index={5} rect={[372, 760, 462, 462]} />
       <DesignText rect={[90, 1250, 1026, 156]} size={100} bold align="center">
         +25 enerji
@@ -49,9 +50,14 @@ export function EnergyGiftView({
         testID="watchEnergyAd"
         onPress={onWatch}
       />
+      {message && (
+        <DesignText rect={[110, 1910, 986, 132]} size={38} align="center">
+          {message}
+        </DesignText>
+      )}
       {purchase && offer && (
         <AppButton
-          designRect={[90, 1940, 1026, 132]}
+          designRect={[90, 1940 + feedbackOffset, 1026, 132]}
           text={tx(
             `${offer.gems} elmas · +${offer.energy} enerji`,
             `${offer.gems} gems · +${offer.energy} energy`,
@@ -63,27 +69,18 @@ export function EnergyGiftView({
         />
       )}
       <AppButton
-        designRect={[240, 1940 + offset, 726, 132]}
+        designRect={[240, 1940 + offset + feedbackOffset, 726, 132]}
         text="Vazgeç"
         tone="secondary"
         onPress={onCancel}
       />
       <DesignText
-        rect={[110, 2160 + offset, 986, 110]}
+        rect={[110, 2160 + offset + feedbackOffset, 986, 110]}
         size={37}
         align="center"
       >
         Reklam tamamlanmadan ödül verilmez.
       </DesignText>
-      {message && (
-        <DesignText
-          rect={[110, 2320 + offset, 986, 210]}
-          size={38}
-          align="center"
-        >
-          {message}
-        </DesignText>
-      )}
     </DesignContent>
   );
 }

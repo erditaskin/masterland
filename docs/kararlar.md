@@ -884,3 +884,7 @@ Altı şehrin ortak Sezon ekranındaki ilk etkinlik Yılbaşı Panayırı / Chri
 30 Kasım 2026 — Kar yağışı, Karbasan arka planı görünen ortak sayfalarda da sürer. Köşelerdeki kar birikimi Panayır ve Biletlerim’in ortak ahşap çerçevesine özeldir. Panayır kutu yerleşimi ve ayrı alt menü korunur. Biletlerim, aktif bakiye ve geçmiş sezonlar için sade bir arşiv kullanır.
 
 30 Kasım 2026 — Onaylanan Panayır ve Biletlerim konsepti, iki ekranın içerik tasarımını belirler. Panayır tek bir tenteli tezgâh ve iki raf kullanır. Biletlerim tek parşömen defteridir. İki ekranda küçük tek bilet ikonu kullanılır. Mevcut ayrı alt menü korunur.
+
+## 30 Kasım 2026 — Ödüllü reklamlar ve bulut kaydı
+
+Enerji ve üretici reklamlarının izlenmesi ve ödülün yerel oyuna işlenmesi, bulut kaydının durumundan bağımsızdır. Bulut eşitleme oyun ilerlemesinin yedeklenmesi için ayrı çalışır. StoreKit satın almaları ayrı bir ödeme akışı olarak ele alınacaktır.

@@ -628,3 +628,7 @@ Altın M’li eski uygulama simgesi kale kapısı tasarımıyla değiştirildi. 
 30 Kasım 2026 — Panayır bilet şeridi, çift ayraçlı oyma yüzeye ve perçinli Biletlerim düğmesine geçirildi. Biletlerim panelinde parşömen defterin arkasına ince damarlı, kış motifli ceviz zemin eklendi.
 
 30 Kasım 2026 — Panayır kutu açılışı tek native animasyon zaman çizelgesine geçirildi. Enerji, elmas ve varsa sürpriz kutu sırası korundu. Açılış sırasında sahne arkasındaki kar katmanı durdurulur. Teslimat ve başarı biletleri için kazanım ve tekrar tahsilat kontrolleri genişletildi. Node 20 ile çalışan reklam ve test modu alt süreçlerinin modül yükleme biçimi düzeltildi.
+
+## 30 Kasım 2026 — Ödüllü reklam teslimi
+
+Önceki reklam akışı, reklam hazırlığı ve ödül teslimi için bulut revizyonunun eşitlenmesini bekliyordu. Kullanıcı, cihazdaki reklam denemesi bu kontrolde durunca iki sürecin bağımsız olmasını istedi. Yeni akış, AdMob tarafından doğrulanan ödülü cihaza bağlı bir makbuzla yerel oyuna işler.

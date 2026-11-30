@@ -1,10 +1,10 @@
 import { getTrackingPermissionsAsync, requestTrackingPermissionsAsync, PermissionStatus } from "expo-tracking-transparency";
 import { accountStore } from "../account/auth";
-import { cloudSync } from "../account/cloudSync";
 import {
   prepareVerifiedEnergyAd,
   cancelVerifiedEnergyAd,
   pendingVerifiedEnergyAds,
+  acknowledgeVerifiedEnergyAd,
   verifiedIntentWasRedeemed,
 } from "./verifiedEnergyRepository";
 import NetInfo from "@react-native-community/netinfo";
@@ -26,7 +26,7 @@ export const adsConfig = resolveAdsConfig({
   producerRewardedUnit:
     process.env.EXPO_PUBLIC_ADMOB_IOS_PRODUCER_REWARDED_AD_UNIT_ID,
 });
-export type RewardedAdFailure = "consent" | "offline" | "no-fill" | "ad" | "cloud" | "account";
+export type RewardedAdFailure = "consent" | "offline" | "no-fill" | "ad" | "account" | "timeout" | "prepare";
 type Snapshot = {
   enabled: boolean;
   phase: AdPhase;
@@ -79,39 +79,46 @@ let liveIntent: {
   preparedAt: number;
   target?: { cityID: string; producerID: string };
 } | null = null;
+function cancelLiveIntent() {
+  const intent = liveIntent;
+  liveIntent = null;
+  if (intent)
+    void cancelVerifiedEnergyAd(intent.ownerID, intent.intentID).catch(() => {});
+}
 let recovering: Promise<void> | null = null;
 let awaitingIntent: string | null = null;
-let checkedOwner: string | null = null;
 let liveRecoveryStarted = false;
 async function recoverVerifiedRewards(expectedIntent?: string) {
   expectedIntent ??= awaitingIntent ?? undefined;
   if (adsConfig.testAds || !adsConfig.productionRewardsEnabled || recovering)
     return recovering;
   const owner = accountStore.get().user?.id;
-  if (
-    !owner ||
-    cloudSync.get().ownerID !== owner ||
-    cloudSync.get().phase !== "synced"
-  )
-    return;
+  if (!owner) return;
   recovering = (async () => {
     const pending = await pendingVerifiedEnergyAds(owner);
-    for (const intentID of pending) {
+    let unapplied = false;
+    for (const { intentID, target } of pending) {
       if (accountStore.get().user?.id !== owner) return;
-      await cloudSync.redeem(intentID);
-      if (cloudSync.get().phase !== "synced") break;
+      const local = gameStore.get();
+      const result = local.ready && !local.review
+        ? gameStore.dispatch({ type: "verified-ad-reward", receipt: intentID, ...target })
+        : null;
+      if (!result || result.kind === "blocked") {
+        unapplied = true;
+        continue;
+      }
+      await gameStore.flush();
+      if (accountStore.get().user?.id !== owner) return;
+      await acknowledgeVerifiedEnergyAd(owner, intentID);
     }
-    if (accountStore.get().user?.id === owner)
-      publish({
-        rewardPending:
-          cloudSync.get().phase !== "synced" ||
-          (await pendingVerifiedEnergyAds(owner)).length > 0 ||
-          (Boolean(expectedIntent) &&
-            !(await verifiedIntentWasRedeemed(owner, expectedIntent!))),
-      });
+    const confirmed = expectedIntent
+      ? await verifiedIntentWasRedeemed(owner, expectedIntent)
+      : false;
+    if (accountStore.get().user?.id !== owner) return;
+    publish({ rewardPending: unapplied || (Boolean(expectedIntent) && !confirmed) });
   })()
     .catch(() => {
-      if (accountStore.get().user?.id === owner)
+      if (expectedIntent && accountStore.get().user?.id === owner)
         publish({ rewardPending: true });
     })
     .finally(() => {
@@ -127,21 +134,9 @@ accountStore.subscribe(() => {
     observedOwner = owner;
     liveIntent = null;
     awaitingIntent = null;
-    checkedOwner = null;
     consentRevision++;
     controller.reset();
     publish({ dailyUsed: 0, rewardPending: false, needsAccount: !owner });
-  }
-});
-cloudSync.subscribe(() => {
-  const cloud = cloudSync.get();
-  if (
-    cloud.phase === "synced" &&
-    cloud.ownerID &&
-    (snapshot.rewardPending || checkedOwner !== cloud.ownerID)
-  ) {
-    checkedOwner = cloud.ownerID;
-    void recoverVerifiedRewards();
   }
 });
 const controller = new EnergyAdController(
@@ -152,12 +147,8 @@ const controller = new EnergyAdController(
       liveIntent &&
       ((phase === "closed" && previous === "showing") || phase === "error")
     ) {
-      const cancelled = liveIntent;
-      liveIntent = null;
       // Best effort when offline; the server reservation also expires automatically.
-      void cancelVerifiedEnergyAd(cancelled.ownerID, cancelled.intentID).catch(
-        () => {},
-      );
+      cancelLiveIntent();
     }
     publish({ phase, ...(phase === "error" ? { error: snapshot.error ?? "ad" } : {}) });
   },
@@ -178,12 +169,8 @@ const controller = new EnergyAdController(
         if (accountStore.get().user?.id !== intent.ownerID) return;
         await recoverVerifiedRewards(intent.intentID);
         if (
-          cloudSync.get().phase === "synced" &&
-          cloudSync.get().ownerID === intent.ownerID &&
-          (await verifiedIntentWasRedeemed(intent.ownerID, intent.intentID)) &&
-          accountStore.get().user?.id === intent.ownerID &&
-          cloudSync.get().ownerID === intent.ownerID &&
-          cloudSync.get().phase === "synced"
+          (await verifiedIntentWasRedeemed(intent.ownerID, intent.intentID).catch(() => false)) &&
+          accountStore.get().user?.id === intent.ownerID
         ) {
           awaitingIntent = null;
           publish({
@@ -236,14 +223,9 @@ async function updateConsent(privacy = false) {
         await AdsConsent.gatherConsent();
       }
       const info = await AdsConsent.getConsentInfo();
-      let trackingSettled = true;
-      if (info.canRequestAds && !adsConfig.testAds) {
-        let permission = await getTrackingPermissionsAsync();
-        if (permission.status === PermissionStatus.UNDETERMINED && AppState.currentState === "active")
-          permission = await requestTrackingPermissionsAsync();
-        trackingSettled = permission.status !== PermissionStatus.UNDETERMINED;
-      }
-      const canRequestAds = info.canRequestAds && trackingSettled;
+      // UMP decides whether an ad request is allowed. Without ATT authorization,
+      // the request below remains non-personalized.
+      const canRequestAds = info.canRequestAds;
       publish({
         privacyRequired:
           info.privacyOptionsRequirementStatus ===
@@ -327,25 +309,22 @@ export const energyAds = {
       const revision = consentRevision;
       if (!adsConfig.testAds) {
         const owner = accountStore.get().user?.id;
-        if (
-          !owner ||
-          cloudSync.get().ownerID !== owner ||
-          cloudSync.get().phase !== "synced"
-        ) {
-          publish({ needsAccount: !owner, error: "ad" });
+        if (!owner) {
+          publish({ needsAccount: true, error: "account" });
           return;
         }
         if (target && !adsConfig.producerRewardedUnit) return;
-        await cloudSync.sync();
-        if (cloudSync.get().phase !== "synced") return;
-        const intent = await prepareVerifiedEnergyAd(owner, target);
+        const intent = await prepareVerifiedEnergyAd(owner, target).catch(() => {
+          publish({ error: "prepare" });
+          return null;
+        });
+        if (!intent) return;
         publish({ dailyUsed: intent.used });
-        if (
-          intent.kind !== "ready" ||
-          revision !== consentRevision ||
-          accountStore.get().user?.id !== owner
-        )
+        if (intent.kind !== "ready") return;
+        if (revision !== consentRevision || accountStore.get().user?.id !== owner) {
+          void cancelVerifiedEnergyAd(owner, intent.intentID).catch(() => {});
           return;
+        }
         liveIntent = {
           ownerID: owner,
           intentID: intent.intentID,
@@ -366,7 +345,8 @@ export const energyAds = {
       publish({ error: null });
       const { RewardedAd, RewardedAdEventType, AdEventType, TestIds } =
         await sdk();
-      const trackingAllowed = !adsConfig.testAds && (await getTrackingPermissionsAsync()).granted;
+      const trackingAllowed = !adsConfig.testAds &&
+        await getTrackingPermissionsAsync().then((permission) => permission.granted, () => false);
       if (revision !== consentRevision || snapshot.consentBusy || !snapshot.canRequestAds) return;
       controller.load(Crypto.randomUUID(), (events) => {
         const ad = RewardedAd.createForAdRequest(
@@ -419,6 +399,8 @@ export const energyAds = {
   },
   watch: (target?: { producerID: string; cityID: string }) => {
     if (watchJob) return watchJob;
+    let attempted = false;
+    let shown = false;
     watchJob = (async () => {
       if (["showing", "earned"].includes(snapshot.phase) || !snapshot.enabled)
         return false;
@@ -430,14 +412,19 @@ export const energyAds = {
       if (
         !adsConfig.testAds &&
         JSON.stringify(liveIntent?.target) !== JSON.stringify(target)
-      )
+      ) {
+        cancelLiveIntent();
         controller.reset();
+      }
       if (
         !adsConfig.testAds &&
         liveIntent &&
         Date.now() - liveIntent.preparedAt >= 14 * 60 * 1000
-      )
+      ) {
+        cancelLiveIntent();
         controller.reset();
+      }
+      attempted = true;
       publish({ requesting: true, error: null });
       if (!(await connected())) {
         publish({ error: "offline" });
@@ -448,20 +435,14 @@ export const energyAds = {
         publish({ error: "consent" });
         return false;
       }
+      if (!adsConfig.testAds && AppState.currentState === "active") {
+        const permission = await getTrackingPermissionsAsync().catch(() => null);
+        if (permission?.status === PermissionStatus.UNDETERMINED && permission.canAskAgain !== false)
+          await requestTrackingPermissionsAsync().catch(() => {});
+      }
       if (!adsConfig.testAds) {
-        if (!(await accountStore.ensureGuest())) {
+        if (!accountStore.get().user && !(await accountStore.ensureGuest())) {
           publish({ error: "account" });
-          return false;
-        }
-        const owner = accountStore.get().user?.id;
-        if (!owner) {
-          publish({ error: "account" });
-          return false;
-        }
-        if (cloudSync.get().ownerID !== owner) await cloudSync.connect(owner);
-        else if (cloudSync.get().phase !== "synced") await cloudSync.retry();
-        if (cloudSync.get().phase !== "synced") {
-          publish({ error: "cloud" });
           return false;
         }
       }
@@ -484,6 +465,7 @@ export const energyAds = {
           };
           const timer = setTimeout(() => {
             stop();
+            publish({ error: "timeout" });
             reject(Error("Ad timeout"));
           }, 20000);
           listeners.add(check);
@@ -492,7 +474,8 @@ export const energyAds = {
       if (snapshot.phase !== "ready") return false;
       publish({ rewardOutcome: null });
       rewardTarget = target;
-      return await energyAds.show();
+      shown = await energyAds.show();
+      return shown;
     })()
       .catch(() => {
         if (!snapshot.error) publish({ error: "ad" });
@@ -500,6 +483,11 @@ export const energyAds = {
       })
       .finally(() => {
         watchJob = null;
+        if (attempted && !shown) {
+          cancelLiveIntent();
+          controller.reset();
+          if (!snapshot.error && snapshot.dailyUsed < 4) publish({ error: "ad" });
+        }
         publish({ requesting: false });
       });
     return watchJob;

@@ -17,10 +17,12 @@ function fixture(
     flush?: () => Promise<void>;
     localSyncFailure?: boolean;
     loadError?: { code: string };
+    showError?: boolean;
   } = {},
 ) {
   let user: { id: string } | null = { id: owner };
-  let cloudPhase = "synced";
+  let diskUnavailable = options.localSyncFailure ?? false;
+  let applied = false;
   let verified = options.verified ?? true,
     redeemed = false,
     credits = 0,
@@ -30,8 +32,7 @@ function fixture(
     privacyForms = 0;
   let trackingStatus = options.trackingChoice ? "undetermined" : "granted";
   const privacySteps: string[] = [];
-  const accountListeners = new Set<() => void>(),
-    cloudListeners = new Set<() => void>();
+  const accountListeners = new Set<() => void>();
   const events = new Map<string, (error?: { code: string }) => void>();
   let appStateChanged: ((state: string) => void) | undefined;
   let request: { unit: string; options: any } | null = null;
@@ -73,6 +74,7 @@ function fixture(
           },
           show: async () => {
             shows++;
+            if (options.showError) throw Error("Ad could not present");
           },
           destroy: () => {},
         };
@@ -90,27 +92,6 @@ function fixture(
         },
       },
     },
-    "../account/cloudSync": {
-      cloudSync: {
-        get: () => ({ phase: cloudPhase, ownerID: user?.id }),
-        subscribe: (listener: () => void) => {
-          cloudListeners.add(listener);
-          return () => cloudListeners.delete(listener);
-        },
-        connect: async () => {
-          throw Error("Already synced owner must not reconnect");
-        },
-        retry: async () => {},
-        sync: async () => {},
-        redeem: async () => {
-          if (verified && !redeemed) {
-            redeemed = true;
-            credits++;
-            if (options.localSyncFailure) cloudPhase = "pending";
-          }
-        },
-      },
-    },
     "./verifiedEnergyRepository": {
       cancelVerifiedEnergyAd: async () => {
         cancellations++;
@@ -122,7 +103,11 @@ function fixture(
         amount: target ? 1 : 25,
       }),
       pendingVerifiedEnergyAds: async () =>
-        verified && !redeemed ? [intent] : [],
+        verified && !redeemed ? [{ intentID: intent }] : [],
+      acknowledgeVerifiedEnergyAd: async () => {
+        assert(applied);
+        redeemed = true;
+      },
       verifiedIntentWasRedeemed: async () => redeemed,
     },
     "@react-native-community/netinfo": {
@@ -154,14 +139,24 @@ function fixture(
     },
     "../state/store": {
       gameStore: {
-        get: () => ({ save: {} }),
-        dispatch: () => {
+        get: () => ({ ready: true, review: false, save: {} }),
+        dispatch: (action: { type: string; receipt: string }) => {
+          if (action.type === "verified-ad-reward") {
+            assert(verified);
+            assert.equal(action.receipt, intent);
+            if (applied) return { kind: "none" };
+            applied = true;
+            credits++;
+            return { kind: "reward" };
+          }
           if (!options.testAds || !options.testMode)
             throw Error("Live SDK callback cannot self-credit");
           credits++;
           return { kind: "reward" };
         },
-        flush: options.flush ?? (async () => {}),
+        flush: options.flush ?? (async () => {
+          if (diskUnavailable) throw Error("Disk unavailable");
+        }),
       },
     },
     "../game/testMode": { testModeEnabled: options.testMode ?? false },
@@ -197,13 +192,13 @@ function fixture(
     privacySteps: () => privacySteps,
     background: () => appStateChanged?.("background"),
     event: (event: string) => events.get(event)?.(),
-    resync: () => {
-      cloudPhase = "synced";
-      cloudListeners.forEach((listener) => listener());
+    restoreDisk: () => {
+      diskUnavailable = false;
+      appStateChanged?.("active");
     },
     verified: () => {
       verified = true;
-      cloudListeners.forEach((listener) => listener());
+      appStateChanged?.("active");
     },
     signOut: () => {
       user = null;
@@ -212,21 +207,35 @@ function fixture(
   };
 }
 const settle = () => new Promise((resolve) => setImmediate(resolve));
-test("ATT settles before ads initialize and refusal still allows a non-personalized ad", async () => {
-  for (const trackingChoice of ["granted", "denied"] as const) {
+test("ATT is requested on Watch and ungranted tracking uses non-personalized ads", async () => {
+  for (const trackingChoice of ["granted", "denied", "undetermined"] as const) {
     const f = fixture({ trackingChoice, verified: false });
     await f.service.start();
-    assert.deepEqual(f.privacySteps(), ["ump", "att", "initialize"]);
+    assert.deepEqual(f.privacySteps(), ["ump", "initialize"]);
     assert.equal(await f.service.watch(), true);
-    assert.equal(f.request()!.options.requestNonPersonalizedAdsOnly, trackingChoice === "denied");
+    assert.deepEqual(f.privacySteps(), ["ump", "initialize", "att"]);
+    assert.equal(f.request()!.options.requestNonPersonalizedAdsOnly, trackingChoice !== "granted");
     f.event("closed");
   }
 });
 
-test("undetermined ATT prevents initialization and ad requests", async () => {
-  const f = fixture({ trackingChoice: "undetermined", verified: false });
+test("failed presentation releases the reservation and the next tap can try again", async () => {
+  const f = fixture({ showError: true, verified: false });
   await f.service.start();
-  assert.deepEqual(f.privacySteps(), ["ump", "att"]);
+  assert.equal(await f.service.watch(), false);
+  assert.equal(f.cancellations(), 1);
+  assert.equal(f.service.get().phase, "idle");
+  assert.equal(f.service.get().error, "ad");
+  assert.equal(await f.service.watch(), false);
+  assert.equal(f.shows(), 2);
+  assert.equal(f.cancellations(), 2);
+  assert.equal(f.credits(), 0);
+});
+
+test("UMP denial blocks SDK initialization even when tracking status is unresolved", async () => {
+  const f = fixture({ consent: false, trackingChoice: "undetermined", verified: false });
+  await f.service.start();
+  assert.deepEqual(f.privacySteps(), ["ump"]);
   assert.equal(await f.service.watch(), false);
   assert.equal(f.request(), null);
 });
@@ -407,7 +416,7 @@ test("closing without earning cancels one reservation, while an earned close nev
   assert.equal(earned.credits(), 1);
 });
 
-test("a server receipt cannot announce success before the local cloud save is durable", async () => {
+test("a server receipt cannot announce success before the local save is durable", async () => {
   const f = fixture({ verified: false, localSyncFailure: true });
   await f.service.start();
   await f.service.watch();
@@ -420,7 +429,7 @@ test("a server receipt cannot announce success before the local cloud save is du
   assert.equal(f.credits(), 1);
   assert.equal(f.service.get().rewardPending, true);
   assert.equal(f.service.get().rewardOutcome, null);
-  f.resync();
+  f.restoreDisk();
   await settle();
   await settle();
   await new Promise((resolve) => setTimeout(resolve, 2100));

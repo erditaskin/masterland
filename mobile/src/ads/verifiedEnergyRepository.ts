@@ -13,6 +13,7 @@ export async function prepareVerifiedEnergyAd(
     ownerID,
     body: {
       request_id: Crypto.randomUUID(),
+      local_delivery: true,
       ...(target
         ? { target: { city_id: target.cityID, producer_id: target.producerID } }
         : {}),
@@ -39,24 +40,31 @@ export async function redeemVerifiedEnergyAd(
   });
   return readEnergyRedemption(data, intentID, save, expectedRevision);
 }
-export async function pendingVerifiedEnergyAds(
-  ownerID: string,
-): Promise<string[]> {
+export async function pendingVerifiedEnergyAds(ownerID: string) {
   if (!accountClient) throw Error("Account unavailable");
-  const data = await accountClient.request("/v1/rewards/pending", { ownerID });
+  const data = await accountClient.request("/v1/rewards/device", { ownerID });
   if (!Array.isArray(data)) throw Error("Invalid pending rewards");
   return data.map((row: unknown) => {
-    if (
-      !row ||
-      typeof row !== "object" ||
-      !("intent_id" in row) ||
-      typeof row.intent_id !== "string" ||
-      !/^[0-9a-f-]{36}$/i.test(row.intent_id)
-    )
-      throw Error("Invalid pending reward");
-    return row.intent_id;
+    if (!row || typeof row !== "object") throw Error("Invalid pending reward");
+    const { intent_id, amount, city_id, producer_id } = row as Record<string, unknown>;
+    if (typeof intent_id !== "string" || !/^[0-9a-f-]{36}$/i.test(intent_id))
+      throw Error("Invalid reward ID");
+    if (amount === 25 && city_id === null && producer_id === null)
+      return { intentID: intent_id, target: undefined };
+    if (amount === 1 && typeof city_id === "string" && typeof producer_id === "string")
+      return { intentID: intent_id, target: { cityID: city_id, producerID: producer_id } };
+    throw Error("Invalid reward target");
   });
 }
+export async function acknowledgeVerifiedEnergyAd(ownerID: string, intentID: string) {
+  if (!accountClient) throw Error("Account unavailable");
+  const data = await accountClient.request(`/v1/rewards/device/${intentID}`, {
+    method: "POST", ownerID,
+  });
+  if (!data || typeof data !== "object" || !("redeemed" in data) || data.redeemed !== true)
+    throw Error("Reward acknowledgement failed");
+}
+
 export async function verifiedIntentWasRedeemed(
   ownerID: string,
   intentID: string,

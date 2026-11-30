@@ -11,14 +11,16 @@ function adFailureMessage(error: RewardedAdFailure) {
   switch (error) {
     case "offline":
       return tx("Reklam için internet gerekiyor.", "An internet connection is required.");
-    case "cloud":
-      return tx("Ödül için bulut kaydını eşitle. Hesap bölümünden kontrol edebilirsin.", "Sync your cloud save before earning rewards. Check the account page.");
     case "consent":
       return tx("Reklam izni doğrulanamadı. Hesap ayarlarından reklam izinlerini kontrol et.", "Could not verify ad consent. Check ad privacy in Account settings.");
     case "account":
       return tx("Misafir oturumu hazırlanamadı. Biraz sonra tekrar dene.", "Could not prepare the guest session. Try again shortly.");
     case "no-fill":
       return tx("Şu anda izlenebilir reklam yok. Biraz sonra tekrar dene.", "No ads are available right now. Try again shortly.");
+    case "timeout":
+      return tx("Reklam zamanında yüklenmedi. Tekrar deneyebilirsin.", "The ad took too long to load. You can try again.");
+    case "prepare":
+      return tx("Reklam ödülü hazırlanamadı. Tekrar deneyebilirsin.", "The reward could not be prepared. You can try again.");
     default:
       return tx("Reklam hazırlanamadı. Hakkın korunuyor.", "The ad could not be prepared. No reward allowance was used.");
   }
@@ -105,7 +107,7 @@ export function EnergyAdPanel({
             : ad.error
               ? adFailureMessage(ad.error)
               : ad.rewardOutcome === "verified"
-                ? "Ödül doğrulandı ve hesabına eklendi."
+                ? "Ödül eklendi."
                 : ad.rewardOutcome === "preview"
                   ? "Test reklamı tamamlandı. Bu önizleme ödül vermez."
                   : undefined
@@ -183,8 +185,8 @@ export function EnergyAdPanel({
               )
             : ad.rewardOutcome === "verified"
               ? tx(
-                  "Ödül doğrulandı ve hesabına eklendi.",
-                  "Reward verified and added to your account.",
+                  "Ödül eklendi.",
+                  "Reward added.",
                 )
               : tx("Test ödülü uygulandı.", "Test reward applied.")}
         </Label>
