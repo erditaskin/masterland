@@ -12,15 +12,20 @@ function deliver(save: Save, order: Order) {
   for (const line of order.requirements)
     for (let n = 0; n < line.quantity; n++)
       city(save).board[index++] = { id: "test-" + ++save.serial, item: line.item_id };
+  const shownXp = orders(save).find((entry) => entry.id === order.id)!.xp;
   const result = transition(save, { type: "deliver", id: order.id }, now);
   assert.equal(result.kind, "reward", JSON.stringify({ city: save.cityID, order, owned: city(save).owned, stage: cityOrderStage(save), feedback: result.message }));
-  assert.equal(result.state.xp - save.xp, order.xp);
-  assert.equal(city(result.state).orderXp, Math.min(cityThresholds[9], (city(save).orderXp ?? 0) + order.xp));
+  assert.equal(result.state.xp - save.xp, shownXp);
+  assert.equal(city(result.state).orderXp, Math.min(cityThresholds[9], (city(save).orderXp ?? 0) + shownXp));
   return result.state;
 }
 
 test("Frostpine starts with two protected cards and P2 keeps its order after purchase", () => {
   let save = activateOrderModel(fresh(now), false);
+  assert.equal(transition(save, { type: "onboarding-finish" }, now).kind, "blocked");
+  save = transition(save, { type: "onboarding-start" }, now).state;
+  save = transition(save, { type: "produce", id: cityProducers(save)[0]!.id }, now).state;
+  assert.equal(save.onboarding, "deliver");
   const [first] = orders(save);
   assert.equal(first!.xp, 100);
   assert.deepEqual(first!.requirements, [{ item_id: "frostpine-item-1-1", quantity: 1 }]);
@@ -33,13 +38,61 @@ test("Frostpine starts with two protected cards and P2 keeps its order after pur
   assert.equal(cityOrderStage(save), 2);
   const [gate] = city(save).arc!.cards;
   assert.equal(gate!.purpose, "gate");
-  assert.equal(orders(save).length, 5);
+  assert.equal(orders(save).length, 1);
+  assert.equal(transition(save, { type: "onboarding-finish" }, now).kind, "blocked");
   const p2 = cityProducers(save)[1]!;
   const bought = transition(save, { type: "buy", id: p2.id }, now);
   assert.equal(bought.kind, "unlock");
   assert.deepEqual(orders(bought.state), orders(save));
   save = deliver(bought.state, gate!);
   assert.ok(orders(save).some((order) => order.requirements[0]!.item_id === "frostpine-item-1-2"));
+  assert.ok(city(save).arc!.entered.includes(p2.id));
+  assert.equal(save.onboarding, "merge");
+  const snowball = cityProducers(save)[0]!.products[0]!.id;
+  city(save).board[0] = { id: "tutorial-snowball-a", item: snowball };
+  city(save).board[1] = { id: "tutorial-snowball-b", item: snowball };
+  const merged = transition(save, { type: "move", from: 0, to: 1 }, now);
+  assert.equal(merged.kind, "merge");
+  const mergeOrder = orders(merged.state).find((order) =>
+    order.requirements.length === 1 && order.requirements[0]!.item_id === "frostpine-item-1-2")!;
+  const completed = deliver(merged.state, mergeOrder);
+  assert.equal(completed.onboarding, "energy");
+  assert.equal(transition(completed, { type: "onboarding-finish" }, now).state.onboarding, "done");
+});
+
+test("an older skipped Frostpine save receives the second producer without spending or duplicating progress", () => {
+  let save = activateOrderModel(fresh(now), false);
+  for (let i = 0; i < 2; i++) save = deliver(save, orders(save)[0]!);
+  save.onboarding = "done";
+  save.gold = 0;
+  const gate = orders(save)[0]!;
+  const p2 = cityProducers(save)[1]!;
+  const loaded = activateOrderModel(JSON.parse(JSON.stringify(save)), true);
+  assert.equal(loaded.onboarding, "done");
+  assert.equal(loaded.gold, save.gold);
+  assert.equal(loaded.xp, save.xp);
+  assert.equal(city(loaded).orderXp, city(save).orderXp);
+  assert.deepEqual(loaded.deliveryProgress, save.deliveryProgress);
+  assert.deepEqual(city(loaded).board, city(save).board);
+  assert.ok(!city(save).owned.includes(p2.id));
+  assert.ok(city(loaded).owned.includes(p2.id));
+  assert.ok(city(loaded).arc!.entered.includes(p2.id));
+  assert.ok(city(loaded).opened.includes(p2.products[0]!.id));
+  assert.ok(!orders(loaded).some((order) => order.id === gate.id));
+  assert.equal(transition(loaded, { type: "produce", id: p2.id }, now).kind, "produce");
+  assert.deepEqual(activateOrderModel(loaded, true), loaded);
+  assert.ok(validateSave(JSON.parse(JSON.stringify(loaded))));
+});
+
+test("an older skipped Frostpine save below level two receives the second producer at the gate", () => {
+  let save = activateOrderModel(fresh(now), false);
+  save.onboarding = "done";
+  const p2 = cityProducers(save)[1]!;
+  save = deliver(save, orders(save)[0]!);
+  assert.ok(!city(save).owned.includes(p2.id));
+  save = deliver(save, orders(save)[0]!);
+  assert.equal(cityOrderStage(save), 2);
+  assert.ok(city(save).owned.includes(p2.id));
   assert.ok(city(save).arc!.entered.includes(p2.id));
 });
 
@@ -50,7 +103,7 @@ test("all six cities sustain 500 deliveries with mandatory gates and real catalo
     for (let i = 0; i < 500; i++) {
       const arc = city(save).arc!;
       const cards = arc.cards;
-      assert.equal(cards.length, arc.stage === 1 ? 1 : 5, `${id} at order ${i}, level ${arc.stage}`);
+      assert.equal(cards.length, arc.stage === 1 || (id === "city6" && arc.stage === 2 && !arc.entered.includes(producers[1]!.id)) ? 1 : 5, `${id} at order ${i}, level ${arc.stage}`);
       assert.equal(new Set(cards.map((card) => card.requirements.map((line) => line.item_id).sort().join())).size, cards.length);
       const gate = cards.find((entry) => entry.purpose === "gate");
       const pending = producers.find((entry) => entry.id === gate?.producerID);
@@ -183,6 +236,7 @@ test("a resumed level-four gate keeps five cards without awarding repeatable XP"
 test("quantity-only legacy side cards are replaced with distinct products", () => {
   let save = activateOrderModel(fresh(now), false);
   for (let i = 0; i < 2; i++) save = deliver(save, orders(save)[0]!);
+  save = activateOrderModel({ ...save, gold: 0 }, true);
   const arc = city(save).arc!;
   const gate = arc.cards[0]!;
   const side = arc.cards.find((card) => card.purpose === "support")!;
@@ -212,4 +266,24 @@ test("the level-four progression order does not require a high-effort recipe rol
     sum + quantity * 2 ** (product(item_id).tier - 1), 0);
   assert.ok(effort <= 6);
   assert.equal(orders(settled).length, 5);
+});
+
+test("new-game boosts pay the displayed XP once and preserve established progress", () => {
+  for (const [id, expected] of [["city6", 200], ["city1", 160], ["city2", 130], ["city3", 100]] as const) {
+    let save = activateOrderModel(fresh(now, id), false);
+    save.xp = 5000;
+    const town = city(save);
+    town.orderXp = 200;
+    const card = { id: "verified-boost", purpose: "normal" as const, stage: 2, xp: 100, gold: 50, titles: [],
+      requirements: [{ item_id: cityProducers(save)[0]!.products[1]!.id, quantity: 1 }] };
+    Object.assign(town.arc!, { stage: 2, opening: 2, cards: [card] });
+    save = JSON.parse(JSON.stringify(save));
+    assert.equal(orders(save)[0]!.xp, expected);
+    assert.equal(city(save).arc!.cards[0]!.xp, 100);
+    const earned = deliver(save, card);
+    assert.equal(earned.xp, 5000 + expected);
+    assert.equal(city(earned).orderXp, 200 + expected);
+    assert.equal(earned.gold, save.gold + 50);
+    assert.equal(transition(earned, { type: "deliver", id: card.id }, now).kind, "blocked");
+  }
 });

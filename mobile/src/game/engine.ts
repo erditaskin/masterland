@@ -155,6 +155,14 @@ export const cityIntro = (s: Save) =>
 export const cityProducers = (s: Save) =>
   producerCatalog.filter((p) => p.cityID === s.cityID);
 export const cityRules = reference.city_economy;
+const newGameBoost = [100, 60, 30] as const;
+export function newGameXpBoost(s: Save): number {
+  if (s.orderModelVersion !== 1 || process.env.EXPO_PUBLIC_NEW_GAME_XP_BOOST === "false") return 0;
+  return newGameBoost[cityRules.findIndex((rule) => rule.id === s.cityID)] ?? 0;
+}
+function boostedXp(xp: number, percent: number) {
+  return xp + Math.round(xp * percent / 100);
+}
 const arcUnlocks = [[1, 0], [8, 4000], [15, 10500], [24, 19000], [33, 30000], [42, 43000]] as const;
 export const cityRule = (id: string, save?: Save) => {
   const index = cityRules.findIndex((rule) => rule.id === id);
@@ -223,6 +231,7 @@ export interface Save {
   testOnly?: boolean;
   onboarding?: "welcome" | "produce" | "merge" | "deliver" | "energy" | "done";
   welcomeEnergy?: "available" | "pending" | "claimed";
+  christmasEnergy?: "pending" | "claimed";
   powerHintSeen?: boolean;
   cityInvitations?: string[];
   xp: number;
@@ -396,6 +405,12 @@ export const producerAccessLevel = (s: Save) =>
 export const producerRequiredLevel = (s: Save, producer: Producer) =>
   s.orderModelVersion === 1 ? cityProducers(s).findIndex((entry) => entry.id === producer.id) + 1 : producer.level;
 
+export function canFinishOnboarding(s: Save): boolean {
+  const second = cityProducers(s)[1];
+  return s.cityID !== startingCityID || s.orderModelVersion !== 1 ||
+    Boolean(second && city(s).arc?.entered.includes(second.id));
+}
+
 export function producerUnlockCost(s: Save, producer: Producer) {
   const arc = city(s).arc;
   const hasGate = arc?.cards.some((card) => card.purpose === "gate" && card.producerID === producer.id);
@@ -516,9 +531,15 @@ export function orders(s: Save): Order[] {
   const c = city(s);
   if (c.arc) {
     const round = s.warmUp;
-    return round?.cityID === s.cityID && round.cards.length
+    const cards = round?.cityID === s.cityID && round.cards.length
       ? [...c.arc.cards, ...round.cards.slice(0, 2)]
       : c.arc.cards;
+    const percent = newGameXpBoost(s);
+    return percent ? cards.map((card) =>
+      card.warmUp || ("purpose" in card && (card.purpose === "normal" || card.purpose === "variety"))
+        ? { ...card, xp: boostedXp(card.xp, percent) }
+        : card,
+    ) : cards;
   }
   const [tierFloor, tierMax] = cityOrderTierRange(s);
   const result = [...(c.fixedOrders ?? [])];
@@ -632,7 +653,7 @@ export function needsEmergencyBoardSpace(s: Save): boolean {
 }
 
 export type Action =
-  | { type: "onboarding-start" | "onboarding-replay" | "onboarding-finish" | "welcome-energy" | "power-hint-seen" }
+  | { type: "onboarding-start" | "onboarding-replay" | "onboarding-finish" | "welcome-energy" | "christmas-energy" | "power-hint-seen" }
   | { type: "produce"; id: string }
   | { type: "power"; id: string; mode: number }
   | { type: "energy-capacity" }
@@ -1107,13 +1128,37 @@ export function activateSeason(save: Save, seed: () => string): Save {
   return { ...save, season, cities };
 }
 
+// Older clients allowed players to mark the Frostpine tour done before the first producer gate.
+function repairSkippedFrostpineGate(save: Save) {
+  const town = save.cities[startingCityID];
+  const arc = town?.arc;
+  if (save.onboarding !== "done" || !arc || arc.stage < 2) return;
+  const producers = cityProducers({ ...save, cityID: startingCityID });
+  const second = producers[1];
+  if (!second || town.owned.includes(second.id) || arc.entered.includes(second.id)) return;
+  const firstItem = second.products[0]!;
+  const repairedArc = {
+    ...arc,
+    entered: [...arc.entered, second.id],
+    cards: arc.cards.filter((card) => card.purpose !== "gate" || card.producerID !== second.id),
+  };
+  save.cities[startingCityID] = {
+    ...town,
+    owned: [...town.owned, second.id],
+    opened: [...new Set([...town.opened, firstItem.id])],
+    arc: repairedArc,
+  };
+  settleArc(repairedArc, startingCityID, producers, cityOrderXp(town), save.gold);
+}
+
 export function activateOrderModel(save: Save, preserve: boolean): Save {
   if (save.orderModelVersion === 1) {
     const current = city(save);
     if (!current.arc) return save;
     const next = copySave(save);
     const arc = city(next).arc!;
-    settleArc(arc, next.cityID, cityProducers(next), cityOrderXp(current));
+    settleArc(arc, next.cityID, cityProducers(next), cityOrderXp(current), next.gold);
+    if (preserve) repairSkippedFrostpineGate(next);
     return next;
   }
   const upgraded = { ...save, orderModelVersion: 1 as const, cities: { ...save.cities } };
@@ -1152,7 +1197,7 @@ export function activateOrderModel(save: Save, preserve: boolean): Save {
       }).slice(0, 4).map((order) => ({ ...order, stage: 0, purpose: "normal" }));
     }
     upgraded.cities[id] = { ...previous, arc, orderXp };
-    settleArc(arc, id, producers, orderXp);
+    settleArc(arc, id, producers, orderXp, upgraded.gold);
   }
   upgraded.cityInvitations = save.cityInvitations?.filter((id) => {
     const rule = cityRule(id, upgraded);
@@ -1161,6 +1206,7 @@ export function activateOrderModel(save: Save, preserve: boolean): Save {
   upgraded.rewardQueue = save.rewardQueue?.filter((notice) =>
     !notice.cityID || upgraded.cityInvitations?.includes(notice.cityID));
   if (preserve && upgraded.cities[save.cityID]?.arc?.opening === 2) upgraded.onboarding = "done";
+  if (preserve && save.onboarding === "done") repairSkippedFrostpineGate(upgraded);
   return upgraded;
 }
 
@@ -1257,7 +1303,9 @@ export function transition(
       });
     }
     if (city(s).arc && (action.type === "deliver" || action.type === "travel" || action.type === "buy"))
-      settleArc(city(s).arc!, s.cityID, cityProducers(s), cityOrderXp(city(s)));
+      settleArc(city(s).arc!, s.cityID, cityProducers(s), cityOrderXp(city(s)), s.gold);
+    if (action.type === "deliver" && s.cityID === startingCityID)
+      repairSkippedFrostpineGate(s);
     if ((kind === "produce" || kind === "merge") && c.arc && c.arc.stage >= 3 &&
         c.arc.opening >= 2 && (!s.onboarding || s.onboarding === "done") &&
         (!s.warmUp || now - s.warmUp.openedAt >= warmUpIntervalMs)) {
@@ -1339,7 +1387,7 @@ export function transition(
       s.onboarding = "produce";
       return done("none", "");
     case "onboarding-finish":
-      if (!s.onboarding || s.onboarding === "done") return blocked("");
+      if (!s.onboarding || s.onboarding === "done" || !canFinishOnboarding(s)) return blocked("");
       s.onboarding = "done";
       return done("none", "");
     case "welcome-energy":
@@ -1347,6 +1395,11 @@ export function transition(
       s.welcomeEnergy = "claimed";
       grantEnergy(s, 0, 100, now);
       return done("reward", message("+100 enerji", "+100 energy"));
+    case "christmas-energy":
+      if (s.welcomeEnergy !== "claimed" || s.christmasEnergy !== "pending") return blocked("");
+      s.christmasEnergy = "claimed";
+      grantEnergy(s, 0, 100, now);
+      return done("reward", message("Yılbaşı hediyesi: +100 enerji", "Christmas gift: +100 energy"));
     case "power-hint-seen":
       if (s.powerHintSeen) return blocked("");
       s.powerHintSeen = true;
@@ -1512,8 +1565,11 @@ export function transition(
       if (s.stamina < plan.cost) return blocked(message("Dayanıklılık yenileniyor.", "Not enough energy. It’s recharging."));
       if (s.stamina >= 100) s.energyAt = now;
       s.stamina -= plan.cost;
-      if (s.stamina === 0 && s.welcomeEnergy === "available")
-        s.welcomeEnergy = "pending";
+      if (s.stamina === 0) {
+        if (s.welcomeEnergy === "available") s.welcomeEnergy = "pending";
+        if (s.welcomeEnergy === "claimed" && !s.christmasEnergy)
+          s.christmasEnergy = "pending";
+      }
       if (s.onboarding === "produce" && (s.cityID === "city1" || s.cityID === startingCityID))
         s.onboarding = c.arc ? "deliver" : "merge";
       const item = plan.product.id;
@@ -1662,8 +1718,9 @@ export function transition(
         return done("reward", message(`+${o.gold} altın  ·  +${o.xp} XP`, `+${o.gold} gold  ·  +${o.xp} XP`));
       }
       let tickets = 0;
+      const arcCard = c.arc?.cards.find((card) => card.id === o.id);
       if (c.arc) {
-        const card = c.arc.cards.find((entry) => entry.id === o.id)!;
+        const card = arcCard!;
         if (s.season && (card.purpose === "normal" || card.purpose === "variety") && o.xp > 0) {
           const items = o.requirements.map(({ item_id }) => product(item_id));
           const groups = new Set(items.map((item) => item.producer)).size;
@@ -1691,15 +1748,17 @@ export function transition(
         delete c.producerOrderItem;
       }
       retainOrders(c, s.cityID, currentOrders, o.id);
-      s.deliveryProgress = recordDelivery(
-        s.deliveryProgress,
-        s.cityID,
-        o.requirements.map((r) => ({
-          itemID: r.item_id,
-          producerID: producerCatalog[product(r.item_id).producer]!.id,
-          quantity: r.quantity,
-        })),
-      );
+      if (arcCard?.purpose !== "support") {
+        s.deliveryProgress = recordDelivery(
+          s.deliveryProgress,
+          s.cityID,
+          o.requirements.map((r) => ({
+            itemID: r.item_id,
+            producerID: producerCatalog[product(r.item_id).producer]!.id,
+            quantity: r.quantity,
+          })),
+        );
+      }
       if (s.onboarding === "deliver" && (o.id === intro[0]!.id || o.id === frostpineOpening.id))
         s.onboarding = "energy";
       c.orderXp = c.arc ? Math.min(cityThresholds[9], cityOrderXp(city(base)) + o.xp) : cityOrderXp(city(base)) + o.xp;
@@ -1714,7 +1773,7 @@ export function transition(
         ),
       )) {
         if (profession)
-          s.mastery[profession] = (s.mastery[profession] ?? 0) + o.xp;
+          s.mastery[profession] = (s.mastery[profession] ?? 0) + (arcCard?.xp ?? o.xp);
       }
       return done("reward", message(
         `+${o.gold} altın  ·  +${o.xp} XP${tickets ? `  ·  +${tickets} bilet` : ""}`,
@@ -1893,6 +1952,8 @@ export function validateSave(value: unknown): value is Save {
     (s.orderModelVersion !== undefined && s.orderModelVersion !== 1) ||
     (s.generalOrderOffset !== undefined && !Number.isSafeInteger(s.generalOrderOffset)) ||
     (s.onboarding !== undefined && !["welcome", "produce", "merge", "deliver", "energy", "done"].includes(s.onboarding)) ||
+    (s.christmasEnergy !== undefined && (s.welcomeEnergy !== "claimed" ||
+      !["pending", "claimed"].includes(s.christmasEnergy))) ||
     (s.welcomeEnergy !== undefined && !["available", "pending", "claimed"].includes(s.welcomeEnergy)) ||
     (s.cityInvitations !== undefined && (!Array.isArray(s.cityInvitations) || !s.cityInvitations.every((id) => !!cityRule(id)))) ||
     (s.powerHintSeen !== undefined && typeof s.powerHintSeen !== "boolean") ||

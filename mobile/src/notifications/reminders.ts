@@ -52,7 +52,7 @@ async function schedule(identifier: string, body: string, at: number) {
   await Notifications.scheduleNotificationAsync({
     identifier,
     content: { title: "Masterland", body },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: Math.max(at, Date.now() + 1000) },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
   });
 }
 
@@ -68,8 +68,9 @@ async function reschedule(now: number) {
       : gameplay.energy
         ? tr ? "Enerjin 100 oldu. Tahtan seni bekliyor." : "Your energy is full. Your board is ready."
         : tr ? "Üretim kutun yeniden hazır." : "A producer is ready again.";
-    await schedule(gameplayID, body, gameplay.at);
-    await AsyncStorage.setItem(deliveryKey, JSON.stringify({ ...delivery, pending: gameplay.at }));
+    const pending = Math.max(gameplay.at, Date.now() + 1000);
+    await schedule(gameplayID, body, pending);
+    await AsyncStorage.setItem(deliveryKey, JSON.stringify({ ...delivery, pending }));
   }
   if (settings.returnEnabled) {
     await schedule(returnID,
@@ -107,7 +108,7 @@ export const reminders = {
         await readPermission();
       });
       if (state === "background") void run(async () => {
-        if (AppState.currentState === "background") await reschedule(now);
+        if (AppState.currentState === "background") await reschedule(Date.now());
       });
     });
     return () => subscription.remove();

@@ -76,6 +76,7 @@ import {
   energyIntervalMs,
   city,
   cityProducers,
+  canFinishOnboarding,
   count,
   name,
   orders,
@@ -833,13 +834,14 @@ function Game({
         <FirstRunGuide
           cityID={save.cityID}
           step={guideStep}
+          canFinish={canFinishOnboarding(save) || Boolean(tutorialPractice)}
           practice={Boolean(tutorialPractice)}
           focus={guideFocus}
           waitingForPair={waitingForPair}
           waitingForOrder={waitingForOrder}
           orderNeedsWheat={guideOrderNeedsWheat}
           frostpineLesson={tutorialArc ? lockedTutorialGate ? "unlock" : tutorialGate ? waitingForOrder ? "spice" : "deliver" : tutorialArc.opening === 1 && waitingForOrder ? "pair" : undefined : undefined}
-          gift={save.welcomeEnergy === "pending"}
+          gift={save.welcomeEnergy === "pending" ? "welcome" : save.christmasEnergy === "pending" ? "christmas" : undefined}
           powerHint={showPowerHint}
           top={top + 4}
           reduced={reduced || save.reducedMotion}

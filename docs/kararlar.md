@@ -888,3 +888,15 @@ Altı şehrin ortak Sezon ekranındaki ilk etkinlik Yılbaşı Panayırı / Chri
 ## 30 Kasım 2026 — Ödüllü reklamlar ve bulut kaydı
 
 Enerji ve üretici reklamlarının izlenmesi ve ödülün yerel oyuna işlenmesi, bulut kaydının durumundan bağımsızdır. Bulut eşitleme oyun ilerlemesinin yedeklenmesi için ayrı çalışır. StoreKit satın almaları ayrı bir ödeme akışı olarak ele alınacaktır.
+
+## 1 Aralık 2026 — Yeni Oyun XP artışı ve Yılbaşı enerji hediyesi
+
+Yeni Oyun etkinken Karbasan’da yüzde 100, Yeşildere’de yüzde 60 ve Şekerpınar’da yüzde 30 ek XP verilir. Normal, çeşitlilik ve ısınma siparişlerinin teslimatı aynı artışı şehir ve genel XP’ye uygular. Birikmiş XP, eğitim sırası ve üretici açılış koşulları korunur.
+
+İlk 100 enerji hediyesi alındıktan sonraki ilk tükenişte bir defalık 100 enerjilik Yılbaşı hediyesi sunulur. Önceki sürümde ilk hediyesini almış oyuncular da sonraki tükenişlerinde ikinci hediyeyi alabilir.
+
+## 1 Aralık 2026 — Karbasan ilk turu ve ikinci üretici
+
+Karbasan’ın ilk oyun turunda Geç seçeneği gösterilmez. Oyuncu ikinci üreticiyi açıp açılış siparişini teslim eder ve turun son ekranında Tamamla düğmesini kullanır. Turu daha önce tamamlamış kayıtlar tura geri alınmaz. Şehir seviyesi 2’de ikinci üretici için gereken altın hazırsa yeni yan sipariş üretilmez. Önceden verilmiş yan siparişler teslim edilebilir.
+
+Turu daha önce atlayıp Karbasan’da ikinci üreticiyi hiç açmamış kayıtlar şehir seviyesi 2’ye ulaştığında Zencefilli Fırın ve Tier 1 ürünü otomatik açılır. Bu düzeltmede altın kesilmez, teslimat ödülü eklenmez ve oyuncunun mevcut tahtası korunur.

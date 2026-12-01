@@ -14,11 +14,15 @@ export function planGameplayReminder(save: Save, now: number, lastReminder: numb
       if (at > now) producerAt = Math.min(producerAt, at);
     }
   }
-  const next = Math.min(energyAt > now ? energyAt : Infinity, producerAt);
+  const futureEnergy = energyAt > now ? energyAt : Infinity;
+  // At zero energy, an early producer reminder would consume the daily slot
+  // before the player can return to a full refill.
+  const prioritizeEnergy = save.stamina === 0 && Number.isFinite(futureEnergy);
+  const next = prioritizeEnergy ? futureEnergy : Math.min(futureEnergy, producerAt);
   if (!Number.isFinite(next)) return null;
-  const windowEnd = next + combineWindow;
-  const energy = energyAt > now && energyAt <= windowEnd;
-  const producer = producerAt <= windowEnd;
+  const energy = futureEnergy <= next + combineWindow;
+  const producer = producerAt <= next + combineWindow &&
+    (!prioritizeEnergy || producerAt >= next - combineWindow);
   const at = Math.max(energy ? energyAt : 0, producer ? producerAt : 0);
   if (lastReminder > 0 && at - lastReminder < dayMs) return null;
   return { at, energy, producer };

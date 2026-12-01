@@ -632,3 +632,15 @@ Altın M’li eski uygulama simgesi kale kapısı tasarımıyla değiştirildi. 
 ## 30 Kasım 2026 — Ödüllü reklam teslimi
 
 Önceki reklam akışı, reklam hazırlığı ve ödül teslimi için bulut revizyonunun eşitlenmesini bekliyordu. Kullanıcı, cihazdaki reklam denemesi bu kontrolde durunca iki sürecin bağımsız olmasını istedi. Yeni akış, AdMob tarafından doğrulanan ödülü cihaza bağlı bir makbuzla yerel oyuna işler.
+
+## 1 Aralık 2026 — Üretici kapısında yan siparişler
+
+Karbasan’da tur atlandıktan sonra şehir seviyesi 2’de ilk üreticinin yan siparişleri başarı teslimatlarına yazılıyordu. Yan siparişler altın vermeye devam eder ve teslimat başarılarını ilerletmez. Isınma turu şehir seviyesi 3’ten önce açılmaz.
+
+## 1 Aralık 2026 — Yeni Oyun kampanyası
+
+İlk üç şehre sipariş XP artışı eklendi. Orijinal sipariş ödülleri ve geçmiş ilerleme korunur. İkinci enerji hediyesi isteğe bağlı kayıt alanı kullanır. Enerji sıfırken bildirim planı, daha erken gelen üretici hatırlatmasının günlük hakkı tüketmesini önlemek için tam doluma öncelik verir.
+
+Karbasan’ın zorunlu ilk turu, beş kart kuralının ikinci üretici kapısındaki istisnasıdır. Önceden turu geçen oyuncuların kayıtlarına dokunulmaz ve açılışa yetecek altın bulunduğunda yan kartlar yenilenmez.
+
+Eski sürümde turu atlayıp Karbasan’da ikinci üreticiyi hiç açmamış hesaplara şehir seviyesi 2’de bir defalık otomatik açılış eklendi. İlk turu normal oynayan hesaplar mevcut açılış akışını tamamlar.

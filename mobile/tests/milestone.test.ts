@@ -298,7 +298,7 @@ test("legacy records derive city pace from local deliveries and keep their balan
   assert.equal(paid.state.stamina, s.stamina + 25);
 });
 
-test("welcome energy survives a save and can only be collected once", () => {
+test("welcome and Christmas energy each survive a save and can only be collected once", () => {
   const initial = fresh(now, "city1");
   assert.equal(initial.stamina, 100);
   assert.equal(initial.gems, 25);
@@ -312,7 +312,17 @@ test("welcome energy survives a save and can only be collected once", () => {
   assert.equal(claimed.welcomeEnergy, "claimed");
   assert.equal(run(claimed, { type: "welcome-energy" }).kind, "blocked");
   claimed.stamina = 1;
-  assert.equal(run(claimed, { type: "produce", id: "producer1" }).state.welcomeEnergy, "claimed");
+  const secondEmpty = run(claimed, { type: "produce", id: "producer1" }).state;
+  assert.equal(secondEmpty.welcomeEnergy, "claimed");
+  assert.equal(secondEmpty.christmasEnergy, "pending");
+  const savedGift = migrateCurrentSave(JSON.parse(JSON.stringify(secondEmpty)), now);
+  assert.ok(validateSave(savedGift));
+  const finalGift = run(savedGift, { type: "christmas-energy" }).state;
+  assert.equal(finalGift.stamina, 100);
+  assert.equal(finalGift.christmasEnergy, "claimed");
+  assert.equal(run(finalGift, { type: "christmas-energy" }).kind, "blocked");
+  finalGift.stamina = 1;
+  assert.equal(run(finalGift, { type: "produce", id: "producer1" }).state.christmasEnergy, "claimed");
 });
 
 test("the real board advances onboarding and skip persists until explicit replay", () => {

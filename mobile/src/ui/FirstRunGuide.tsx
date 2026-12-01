@@ -3,13 +3,14 @@ import { GuideSpotlight, type FocusRect } from "./GuideSpotlight";
 import { View } from "react-native";
 import Animated, { FadeIn, SlideInLeft } from "react-native-reanimated";
 import { accountText as tx } from "../i18n/locale";
-import { name, type Action, type Save } from "../game/engine";
+import { name, startingCityID, type Action, type Save } from "../game/engine";
 import { ModalCard } from "./ModalCard";
 import { ActionButton, Button, Label } from "./Controls";
 
 export function FirstRunGuide({
   cityID,
   step,
+  canFinish,
   gift,
   powerHint,
   top,
@@ -26,7 +27,8 @@ export function FirstRunGuide({
 }: {
   cityID: string;
   step: Save["onboarding"];
-  gift: boolean;
+  canFinish: boolean;
+  gift?: "welcome" | "christmas";
   powerHint: boolean;
   top: number;
   reduced: boolean;
@@ -80,8 +82,9 @@ export function FirstRunGuide({
   };
   const portrait = !gift && !powerHint;
   const compact = !modal;
+  const canSkip = practice || cityID !== startingCityID;
   const title = gift
-    ? tx("Durma, bu bizden!", "Keep going, this one's on us!")
+    ? gift === "christmas" ? tx("Yılbaşı hediyen!", "Your Christmas gift!") : tx("Durma, bu bizden!", "Keep going, this one's on us!")
     : step === "welcome"
       ? tx(`Şehrine hoş geldin, ${name(cityID)} seni bekliyor!`, `Welcome to ${name(cityID)}!`)
       : step === "energy"
@@ -132,6 +135,11 @@ export function FirstRunGuide({
               {title}
             </Label>
           )}
+          {gift === "christmas" && (
+            <Image source={require("../../assets/art/season/box-0.png")}
+              accessible={false} resizeMode="contain"
+              style={{ width: 72, height: 60, alignSelf: "center" }} />
+          )}
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             {portrait && compact && (
               <Animated.View
@@ -148,7 +156,9 @@ export function FirstRunGuide({
             <View style={{ flex: 1 }}>
               <Label size={15}>
                 {gift
-                  ? tx("+100 ücretsiz enerji", "+100 free energy")
+                  ? gift === "christmas"
+                    ? tx("Bizden sana son bir destek daha. Panayırın tadını çıkar! +100 enerji", "One last boost from us. Enjoy the Christmas Market! +100 energy")
+                    : tx("+100 ücretsiz enerji", "+100 free energy")
                   : step === "welcome"
                     ? tx(
                         "İlk siparişimizi bir kar topuyla hazırlayalım.",
@@ -169,7 +179,7 @@ export function FirstRunGuide({
                           : ""}
               </Label>
             </View>
-            {compact && portrait && (
+            {canFinish && canSkip && compact && portrait && (
               <Button
                 testID="tutorialFinish"
                 label={tx("Geç", "Skip")}
@@ -185,7 +195,7 @@ export function FirstRunGuide({
           {gift ? (
             <ActionButton
               text={tx("100 enerji al", "Claim 100 energy")}
-              onPress={() => dispatch({ type: "welcome-energy" })}
+              onPress={() => dispatch({ type: gift === "christmas" ? "christmas-energy" : "welcome-energy" })}
             />
           ) : powerHint ? (
             <ActionButton
@@ -221,7 +231,7 @@ export function FirstRunGuide({
                   }}
                 />
               )}
-              {!compact && (
+              {canFinish && !compact && (canSkip || step === "energy") && (
                 <ActionButton
                   testID="tutorialFinish"
                   tone="secondary"

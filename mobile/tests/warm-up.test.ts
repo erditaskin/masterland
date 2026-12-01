@@ -42,7 +42,7 @@ test("energy-free discovery is offered only when the main order is far", () => {
   assert.ok(planWarmUp({ ...input, board: [...pair, ...fourT4.slice(0, 2), null] }));
 });
 
-test("production opens a saved round and warm-up pays standard XP once without mastery or replacing orders", () => {
+test("production opens a saved round and warm-up pays boosted XP once without mastery or replacing orders", () => {
   const { save, town, a, b } = fixture();
   const main = {
     id: "main-stays", purpose: "normal" as const, stage: 4,
@@ -56,7 +56,7 @@ test("production opens a saved round and warm-up pays standard XP once without m
   const opened = transition(save, { type: "produce", id: a.id }, now).state;
   const order = orders(opened).find((o) => o.warmUp);
   assert.ok(order);
-  assert.equal(order.xp, 190);
+  assert.equal(order.xp, 380);
   assert.equal(validateSave(JSON.parse(JSON.stringify(opened))), true);
   const delivered = transition(opened, { type: "deliver", id: order.id }, now + 1);
   assert.equal(delivered.kind, "reward");
@@ -66,7 +66,7 @@ test("production opens a saved round and warm-up pays standard XP once without m
   assert.deepEqual(delivered.state.mastery, opened.mastery);
   assert.deepEqual(delivered.state.deliveryProgress, opened.deliveryProgress);
   assert.equal(city(delivered.state).arc?.mixed, false);
-  assert.deepEqual(orders(delivered.state).find((o) => o.id === main.id), main);
+  assert.deepEqual(orders(delivered.state).find((o) => o.id === main.id), { ...main, xp: 400 });
   assert.equal(transition(delivered.state, { type: "deliver", id: order.id }, now + 2).kind, "blocked");
   assert.equal(transition(opened, { type: "deliver", id: order.id }, now + warmUpIntervalMs).kind, "blocked");
   const cooling = transition({ ...delivered.state, stamina: 1 }, { type: "produce", id: a.id }, now + 100);

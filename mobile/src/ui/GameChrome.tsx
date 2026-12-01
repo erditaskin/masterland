@@ -39,6 +39,7 @@ import {
   achievementState,
   cityAchievements,
   cityOrderProgress,
+  newGameXpBoost,
   level,
   nextEnergySeconds,
   name,
@@ -438,6 +439,8 @@ export const GameNavigation = memo(function GameNavigation({
   guide = shown;
   const copy = renderBoardGuide(guide, language);
   const progress = cityOrderProgress(save);
+  const boost = newGameXpBoost(save);
+  const boostLabel = boost ? loc(`Yeni Oyun +%${boost} XP`, `New Game +${boost}% XP`) : "";
   const progressHeight = Math.min(44, Math.max(37, top * scale - boardEnd - 5));
   const fill = progress.remaining === null ? 1 : progress.earned / Math.max(1, progress.needed);
   const progressLabel = progress.remaining === null ? loc("Tamamlandı", "Complete")
@@ -465,7 +468,7 @@ export const GameNavigation = memo(function GameNavigation({
     <View pointerEvents="box-none" style={{ position: "absolute", inset: 0 }}>
       {standardArt && (
         <Pressable testID="board-town-progress" accessibilityRole="button"
-          accessibilityLabel={loc(`Şehir seviyesi ${progress.stage}. ${progressLabel}`, `Town level ${progress.stage}. ${progressLabel}`)}
+          accessibilityLabel={loc(`Şehir seviyesi ${progress.stage}. ${progressLabel} ${boostLabel}`, `Town level ${progress.stage}. ${progressLabel} ${boostLabel}`)}
           onPress={() => open({ kind: "town" })}
           style={{ position: "absolute", left: boardLeft, width: boardWidth,
             top: boardEnd + 2, height: progressHeight,
@@ -484,7 +487,7 @@ export const GameNavigation = memo(function GameNavigation({
             </View>
             <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                <Label size={13} title color="#fff1c2">{loc("Şehir ilerlemesi", "Town progress")}</Label>
+                <Label size={13} title color="#fff1c2">{boostLabel || loc("Şehir ilerlemesi", "Town progress")}</Label>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   <Label size={12} color="#fff1c2">{progressLabel}</Label>
                   <Label size={18} color={theme.highlight}>›</Label>

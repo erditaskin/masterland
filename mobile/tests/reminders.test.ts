@@ -41,3 +41,14 @@ test("nearby producer and energy deadlines produce one reminder", () => {
   assert.equal(planGameplayReminder(save, now, now - dayMs + 60_001), null);
   assert.ok(planGameplayReminder(save, now, now - dayMs + 60_000));
 });
+
+test("empty energy takes priority over a much earlier producer reminder", () => {
+  const save = fresh(now);
+  save.stamina = 0;
+  city(save).batches[city(save).owned[0]!] = { remaining: 0, readyAt: now + 120_000 };
+  assert.deepEqual(planGameplayReminder(save, now, 0), {
+    at: now + 100 * energyIntervalMs,
+    energy: true,
+    producer: false,
+  });
+});

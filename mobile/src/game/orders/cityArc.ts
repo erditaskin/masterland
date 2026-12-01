@@ -75,7 +75,7 @@ function makeOrder(arc: CityArc, cityID: string, items: { product: Product; quan
 
 const distance = (tier: number, min: number, max: number) => Math.max(0, min - tier, tier - max);
 
-export function settleArc(arc: CityArc, cityID: string, producers: Producer[], xp: number) {
+export function settleArc(arc: CityArc, cityID: string, producers: Producer[], xp: number, gold: number) {
   // Repair the old quantity-only side cards without changing progression cards.
   const protectedSets = new Set(arc.cards.filter((card) => card.purpose !== "support").map((card) => itemSet(card.requirements)));
   arc.cards = arc.cards.filter((card) => {
@@ -105,7 +105,7 @@ export function settleArc(arc: CityArc, cityID: string, producers: Producer[], x
     if (arc.cards.length < 5 && !arc.cards.some((card) => itemSet(card.requirements) === first.id))
       arc.cards.unshift(makeOrder(arc, cityID, [{ product: first, quantity: 1 }], "gate", pending.id));
   }
-  if (arc.cards.length >= 5) return;
+  if (arc.cards.length >= 5 || (cityID === "city6" && arc.stage === 2 && pending && gold >= pending.price)) return;
   const [min, max] = tierRange(arc.stage);
   const groups = producers.filter((producer) => arc.entered.includes(producer.id)).flatMap((producer) => {
     const items = producer.products.filter((item) => item.tier >= min && item.tier <= max);

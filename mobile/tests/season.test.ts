@@ -85,7 +85,7 @@ test("hard orders earn tickets once and warm-up orders earn none", () => {
   assert.equal(done.state.season!.balances[activeSeason.id], 1);
   assert.equal(done.ticketsEarned, 1);
   assert.equal(done.state.gold - save.gold, 50);
-  assert.equal(done.state.xp - save.xp, 100);
+  assert.equal(done.state.xp - save.xp, 200);
   assert.equal(transition(done.state, { type: "deliver", id: card.id }, now + 1).kind, "blocked");
   const warm = { id: "warm", warmUp: true as const, requirements: [{ item_id: itemIDs[0]!, quantity: 1 }], xp: 100, gold: 30, titles: [] };
   save.warmUp = { cityID: save.cityID, openedAt: now, cards: [warm] };
