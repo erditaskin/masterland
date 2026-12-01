@@ -12,6 +12,7 @@ import {
 } from "./accountDeletion";
 import { preservePreCloudSave } from "./localBackup";
 import {
+  energyBoostTestEnabled,
   testModeEnabled,
   testFlightBeta,
   productionRelease,
@@ -41,7 +42,7 @@ const namespace = resolveSaveNamespace({
   testMode: process.env.EXPO_PUBLIC_TEST_MODE,
   controlled: process.env.EXPO_PUBLIC_CONTROLLED_ACCEPTANCE,
 });
-const KEY = namespace.key;
+const KEY = energyBoostTestEnabled ? "@masterland/save/energy-boost-qa" : namespace.key;
 export interface Snapshot {
   save: Save;
   ready: boolean;
@@ -197,17 +198,24 @@ async function load(mode: LocalMode = "normal", presentationView?: string) {
         save.stamina = 90;
       }
     } else {
-      await resumeDeletionReset(AsyncStorage, removeLegacyImports);
-      await reconcileProgressGeneration();
-      await resumeCloudAdoption(AsyncStorage, KEY, Crypto.randomUUID);
+      if (!energyBoostTestEnabled) {
+        await resumeDeletionReset(AsyncStorage, removeLegacyImports);
+        await reconcileProgressGeneration();
+        await resumeCloudAdoption(AsyncStorage, KEY, Crypto.randomUUID);
+      }
       const stored = await AsyncStorage.getItem(KEY);
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
         if (!validateSave(parsed)) throw Error("Kayıt doğrulanamadı.");
-        await preservePreCloudSave(AsyncStorage, stored);
+        if (!energyBoostTestEnabled) await preservePreCloudSave(AsyncStorage, stored);
         save = advance(activateOrderModel(migrateCurrentSave(parsed, Date.now()), true), Date.now());
       } else {
-        save = activateOrderModel(fresh(Date.now()), false);
+        const initial = fresh(Date.now());
+        if (energyBoostTestEnabled) {
+          initial.onboarding = "done";
+          initial.stamina = 50;
+        }
+        save = activateOrderModel(initial, false);
       }
     }
     if (mode === "normal") save = activateSeason(save, () => Crypto.randomUUID());

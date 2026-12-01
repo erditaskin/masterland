@@ -900,3 +900,9 @@ Yeni Oyun etkinken Karbasan’da yüzde 100, Yeşildere’de yüzde 60 ve Şeker
 Karbasan’ın ilk oyun turunda Geç seçeneği gösterilmez. Oyuncu ikinci üreticiyi açıp açılış siparişini teslim eder ve turun son ekranında Tamamla düğmesini kullanır. Turu daha önce tamamlamış kayıtlar tura geri alınmaz. Şehir seviyesi 2’de ikinci üretici için gereken altın hazırsa yeni yan sipariş üretilmez. Önceden verilmiş yan siparişler teslim edilebilir.
 
 Turu daha önce atlayıp Karbasan’da ikinci üreticiyi hiç açmamış kayıtlar şehir seviyesi 2’ye ulaştığında Zencefilli Fırın ve Tier 1 ürünü otomatik açılır. Bu düzeltmede altın kesilmez, teslimat ödülü eklenmez ve oyuncunun mevcut tahtası korunur.
+
+## 1 Aralık 2026 — 3× Enerji Boost
+
+Ödüller ekranında 3× Enerji Boost ayrı kart olarak gösterilir. Bilgi düğmesi, bir reklamın iki saat boyunca doğal dolumu üç katına çıkardığını açıklar. Günde iki hızlandırma hakkı, mevcut dört ödül reklamından ayrıdır. İkinci reklam hızı değiştirmeden bitişe iki saat ekler. Süre oyun kapalıyken ilerler, doğal dolum 100 enerjide durur. Önce simülatörde, ardından fiziksel iPhone’da doğrulanır.
+
+Enerji ekranında önce anlık reklam ödülü ve kalan günlük haklar, ardından 3× dolum reklamı, sonra elmas seçeneği gösterilir. Etkin boost, enerji simgesindeki kırmızı-sarı halka ve sayaçtaki 3× ibaresinden anlaşılır. Hareket azaltıldığında halka, renk ve 3× ibaresi sabit kalır.

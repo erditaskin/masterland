@@ -1,13 +1,13 @@
 import { TicketRewardIcon } from "./RewardAmounts";
 import { activeSeason } from "../game/season";
-import Animated, { interpolateColor, useAnimatedStyle } from "react-native-reanimated";
+import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion } from "react-native-reanimated";
 import {
   cityAchievementsTitle,
   earnedAchievementsLabel,
   languageStore,
 } from "../i18n/locale";
 import { Fragment, memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Animated as NativeAnimated, Easing, Image, Pressable, StyleSheet, View } from "react-native";
 import { Label } from "./Controls";
 import { Item } from "./Art";
 import type { Language } from "../i18n/locale";
@@ -116,21 +116,52 @@ const achievementBadgeCrop = (
   require("../../assets/art/route-icons-v2-bounds.json") as number[][]
 )[1] as [number, number, number, number];
 
-function EnergyRefillTimer({ save, bounds }: { save: Save; bounds: readonly [number, number, number, number] }) {
+function EnergyWalletStatus({ save, icon, bounds }: { save: Save; icon: DesignRect; bounds: DesignRect }) {
   const [now, setNow] = useState(Date.now);
+  const { scale } = useDesignSpace();
+  const systemReduced = useReducedMotion();
+  const boost = save.energyBoost;
+  const currentTime = Math.max(now, save.energyAt, boost?.startedAt ?? 0);
+  const active = !!boost && boost.endsAt > currentTime;
   const filling = save.stamina < 100;
+  const pulse = useRef(new NativeAnimated.Value(0)).current;
   useEffect(() => {
-    if (!filling) return;
+    if (!filling && !active) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [filling, save.energyAt]);
-  const seconds = nextEnergySeconds(save, Math.max(now, save.energyAt));
-  if (seconds === null) return null;
-  const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  }, [filling, active]);
+  useEffect(() => {
+    if (!active || save.reducedMotion || systemReduced) return;
+    const animation = NativeAnimated.loop(NativeAnimated.sequence([
+      NativeAnimated.timing(pulse, { toValue: 1, duration: 850, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      NativeAnimated.timing(pulse, { toValue: 0, duration: 850, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    animation.start();
+    return () => { animation.stop(); pulse.setValue(0); };
+  }, [active, pulse, save.reducedMotion, systemReduced]);
+  const seconds = nextEnergySeconds(save, currentTime);
+  const time = seconds === null ? "" : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   return (
     <>
-      <DesignSurface rect={bounds} fill="#163749" stroke="#d8ae58" radius={11} line={1} />
-      <DesignText rect={bounds} size={24} fit bold align="center" color="#fff0c2">{`+1 · ${time}`}</DesignText>
+      {active && (
+        <DesignBox rect={icon} testID="energyBoostActive" style={{ pointerEvents: "none" }}>
+          <NativeAnimated.View style={{
+            position: "absolute", inset: 2 * scale, borderRadius: icon[2] * scale / 2,
+            backgroundColor: "#B52C23", borderColor: "#FFD75A", borderWidth: Math.max(1, 3 * scale),
+            opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] }),
+            transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.91, 1.02] }) }],
+          }} />
+        </DesignBox>
+      )}
+      <ChromeSprite index={5} rect={icon} />
+      {(active || seconds !== null) && (
+        <>
+          <DesignSurface rect={bounds} fill={active ? "#7F281E" : "#163749"} stroke={active ? "#FFD75A" : "#d8ae58"} radius={11} line={1} />
+          <DesignText rect={bounds} size={24} fit bold align="center" color="#fff0c2">
+            {active ? (time ? `3× · ${time}` : "3×") : `+1 · ${time}`}
+          </DesignText>
+        </>
+      )}
     </>
   );
 }
@@ -325,11 +356,12 @@ export const WalletHUD = memo(function WalletHUD({
                   line={2.5}
                 />
               )}
-              <ChromeSprite
-                index={index}
-                rect={[x + 7, y + h * 0.1, h * 0.8, h * 0.8]}
-              />
-              {id === "stamina" && <EnergyRefillTimer save={save} bounds={[x + 64, y + h + 3, w - 128, 33]} />}
+              {id === "stamina" ? (
+                <EnergyWalletStatus save={save} icon={[x + 7, y + h * 0.1, h * 0.8, h * 0.8]}
+                  bounds={[x + 64, y + h + 3, w - 128, 33]} />
+              ) : (
+                <ChromeSprite index={index} rect={[x + 7, y + h * 0.1, h * 0.8, h * 0.8]} />
+              )}
               {id === "gold" ? <GoldCounter target={save.gold} reduced={save.reducedMotion} language={language}
                 bounds={[x + w * 0.29, y, w * 0.46, h]} size={Math.min(34, h * 0.65)} /> : <DesignText
                 rect={[x + w * 0.29, y, w * 0.46, h]}

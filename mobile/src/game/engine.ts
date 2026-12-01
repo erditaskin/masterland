@@ -19,7 +19,7 @@ import {
   type DeliveryRequirement,
 } from "./deliveryProgress";
 import { accountText as message, contentName } from "../i18n/locale";
-import { storeKitTestEnabled, testModeEnabled } from "./testMode";
+import { energyBoostTestEnabled, storeKitTestEnabled, testModeEnabled } from "./testMode";
 import reference from "../../../data/content-reference.json";
 export interface Product {
   id: string;
@@ -255,6 +255,7 @@ export interface Save {
   appStoreCreditTotal?: number;
   transactions?: string[];
   testAdRewards?: { day: string; receipts: string[] };
+  energyBoost?: { startedAt: number; endsAt: number; day: string; receipts: string[] };
 }
 export const city = (s: Save) => s.cities[s.cityID]!;
 const legacyThresholds = [0, 20, 60, 120, 200, 320, 480, 680, 920, 1200];
@@ -660,6 +661,7 @@ export type Action =
   | { type: "producer-refill"; id: string }
   | {
       type: "test-ad-reward" | "verified-ad-reward";
+      boost?: boolean;
       receipt: string;
       producerID?: string;
       cityID?: string;
@@ -740,19 +742,38 @@ export const productionPowerCosts = reference.energy_design.power_costs;
 // Compatibility export: this is a passive refill limit, never a wallet capacity.
 export const energyCap = (_s: Save) => 100;
 export const energyUpgradeCost = (_s: Save) => 3;
+export const energyBoostDurationMs = 2 * 60 * 60 * 1000;
+export const energyBoostDailyLimit = 2;
+export function energyBoostUsed(s: Save, now: number) {
+  return s.energyBoost?.day === new Date(now).toISOString().slice(0, 10)
+    ? s.energyBoost.receipts.length : 0;
+}
+function energyElapsed(s: Save, now: number) {
+  const boost = s.energyBoost;
+  const overlap = boost
+    ? Math.max(0, Math.min(now, boost.endsAt) - Math.max(s.energyAt, boost.startedAt))
+    : 0;
+  return Math.max(0, now - s.energyAt) + 2 * overlap;
+}
+export function energyDeadline(s: Save, units: number) {
+  let remaining = units * energyIntervalMs;
+  const boost = s.energyBoost;
+  if (!boost || boost.endsAt <= s.energyAt) return s.energyAt + remaining;
+  const start = Math.max(s.energyAt, boost.startedAt);
+  const before = start - s.energyAt;
+  if (remaining <= before) return s.energyAt + remaining;
+  remaining -= before;
+  const boosted = (boost.endsAt - start) * 3;
+  return remaining <= boosted ? start + remaining / 3 : boost.endsAt + remaining - boosted;
+}
 export function nextEnergySeconds(s: Save, now: number): number | null {
   if (s.stamina >= 100) return null;
-  const elapsed = Math.max(0, now - s.energyAt);
-  return Math.ceil((energyIntervalMs - elapsed % energyIntervalMs) / 1000);
+  const nextUnit = Math.floor(energyElapsed(s, now) / energyIntervalMs) + 1;
+  return Math.ceil((energyDeadline(s, nextUnit) - now) / 1000);
 }
 export function energyCountdown(s: Save, now: number) {
   if (s.stamina >= 100) return "";
-  const seconds = Math.max(
-    0,
-    Math.ceil(
-      ((100 - s.stamina) * energyIntervalMs - (now - s.energyAt)) / 1000,
-    ),
-  );
+  const seconds = Math.max(0, Math.ceil((energyDeadline(s, 100 - s.stamina) - now) / 1000));
   const h = Math.floor(seconds / 3600),
     m = Math.floor((seconds % 3600) / 60),
     sec = seconds % 60;
@@ -1228,12 +1249,12 @@ export function advance(s: Save, now: number): Save {
   let next: Save | undefined;
   const edit = () => next ?? (next = copySave(s));
   if (s.stamina < energyCap(s)) {
-    const n = Math.max(0, Math.floor((now - s.energyAt) / energyIntervalMs));
+    const n = Math.floor(energyElapsed(s, now) / energyIntervalMs);
     if (n) {
       const a = edit();
       a.stamina = Math.min(energyCap(s), s.stamina + n);
       a.energyAt =
-        a.stamina === energyCap(s) ? now : s.energyAt + n * energyIntervalMs;
+        a.stamina === energyCap(s) ? now : energyDeadline(s, n);
     }
   }
   for (const [id, b] of Object.entries(city(s).batches)) {
@@ -1501,6 +1522,24 @@ export function transition(
       if (!/^[0-9a-f-]{36}$/i.test(action.receipt))
         return blocked(message("Geçersiz test ödülü.", "Invalid test reward."));
       const day = new Date(now).toISOString().slice(0, 10);
+      if (action.boost) {
+        if (!energyBoostTestEnabled) return blocked("");
+        const previous = s.energyBoost;
+        const receipts = previous?.day === day ? previous.receipts : [];
+        if (previous?.receipts.includes(action.receipt)) return done("none", "");
+        if (receipts.length >= energyBoostDailyLimit) return blocked("");
+        const active = previous && previous.endsAt > now;
+        // Keep the fraction already earned if a previous boost just ended.
+        if (previous && !active)
+          s.energyAt = now - energyElapsed(s, now);
+        s.energyBoost = {
+          startedAt: active ? previous.startedAt : now,
+          endsAt: (active ? previous.endsAt : now) + energyBoostDurationMs,
+          day,
+          receipts: [...receipts, action.receipt],
+        };
+        return done("reward", message("3× Enerji Boost etkin.", "3× Energy Boost activated."));
+      }
       const receipts =
         s.testAdRewards?.day === day ? s.testAdRewards.receipts : [];
       if (receipts.includes(action.receipt)) return done("none", "");
@@ -1917,6 +1956,13 @@ export function validateSave(value: unknown): value is Save {
     typeof (t as Tile).id === "string" &&
     known((t as Tile).item);
   if (
+    (s.energyBoost !== undefined && (!s.energyBoost ||
+      !nonNegative(s.energyBoost.startedAt) || !nonNegative(s.energyBoost.endsAt) ||
+      s.energyBoost.endsAt <= s.energyBoost.startedAt ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(s.energyBoost.day) ||
+      !Array.isArray(s.energyBoost.receipts) || s.energyBoost.receipts.length > energyBoostDailyLimit ||
+      !s.energyBoost.receipts.every((id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id)) ||
+      new Set(s.energyBoost.receipts).size !== s.energyBoost.receipts.length)) ||
     (s.testAdRewards !== undefined &&
       (!s.testAdRewards ||
         !/^\d{4}-\d{2}-\d{2}$/.test(s.testAdRewards.day) ||

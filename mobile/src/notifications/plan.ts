@@ -1,11 +1,11 @@
-import { energyCap, energyIntervalMs, type Save } from "../game/engine";
+import { energyCap, energyDeadline, type Save } from "../game/engine";
 
 export const dayMs = 24 * 60 * 60 * 1000;
 const combineWindow = 15 * 60 * 1000;
 
 export function planGameplayReminder(save: Save, now: number, lastReminder: number) {
   const energyAt = save.stamina < energyCap(save)
-    ? save.energyAt + (energyCap(save) - save.stamina) * energyIntervalMs
+    ? energyDeadline(save, energyCap(save) - save.stamina)
     : Infinity;
   let producerAt = Infinity;
   for (const city of Object.values(save.cities)) {

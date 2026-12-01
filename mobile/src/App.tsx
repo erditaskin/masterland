@@ -73,7 +73,7 @@ import { art, colors, fonts } from "./ui/theme";
 import { gameStore } from "./state/store";
 import {
   energyCap,
-  energyIntervalMs,
+  energyDeadline,
   city,
   cityProducers,
   canFinishOnboarding,
@@ -386,7 +386,7 @@ function Game({
       next = [
         save.warmUp?.cards.length ? save.warmUp.openedAt + warmUpIntervalMs : Infinity,
         save.stamina < energyCap(save)
-          ? save.energyAt + energyIntervalMs
+          ? energyDeadline(save, 1)
           : Infinity,
         ...Object.values(c.batches).map((b) =>
           b.readyAt > Date.now() ? b.readyAt : Infinity,

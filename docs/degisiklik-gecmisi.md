@@ -644,3 +644,7 @@ Karbasan’da tur atlandıktan sonra şehir seviyesi 2’de ilk üreticinin yan 
 Karbasan’ın zorunlu ilk turu, beş kart kuralının ikinci üretici kapısındaki istisnasıdır. Önceden turu geçen oyuncuların kayıtlarına dokunulmaz ve açılışa yetecek altın bulunduğunda yan kartlar yenilenmez.
 
 Eski sürümde turu atlayıp Karbasan’da ikinci üreticiyi hiç açmamış hesaplara şehir seviyesi 2’de bir defalık otomatik açılış eklendi. İlk turu normal oynayan hesaplar mevcut açılış akışını tamamlar.
+
+3× Enerji Boost simülatör kabulü için yerel Release derlemesinde Google test reklamıyla açıldı. Test kaydı normal oyuncu kaydından ayrıdır. Bu adımın kapsamı yerel prototip ve iOS ekran kontrolüdür.
+
+Enerji ekranı, isteğe bağlı reklam ödüllerini elmas seçeneğinin önüne aldı. Etkin boost kartı kalan süreyi ve sonraki reklamın iki saat ekleyeceğini gösterir. Ortak enerji göstergesi, boost sona erdiğinde normal sunuma döner. Reklam kotaları ve ödül hesapları mevcut kuralları kullanır.

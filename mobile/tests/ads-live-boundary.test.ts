@@ -159,6 +159,7 @@ function fixture(
         }),
       },
     },
+    "../game/engine": { energyBoostDailyLimit: 2, energyBoostUsed: () => 0 },
     "../game/testMode": { testModeEnabled: options.testMode ?? false },
     "./config": {
       resolveAdsConfig: () => ({

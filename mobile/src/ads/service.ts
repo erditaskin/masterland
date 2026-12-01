@@ -10,8 +10,9 @@ import {
 import NetInfo from "@react-native-community/netinfo";
 import * as Crypto from "expo-crypto";
 import { AppState, Platform } from "react-native";
+import { energyBoostDailyLimit, energyBoostUsed } from "../game/engine";
 import { gameStore } from "../state/store";
-import { testModeEnabled } from "../game/testMode";
+import { energyBoostTestEnabled, testModeEnabled } from "../game/testMode";
 import { resolveAdsConfig } from "./config";
 import { EnergyAdController, type AdPhase } from "./controller";
 
@@ -68,6 +69,7 @@ function sdk() {
   return (sdkModule ??= import("react-native-google-mobile-ads"));
 }
 let rewardTarget: { producerID: string; cityID: string } | undefined;
+let boostReward = false;
 let watchJob: Promise<boolean> | null = null;
 let initialized = false;
 let consentRevision = 0;
@@ -193,6 +195,7 @@ const controller = new EnergyAdController(
     const result = gameStore.dispatch({
       type: "test-ad-reward",
       ...rewardTarget,
+      ...(boostReward ? { boost: true } : {}),
       receipt,
     });
     if (!result || result.kind === "blocked")
@@ -397,8 +400,9 @@ export const energyAds = {
       });
     return loadJob;
   },
-  watch: (target?: { producerID: string; cityID: string }) => {
+  watch: (target?: { producerID: string; cityID: string }, boost = false) => {
     if (watchJob) return watchJob;
+    if (boost && (!adsConfig.testAds || !energyBoostTestEnabled || target)) return Promise.resolve(false);
     let attempted = false;
     let shown = false;
     watchJob = (async () => {
@@ -474,7 +478,8 @@ export const energyAds = {
       if (snapshot.phase !== "ready") return false;
       publish({ rewardOutcome: null });
       rewardTarget = target;
-      shown = await energyAds.show();
+      boostReward = boost;
+      shown = await energyAds.show(boost);
       return shown;
     })()
       .catch(() => {
@@ -492,7 +497,7 @@ export const energyAds = {
       });
     return watchJob;
   },
-  show: async () => {
+  show: async (boost = false) => {
     if (!snapshot.canRequestAds || snapshot.consentBusy || !snapshot.enabled)
       return false;
     if (!(await connected())) {
@@ -507,7 +512,10 @@ export const energyAds = {
     )
       return false;
     const day = new Date().toISOString().slice(0, 10);
-    const rewards = gameStore.get().save.testAdRewards;
+    const save = gameStore.get().save;
+    if (boost) return adsConfig.testAds && energyBoostTestEnabled && save.stamina < 100 &&
+      energyBoostUsed(save, Date.now()) < energyBoostDailyLimit && controller.show();
+    const rewards = save.testAdRewards;
     if (testModeEnabled && rewards?.day === day && rewards.receipts.length >= 4)
       return false;
     return controller.show();
