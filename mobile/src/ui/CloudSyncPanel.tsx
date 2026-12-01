@@ -27,43 +27,46 @@ export function SaveChoiceView({
   onCancel: () => void;
 }) {
   return (
-    <DesignContent end={2310} testID="cloudSyncPanel">
-      <DesignText rect={[120, 735, 966, 160]} size={58} bold align="center">
-        Hangi kayıtla devam etmek istiyorsun?
+    <DesignContent end={1900} testID="cloudSyncPanel">
+      <DesignText rect={[120, 738, 966, 82]} size={49} bold align="center">
+        İlerleme kaydı seç
       </DesignText>
-      <DesignText rect={[120, 910, 966, 80]} size={41} align="center">
-        Kaynaklar birleştirilmez.
+      <DesignText rect={[120, 821, 966, 56]} size={36} align="center">
+        {remote ? "Bu hesapta başka bir oyun kaydı var." : "Bu cihazdaki ilerlemeni buluta kaydet."}
       </DesignText>
       {(
         [
-          { key: "device", title: "Bu cihaz", save: local },
-          { key: "cloud", title: "Bulut", save: remote },
+          { key: "device", title: "Bu cihazdaki kayıt", save: local },
+          { key: "cloud", title: "Bulut kaydı", save: remote },
         ] as const
       ).map(({ key, title, save }, index) => {
-        const y = 1030 + index * 380;
+        const y = 905 + index * 306;
         return (
           <View key={key} pointerEvents="box-none">
             <PaperCard
-              designRect={[90, y, 1026, 340]}
+              designRect={[90, y, 1026, 285]}
               selected={choice === key}
             />
             {save && (
               <DesignImage
                 source={(cityArt[save.cityID] ?? cityArt.city1)!.scene}
-                rect={[110, y + 20, 370, 300]}
+                rect={[110, y + 20, 294, 245]}
                 crop={[0, 130, 789, 430]}
                 radius={25}
               />
             )}
-            <DesignText rect={[520, y + 20, 545, 100]} size={58} bold>
+            <DesignText rect={[436, y + 21, 620, 74]} size={47} bold>
               {title}
             </DesignText>
-            <DesignText rect={[520, y + 135, 545, 180]} size={43}>
+            <DesignText rect={[436, y + 100, 620, 82]} size={39}>
               {save
-                ? `Genel seviye ${level(save)}\n${save.gold.toLocaleString("tr-TR")} altın\n${save.gems} elmas`
+                ? `Seviye ${level(save)} · ${Object.keys(save.cities).length} şehir`
                 : "Bu hesapta henüz bulut kaydı yok."}
             </DesignText>
-            <DesignBox rect={[90, y, 1026, 340]}>
+            <DesignText rect={[436, y + 178, 615, 66]} size={36} bold color="#275a3e">
+              {choice === key ? "✓ Seçildi" : key === "device" ? "Cihaz kaydını seç" : save ? "Bulut kaydını seç" : ""}
+            </DesignText>
+            <DesignBox rect={[90, y, 1026, 285]}>
               <Button
                 label={title}
                 testID={
@@ -80,21 +83,21 @@ export function SaveChoiceView({
           </View>
         );
       })}
-      <DesignText rect={[120, 1830, 966, 150]} size={42} align="center">
+      <DesignText rect={[120, 1515, 966, 94]} size={35} align="center">
         {choice === "cloud"
           ? "Bu cihazdaki oyun bulut kaydıyla değiştirilecek. Önce yerel güvenlik yedeği tutulur."
-          : "Bu cihazdaki ilerleme buluta kaydedilecek."}
+          : choice === "device" ? "Bu cihazdaki ilerleme buluta kaydedilecek." : ""}
       </DesignText>
       <AppButton
-        designRect={[90, 2030, 1026, 132]}
+        designRect={[186, 1620, 834, 114]}
         text="Seçimimi onayla"
         testID="cloudConfirmChoice"
         disabled={busy || !choice}
         onPress={onConfirm}
       />
       <AppButton
-        designRect={[250, 2190, 706, 96]}
-        text="Vazgeç"
+        designRect={[290, 1756, 626, 96]}
+        text="Şimdi değil"
         tone="secondary"
         disabled={busy}
         onPress={onCancel}

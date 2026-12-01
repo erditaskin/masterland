@@ -16,10 +16,12 @@ import chrome from "../../assets/art/cities-v1/chrome-bounds.json";
 export const MaterialFrame = memo(function MaterialFrame({
   rect,
   paper = true,
+  parchment = false,
   purpose = "panel",
 }: {
   rect: DesignRect;
   paper?: boolean;
+  parchment?: boolean;
   purpose?: "panel" | "board";
 }) {
   const theme = useCityTheme(),
@@ -36,8 +38,8 @@ export const MaterialFrame = memo(function MaterialFrame({
       {paper && (
         <DesignSurface
           rect={[x + 10, y + 10, w - 20, h - 20]}
-          fill={theme.paperLight}
-          end={theme.paper}
+          fill={parchment ? "#fff4d6" : theme.paperLight}
+          end={parchment ? "#f8dfae" : theme.paper}
           radius={40}
         />
       )}

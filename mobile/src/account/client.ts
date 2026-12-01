@@ -1,13 +1,15 @@
 import "react-native-url-polyfill/auto";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
 import { Platform } from "react-native";
-import { testModeEnabled } from "../game/testMode";
+import { languageStore } from "../i18n/locale";
+import { localRankingBackend, testModeEnabled } from "../game/testMode";
 import { resolveAccountConfig } from "./config";
 import { createSecureSessionStorage } from "./secureStorage";
 import { createAccountClient } from "./sessionClient";
 
-export const accountConfig = resolveAccountConfig(
+const configuredAccount = resolveAccountConfig(
   {
     enabled: process.env.EXPO_PUBLIC_BACKEND_ENABLED,
     environment: process.env.EXPO_PUBLIC_BACKEND_ENV,
@@ -18,8 +20,15 @@ export const accountConfig = resolveAccountConfig(
   },
   testModeEnabled,
 );
-const storage = createSecureSessionStorage(SecureStore, Crypto.randomUUID);
-const deviceKey = "masterland.installation.id";
+export { localRankingBackend };
+export const accountConfig = localRankingBackend
+  ? { ...configuredAccount, enabled: true, environment: "test" as const, url: "http://localhost:4425", error: null }
+  : configuredAccount;
+export const rankingBackendEnabled = accountConfig.enabled &&
+  (localRankingBackend || process.env.EXPO_PUBLIC_RANKING_ENABLED === "true");
+// Unsigned simulator builds cannot use the app's Keychain entitlement.
+const storage = localRankingBackend ? AsyncStorage : createSecureSessionStorage(SecureStore, Crypto.randomUUID);
+const deviceKey = localRankingBackend ? "masterland.installation.ranking-local" : "masterland.installation.id";
 let installationID: Promise<string> | undefined;
 async function getDevice() {
   const os = Platform.OS;
@@ -36,6 +45,15 @@ async function getDevice() {
   });
   return { id: await installationID, os };
 }
+const guestRequestKey = localRankingBackend ? "masterland.guest.request.local" : `masterland.guest.request.${accountConfig.environment}`;
+export async function guestRegistrationRequest() {
+  const saved = await storage.getItem(guestRequestKey);
+  if (saved) return saved;
+  const id = Crypto.randomUUID();
+  await storage.setItem(guestRequestKey, id);
+  return id;
+}
+export const clearGuestRegistrationRequest = () => storage.removeItem(guestRequestKey);
 let progressGeneration: number | null = null;
 export function setProgressGeneration(value: number) {
   progressGeneration = value;
@@ -43,7 +61,8 @@ export function setProgressGeneration(value: number) {
 export const accountClient = accountConfig.enabled
   ? createAccountClient({
       url: accountConfig.url,
-      key: `masterland.api.auth.${accountConfig.environment}`,
+      key: localRankingBackend ? "masterland.api.auth.ranking-local" : `masterland.api.auth.${accountConfig.environment}`,
+      language: languageStore.get,
       storage,
       device: getDevice,
       progressGeneration: () => progressGeneration,

@@ -1,3 +1,7 @@
+import { accountStore } from "../account/auth";
+import { rankingBackendEnabled } from "../account/client";
+import { rankingCache, readRankings } from "../account/rankingRepository";
+import { rankingPreviewEnabled } from "../game/testMode";
 import { TicketRewardIcon } from "./RewardAmounts";
 import { activeSeason } from "../game/season";
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion } from "react-native-reanimated";
@@ -116,7 +120,12 @@ const achievementBadgeCrop = (
   require("../../assets/art/route-icons-v2-bounds.json") as number[][]
 )[1] as [number, number, number, number];
 
-function EnergyWalletStatus({ save, icon, bounds }: { save: Save; icon: DesignRect; bounds: DesignRect }) {
+function EnergyWalletStatus({ save, icon, bounds, boostBounds }: {
+  save: Save;
+  icon: DesignRect;
+  bounds: DesignRect;
+  boostBounds: DesignRect;
+}) {
   const [now, setNow] = useState(Date.now);
   const { scale } = useDesignSpace();
   const systemReduced = useReducedMotion();
@@ -141,6 +150,10 @@ function EnergyWalletStatus({ save, icon, bounds }: { save: Save; icon: DesignRe
   }, [active, pulse, save.reducedMotion, systemReduced]);
   const seconds = nextEnergySeconds(save, currentTime);
   const time = seconds === null ? "" : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const boostSeconds = active ? Math.ceil((boost.endsAt - currentTime) / 1000) : 0;
+  const boostTime = `${Math.floor(boostSeconds / 3600)}:${String(Math.floor(boostSeconds / 60) % 60).padStart(2, "0")}:${String(boostSeconds % 60).padStart(2, "0")}`;
+  const showBoostExpiry = active && !filling;
+  const timerBounds = showBoostExpiry ? boostBounds : bounds;
   return (
     <>
       {active && (
@@ -156,9 +169,9 @@ function EnergyWalletStatus({ save, icon, bounds }: { save: Save; icon: DesignRe
       <ChromeSprite index={5} rect={icon} />
       {(active || seconds !== null) && (
         <>
-          <DesignSurface rect={bounds} fill={active ? "#7F281E" : "#163749"} stroke={active ? "#FFD75A" : "#d8ae58"} radius={11} line={1} />
-          <DesignText rect={bounds} size={24} fit bold align="center" color="#fff0c2">
-            {active ? (time ? `3× · ${time}` : "3×") : `+1 · ${time}`}
+          <DesignSurface rect={timerBounds} fill={active ? "#7F281E" : "#163749"} stroke={active ? "#FFD75A" : "#d8ae58"} radius={11} line={1} />
+          <DesignText rect={timerBounds} size={24} fit bold align="center" color="#fff0c2">
+            {showBoostExpiry ? `3× · ${boostTime}` : active ? `3× · ${time}` : `+1 · ${time}`}
           </DesignText>
         </>
       )}
@@ -199,12 +212,14 @@ export const WalletHUD = memo(function WalletHUD({
   width,
   height,
   safeTop = 0,
+  rankingPreview = false,
   open,
 }: {
   save: Save;
   width: number;
   height: number;
   safeTop?: number;
+  rankingPreview?: boolean;
   open: (page: Page) => void;
 }) {
   const language = useSyncExternalStore(
@@ -251,12 +266,24 @@ export const WalletHUD = memo(function WalletHUD({
   const profileHitRect = [
     duo[0], profileRing[1], Math.max(duo[2], shield[0] + shield[2] - duo[0]), shield[1] + shield[3] - profileRing[1],
   ] as const;
-  const walletStride = 264;
-  const walletWidth = 249;
+  const playerAccount = useSyncExternalStore(accountStore.subscribe, accountStore.get).user?.id;
+  const ranking = useSyncExternalStore(rankingCache.subscribe, rankingCache.get);
+  useEffect(() => {
+    if (rankingBackendEnabled && playerAccount)
+      void readRankings(playerAccount).catch(() => {});
+  }, [playerAccount]);
+  const rank = rankingPreview ? 128 : ranking?.owner === playerAccount ? ranking?.value.me.rank : undefined;
+  const rankingEnabled = rankingPreviewEnabled || rankingBackendEnabled;
+  const walletStride = rankingEnabled ? 229 : 264;
+  const walletWidth = walletStride - 15;
   const [, gemY, , gemHeight] = rect(source.gems);
   const infoSize = Math.min(76, gemHeight * 0.88);
   const infoRight = 1152;
-  const gemRight = infoRight - infoSize - 20;
+  const infoX = infoRight - infoSize;
+  const rankingSize = Math.max(116, infoSize + 38);
+  const rankingX = infoX - rankingSize - 12;
+  const rankingY = gemY + (gemHeight - rankingSize) / 2;
+  const gemRight = (rankingEnabled ? rankingX : infoX) - 20;
   const walletStart = gemRight - 2 * walletStride - walletWidth;
   const infoRect = [infoRight - infoSize, gemY + (gemHeight - infoSize) / 2, infoSize, infoSize] as const;
   return (
@@ -358,7 +385,8 @@ export const WalletHUD = memo(function WalletHUD({
               )}
               {id === "stamina" ? (
                 <EnergyWalletStatus save={save} icon={[x + 7, y + h * 0.1, h * 0.8, h * 0.8]}
-                  bounds={[x + 64, y + h + 3, w - 128, 33]} />
+                  bounds={[x + 64, y + h + 3, w - 128, 33]}
+                  boostBounds={[x + 36, y - 37, w - 72, 33]} />
               ) : (
                 <ChromeSprite index={index} rect={[x + 7, y + h * 0.1, h * 0.8, h * 0.8]} />
               )}
@@ -412,9 +440,24 @@ export const WalletHUD = memo(function WalletHUD({
             </Fragment>
           );
         })}
+        {rankingEnabled && <>
+          <DesignSurface rect={[rankingX + 3, rankingY + 6, rankingSize, rankingSize]} fill="#3f260f" radius={rankingSize / 2} />
+          <DesignSurface rect={[rankingX, rankingY, rankingSize, rankingSize]} fill="#1c635a" end="#07332f"
+            stroke="#e4b65d" radius={rankingSize / 2} line={4} />
+          <DesignSurface rect={[rankingX + 6, rankingY + 6, rankingSize - 12, rankingSize - 12]}
+            stroke="#a77933" radius={(rankingSize - 12) / 2} line={2} />
+          <DesignText rect={[rankingX + 8, rankingY + (rank ? 8 : 15), rankingSize - 16, rank ? 55 : rankingSize - 30]}
+            size={rank ? 49 : 62} fit align="center">🏆</DesignText>
+          {rank !== undefined && <DesignText rect={[rankingX + 7, rankingY + 63, rankingSize - 14, 35]}
+            size={27} fit bold align="center" color="#fff0c2">{rank}</DesignText>}
+          <DesignBox rect={[rankingX - 5, rankingY - 5, rankingSize + 10, rankingSize + 10]}>
+            <Button testID="openRanking" label={language === "tr" ? "Sıralama" : "Leaderboard"}
+              onPress={() => open({ kind: "ranking" })} style={{ flex: 1 }}><View /></Button>
+          </DesignBox>
+        </>}
         <DesignSurface rect={infoRect} fill="#195847" end="#0b342e" stroke="#e4b65d" radius={infoSize / 2} line={3} />
         <DesignText rect={infoRect} size={40} bold align="center" color="#fff0c2">i</DesignText>
-        <DesignBox rect={[gemRight, gemY + (gemHeight - 132) / 2, 132, 132]}>
+        <DesignBox rect={[rankingEnabled ? infoX - 5 : gemRight, gemY + (gemHeight - 132) / 2, rankingEnabled ? infoSize + 16 : 132, 132]}>
           <Button testID="openHowToPlay" label={language === "tr" ? "Nasıl oynanır?" : "How to play"}
             onPress={() => open({ kind: "how-to-play" })} style={{ flex: 1 }}><View /></Button>
         </DesignBox>

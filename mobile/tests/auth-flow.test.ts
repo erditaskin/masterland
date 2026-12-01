@@ -81,6 +81,8 @@ function setup(existingSession = false) {
         cancelled ? { type: "cancel" } : { type: "success", url: callback },
     },
     "./client": {
+      guestRegistrationRequest: async () => "00000000-0000-4000-8000-000000000001",
+      clearGuestRegistrationRequest: async () => {},
       accountClient: {
         subscribe() {},
         getSession: async () => session,

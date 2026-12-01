@@ -39,6 +39,10 @@ export function presentationFixture(
   fullBoard = false,
   view?: string,
 ): Save {
+  if (view?.startsWith("ranking")) {
+    const save = fresh(now, "city6");
+    return { ...save, onboarding: "done", stamina: 100, gold: 127, gems: 29 };
+  }
   if (view === "demirdere" || view === "ipekyolu") {
     const save = presentationFixture(now, false, "yalikoru");
     for (const cityID of ["city4", "city5"]) {

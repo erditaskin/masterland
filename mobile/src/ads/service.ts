@@ -513,7 +513,7 @@ export const energyAds = {
       return false;
     const day = new Date().toISOString().slice(0, 10);
     const save = gameStore.get().save;
-    if (boost) return adsConfig.testAds && energyBoostTestEnabled && save.stamina < 100 &&
+    if (boost) return adsConfig.testAds && energyBoostTestEnabled &&
       energyBoostUsed(save, Date.now()) < energyBoostDailyLimit && controller.show();
     const rewards = save.testAdRewards;
     if (testModeEnabled && rewards?.day === day && rewards.receipts.length >= 4)

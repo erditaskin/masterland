@@ -4,7 +4,7 @@ import NetInfo from "@react-native-community/netinfo";
 import { AppState } from "react-native";
 import * as Crypto from "expo-crypto";
 import { accountStore } from "./auth";
-import { accountConfig } from "./client";
+import { accountConfig, localRankingBackend } from "./client";
 import { deletionStore } from "./deletion";
 import { createCloudOutbox } from "./cloudOutbox";
 import { cloudKeys, readCloudBinding } from "./cloudLocal";
@@ -15,6 +15,7 @@ import { gameStore } from "../state/store";
 import { resolveSaveNamespace } from "../state/saveNamespace";
 import { testModeEnabled } from "../game/testMode";
 const namespace = resolveSaveNamespace({
+  rankingLocal: localRankingBackend,
   channel: process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL,
   controlled: process.env.EXPO_PUBLIC_CONTROLLED_ACCEPTANCE,
   testMode: process.env.EXPO_PUBLIC_TEST_MODE,
@@ -32,6 +33,8 @@ export const cloudSync = createCloudSyncController({
   isGuest: (owner) =>
     accountStore.get().user?.id === owner &&
     accountStore.get().user?.is_anonymous === true,
+  canTransferGuest: accountStore.canTransferGuest,
+  isRegistered: (owner) => accountStore.get().user?.id === owner && accountStore.get().user?.is_anonymous === false,
   fetch: fetchCloudSave,
   binding: async () =>
     (await readCloudBinding(AsyncStorage, namespace))?.ownerID ?? null,
@@ -74,6 +77,17 @@ export const cloudSync = createCloudSyncController({
   redeem: redeemVerifiedEnergyAd,
   settlePurchase: settleApplePurchase,
 });
+export async function signOutWithSyncedProgress() {
+  const user = accountStore.get().user;
+  if (!user || user.is_anonymous) return false;
+  await cloudSync.retry();
+  if (!cloudSync.hasSynced(user.id, gameStore.get().save)) await cloudSync.sync();
+  const confirmed = gameStore.get().save;
+  if (!cloudSync.hasSynced(user.id, confirmed) || accountStore.get().user?.id !== user.id)
+    return false;
+  return gameStore.resetForSignOut(user.id, confirmed, accountStore.signOut);
+}
+
 /** One bounded upload timer per active session. Local play never waits for the network. */
 export function startCloudSync() {
   if (!cloudSyncEnabled) return () => {};

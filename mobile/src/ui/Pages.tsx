@@ -1,3 +1,4 @@
+import { rankingBackendEnabled } from "../account/client";
 import { CityThemeProvider } from "./CityThemeProvider";
 import { Alert, View } from "react-native";
 import { CurrentCityPage } from "./CurrentCityPage";
@@ -10,6 +11,7 @@ import { ItemDetails } from "./ItemDetails";
 import { OrdersPage } from "./OrdersPage";
 import { CollectionPage } from "./CollectionPage";
 import { SeasonPage } from "./SeasonPage";
+import { RankingPage } from "./RankingPage";
 import { PageShell } from "./PageShell";
 import { EnergyAdPanel } from "./EnergyAdPanel";
 import { AccountPanel } from "./AccountPanel";
@@ -35,6 +37,7 @@ import { ProducerDetails } from "./ProducerDetails";
 import { CityAchievementsList, CityMap } from "./CityMap";
 export type Page = {
   kind:
+    | "ranking"
     | "cloud"
     | "account-deletion"
     | "collection"
@@ -61,6 +64,7 @@ export type Page = {
   purchaseSKU?: string;
 };
 const titles = {
+  ranking: ["Sıralama", "Leaderboard"],
   cloud: ["Bulut kaydı", "Cloud save"],
   "account-deletion": ["Hesabımı sil", "Delete my account"],
   collection: ["Koleksiyon", "Collection"],
@@ -107,6 +111,7 @@ export const Pages = memo(function Pages({
 }) {
   const routeOffset = useRef(0);
   const cityView = useRef({ cityID: save.cityID, achievements: false });
+  const [accountEditing, setAccountEditing] = useState(false);
   const [bodyHeight, setBodyHeight] = useState(0);
   const [cityHeading, setCityHeading] = useState<string | null>(null);
   const w = width - 16,
@@ -146,11 +151,13 @@ export const Pages = memo(function Pages({
       }
       routeKey={`${page.kind}:${page.variant ?? ""}:${page.id ?? page.index ?? ""}`}
       dimmed={page.kind === "achievement"}
-      scroll={page.kind !== "cities" && page.kind !== "achievements"}
+      parchment={page.kind === "ranking"}
+      scroll={page.kind !== "cities" && page.kind !== "achievements" && page.kind !== "ranking"}
       onBodyHeight={setBodyHeight}
       footer={<CityNavigation language={language === "en" ? "en" : "tr"} active={page.kind}
         onBoard={onBoard} open={open} />}
     >
+      {page.kind === "ranking" && <RankingPage key={presentationView ?? page.id ?? "live"} save={save} language={language} preview={presentationView} initial={page.id} />}
       {page.kind === "town" && <CurrentCityPage save={save}
         onAchievements={() => open({ kind: "achievements", cityID: save.cityID })} />}
       {page.kind === "how-to-play" && <HowToPlay save={save} />}
@@ -267,11 +274,19 @@ export const Pages = memo(function Pages({
         <AccountPanel
           accountDeleted={page.accountDeleted}
           onClose={close}
+          onEditRankingProfile={rankingBackendEnabled ? () => setAccountEditing(true) : undefined}
           save={save}
           dispatch={dispatch}
           onDeletion={() => open({ kind: "account-deletion" })}
           onPurchases={() => open({ kind: "purchases" })}
         />
+      )}
+      {page.kind === "profile" && (accountEditing || page.id === "account-edit") && (
+        <RankingPage save={save} language={language} initial="edit"
+          onCloseEditor={() => {
+            setAccountEditing(false);
+            if (page.id === "account-edit") open({ kind: "profile" });
+          }} />
       )}
       {page.kind === "purchases" && (
         <PurchaseHistory

@@ -2,6 +2,8 @@ import { activeSeason } from "../game/season";
 import * as Crypto from "expo-crypto";
 import { presentationFixture } from "../game/presentationFixture";
 import {
+  cloudKeys,
+  recoverSignOutReset,
   recordCloudAdoption,
   resumeCloudAdoption,
 } from "../account/cloudLocal";
@@ -13,6 +15,7 @@ import {
 import { preservePreCloudSave } from "./localBackup";
 import {
   energyBoostTestEnabled,
+  localRankingBackend,
   testModeEnabled,
   testFlightBeta,
   productionRelease,
@@ -38,6 +41,7 @@ import {
   type Save,
 } from "../game/engine";
 const namespace = resolveSaveNamespace({
+  rankingLocal: localRankingBackend,
   channel: process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL,
   testMode: process.env.EXPO_PUBLIC_TEST_MODE,
   controlled: process.env.EXPO_PUBLIC_CONTROLLED_ACCEPTANCE,
@@ -199,15 +203,18 @@ async function load(mode: LocalMode = "normal", presentationView?: string) {
       }
     } else {
       if (!energyBoostTestEnabled) {
-        await resumeDeletionReset(AsyncStorage, removeLegacyImports);
-        await reconcileProgressGeneration();
+        if (!localRankingBackend) {
+          await resumeDeletionReset(AsyncStorage, removeLegacyImports);
+          await reconcileProgressGeneration();
+        }
         await resumeCloudAdoption(AsyncStorage, KEY, Crypto.randomUUID);
+        await recoverSignOutReset(AsyncStorage, KEY);
       }
       const stored = await AsyncStorage.getItem(KEY);
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
         if (!validateSave(parsed)) throw Error("Kayıt doğrulanamadı.");
-        if (!energyBoostTestEnabled) await preservePreCloudSave(AsyncStorage, stored);
+        if (!energyBoostTestEnabled && !localRankingBackend) await preservePreCloudSave(AsyncStorage, stored);
         save = advance(activateOrderModel(migrateCurrentSave(parsed, Date.now()), true), Date.now());
       } else {
         const initial = fresh(Date.now());
@@ -252,6 +259,7 @@ export const gameStore = {
   load,
   configureGeneration: (source: GenerationSource) => { generationSource = source; },
   refreshGeneration: () => {
+    if (localRankingBackend) return Promise.resolve();
     if (generationRefresh) return generationRefresh;
     if (!snapshot.ready || snapshot.review || snapshot.tutorialPractice || !generationSource)
       return Promise.resolve();
@@ -327,6 +335,35 @@ export const gameStore = {
           "Seçtiğin kayıt hazırlanamadı. Önceki kayıt korunuyor; tekrar dene.",
       });
       throw Error("Cloud choice recovery pending");
+    }
+  },
+  resetForSignOut: async (owner: string, confirmed: Save, revoke: () => Promise<boolean>) => {
+    if (!snapshot.ready || snapshot.review || snapshot.save !== confirmed) return false;
+    const previous = snapshot;
+    const keys = cloudKeys(KEY);
+    publish({ ...snapshot, ready: false });
+    let revoked = false;
+    try {
+      await persist();
+      if (pending !== null) throw Error("Local save pending");
+      await AsyncStorage.setItem(keys.backup(owner), JSON.stringify(confirmed));
+      await AsyncStorage.setItem(keys.signOut, owner);
+      revoked = await revoke();
+      if (!revoked) {
+        await AsyncStorage.removeItem(keys.signOut);
+        publish(previous);
+        return false;
+      }
+      await load("normal");
+      return snapshot.ready;
+    } catch {
+      if (!revoked) {
+        await AsyncStorage.removeItem(keys.signOut).catch(() => {});
+        publish(previous);
+      } else {
+        publish({ ...snapshot, ready: false, error: "Oturum kapatıldı. Yeni oyunu başlatmak için tekrar dene." });
+      }
+      return false;
     }
   },
   resetAfterAccountDeletion: async (requestID: string) => {

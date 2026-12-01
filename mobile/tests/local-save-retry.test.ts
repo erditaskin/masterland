@@ -11,6 +11,7 @@ function setup() {
   let resets = 0;
   const storage = {
     getItem: async (key: string) => disk.get(key) ?? null,
+    removeItem: async (key: string) => { disk.delete(key); },
     setItem: async (key: string, value: string) => {
       if (fail) throw Error("disk full");
       disk.set(key, value);
@@ -21,6 +22,13 @@ function setup() {
     "../game/season": { activeSeason },
     "../account/cloudLocal": {
       resumeCloudAdoption: async () => {},
+      cloudKeys: () => ({ signOut: "logout", backup: (owner: string) => `backup/${owner}` }),
+      recoverSignOutReset: async () => {
+        if (!disk.has("logout")) return false;
+        disk.delete("logout");
+        disk.delete("save");
+        return true;
+      },
       recordCloudAdoption: async () => {},
     },
     "./saveNamespace": {
@@ -58,6 +66,7 @@ function setup() {
     fail: (value: boolean) => {
       fail = value;
     },
+    disk,
     saved: () => JSON.parse(disk.get("save") ?? "null"),
     resets: () => resets,
   };
@@ -123,4 +132,22 @@ test("a verified newer progress generation resets local play once and survives o
   await f.store.load();
   assert.equal(f.resets(), 1);
   assert.equal(f.store.get().save.stamina, 99);
+});
+
+test("registered sign-out resets only the acknowledged active save", async () => {
+  const f = setup();
+  await f.store.load();
+  f.store.dispatch({ type: "sound" });
+  await f.store.flush();
+  const prior = f.store.get().save;
+  assert.equal(prior.sound, false);
+  assert.equal(await f.store.resetForSignOut("account", { ...prior }, async () => true), false);
+  assert.equal(await f.store.resetForSignOut("account", prior, async () => false), false);
+  assert.equal(f.store.get().save.sound, false);
+  assert.equal(f.disk.has("logout"), false);
+
+  assert.equal(await f.store.resetForSignOut("account", prior, async () => true), true);
+  assert.equal(f.store.get().save.xp, 0);
+  assert.equal(f.store.get().save.onboarding, "welcome");
+  assert.equal(JSON.parse(f.disk.get("backup/account")!).sound, false);
 });

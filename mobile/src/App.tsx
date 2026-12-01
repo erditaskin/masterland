@@ -1,3 +1,4 @@
+import NetInfo from "@react-native-community/netinfo";
 import { SeasonGuideCard } from "./ui/SeasonPage";
 import { activeSeason } from "./game/season";
 import { TicketRewardIcon } from "./ui/RewardAmounts";
@@ -18,7 +19,7 @@ import { StorePurchases, useStorePurchases } from "./account/StorePurchases";
 import { startCloudSync } from "./account/cloudSync";
 import { IdleHint } from "./ui/IdleHint";
 import { cityScenes } from "./ui/cityScenes";
-import { accountConfig, fetchProgressGeneration, setProgressGeneration } from "./account/client";
+import { localRankingBackend, accountConfig, fetchProgressGeneration, setProgressGeneration } from "./account/client";
 import { accountStore } from "./account/auth";
 import { adsConfig, energyAds } from "./ads/service";
 import { I18nText as Text } from "./ui/I18nText";
@@ -94,6 +95,7 @@ function boardPresentation(view: string | null): string | null {
     : "board";
 }
 function presentationPage(view: string): Page | null {
+  if (view.startsWith("ranking")) return { kind: "ranking" };
   if (
     view === "board" ||
     view === "board-two" ||
@@ -156,17 +158,24 @@ function Game({
   const snapshot = useSyncExternalStore(gameStore.subscribe, gameStore.get),
     { save, ready, error, result, revision, review, tutorialPractice } = snapshot;
   useEffect(() => reminders.start(), []);
-  const guestInitialized = useRef(false);
   useEffect(() => {
     if (!ready) return;
     if (!review || (testModeEnabled && adsConfig.testAds))
       void energyAds.start();
-    if (!review && !guestInitialized.current) {
-      guestInitialized.current = true;
+  }, [ready, review]);
+  useEffect(() => {
+    if (!ready || review || !accountConfig.enabled) return;
+    let disposed = false;
+    const ensureOnlineGuest = () => {
       void accountStore.start().then(async () => {
-        if (!accountStore.get().user) await accountStore.ensureGuest();
+        if (!disposed && !accountStore.get().user) await accountStore.ensureGuest();
       });
-    }
+    };
+    const unsubscribe = NetInfo.addEventListener((network) => {
+      if (network.isConnected && network.isInternetReachable !== false) ensureOnlineGuest();
+    });
+    if (localRankingBackend) ensureOnlineGuest();
+    return () => { disposed = true; unsubscribe(); };
   }, [ready, review]);
   const { width, height } = useWindowDimensions(),
     insets = useSafeAreaInsets();
@@ -251,7 +260,7 @@ function Game({
     };
   }, [assetAttempt]);
   useEffect(() => {
-    if (accountConfig.enabled)
+    if (accountConfig.enabled && !localRankingBackend)
       gameStore.configureGeneration({ fetch: fetchProgressGeneration, confirm: setProgressGeneration });
     void Linking.getInitialURL().then((incoming) => {
       const url = incoming ? incoming.split(/[?#]/)[0] : null;
@@ -278,6 +287,11 @@ function Game({
           presentation,
         );
       }
+      const rankingRoute = localRankingBackend ? /^masterland:\/\/ranking-local(?:\/(mine|profile|edit|edit-keyboard|account|account-edit))?$/.exec(url ?? "") : null;
+      if (rankingRoute) {
+        const target = rankingRoute[1];
+        setPage(target?.startsWith("account") ? { kind: "profile", id: target } : { kind: "ranking", id: target });
+      }
       const arcCity = /^masterland:\/\/arc-qa(?:\/(city[1-6]|rescue|season(?:-low|-300)?))?$/.exec(url ?? "");
       const mode =
         testFlightBeta || productionRelease
@@ -301,6 +315,13 @@ function Game({
     });
     const sub = Linking.addEventListener("url", ({ url: incoming }) => {
       const url = incoming.split(/[?#]/)[0]!;
+      const rankingRoute = localRankingBackend ? /^masterland:\/\/ranking-local(?:\/(mine|profile|edit|edit-keyboard|account|account-edit))?$/.exec(url) : null;
+      if (rankingRoute) {
+        const target = rankingRoute[1];
+        setPage(target?.startsWith("account") ? { kind: "profile", id: target } : { kind: "ranking", id: target });
+        return;
+      }
+
       if (
         testFlightBeta ||
         productionRelease ||
@@ -663,6 +684,7 @@ function Game({
           width={width}
           height={height}
           safeTop={top}
+          rankingPreview={presentation?.startsWith("ranking") === true}
           open={open}
         />
         {!page && (

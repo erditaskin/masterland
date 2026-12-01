@@ -906,3 +906,25 @@ Turu daha önce atlayıp Karbasan’da ikinci üreticiyi hiç açmamış kayıtl
 Ödüller ekranında 3× Enerji Boost ayrı kart olarak gösterilir. Bilgi düğmesi, bir reklamın iki saat boyunca doğal dolumu üç katına çıkardığını açıklar. Günde iki hızlandırma hakkı, mevcut dört ödül reklamından ayrıdır. İkinci reklam hızı değiştirmeden bitişe iki saat ekler. Süre oyun kapalıyken ilerler, doğal dolum 100 enerjide durur. Önce simülatörde, ardından fiziksel iPhone’da doğrulanır.
 
 Enerji ekranında önce anlık reklam ödülü ve kalan günlük haklar, ardından 3× dolum reklamı, sonra elmas seçeneği gösterilir. Etkin boost, enerji simgesindeki kırmızı-sarı halka ve sayaçtaki 3× ibaresinden anlaşılır. Hareket azaltıldığında halka, renk ve 3× ibaresi sabit kalır.
+
+Aktif boost sırasında enerji 100 veya üzerindeyse, enerji cüzdanının üstünde boost bitimine kalan süre saat, dakika ve saniye olarak gösterilir. Enerji 100'ün altındayken bir sonraki enerjiye kalan süre cüzdanın altında gösterilir.
+
+## 1 Aralık 2026 — Misafir kimliği, sıralama ve bulut enerjisi
+
+İnternete erişen oyuncu API'de misafir veya kayıtlı oyuncu kimliğiyle doğrulanır. Otomatik görünen ad, ilk kimlik oluşturma isteğinin Accept-Language başlığına göre Türkçede Oyuncu, İngilizcede Player öneki ve benzersiz sıra numarasıyla atanır. Misafir oyuncu da kullanıcı adını değiştirebilir. Hesap bağlama sırasında yerel ilerleme korunur. İki ayrı ilerleme kaydıyla karşılaşılan durum, mevcut kayıt seçimiyle ele alınır.
+
+Sıralama tasarımında görev zorluğunu yansıtan temel altın ödülü, genel seviye ve açılan şehirler puan kaynaklarıdır. Oyuncu profil kartında puanın kaynakları gösterilir. Kart kapandığında sıralamanın önceki konumuna dönülür. Puan katsayıları, tekrarlanabilir görevlerin sınırı ve listede görünme tercihi henüz karara bağlanmamıştır.
+
+Aynı hesaba bağlı telefonda daha yeni bulut revizyonunda yalnız enerji ve dolum zamanı farklıysa, daha yüksek enerji mevcut yerel ilerleme korunarak bir kez alınır. Bunun dışındaki farklılıklar normal kayıt karşılaştırmasına tabidir.
+
+Sıralama varsayılan olarak tüm oyuncuları kapsar. Normal, ısınma ve yan siparişler tekilleştirilerek puanlanır. Isınma ve yan siparişler daha düşük katsayı kullanır. Günlük puan tavanı uygulanmaz. Liste 50'şer oyunculuk sayfalara ayrılır. İlk açılışta ilk 10 oyuncu görünür. Kendi sırası görünür kalır ve Sırama git düğmesi ilgili satırı açar.
+
+Oyuncular dokuz Masterland avatarından birini kullanıcı adını düzenledikleri ekrandan seçebilir. Uygulamadan önce sıralama, profil, profil düzenleme ve ilgili kayıt seçimi görselleri onaya sunulur.
+
+Sıralamada normal sipariş puanı temel altın ödülünün 1 katı, ısınma ve yan siparişlerin puanı 0,25 katıdır. Kesirli puanlar dörtte bir puan birimiyle tam sayı olarak tutulur. Günlük tavan bulunmaz.
+
+Sıralama kupası bilgi düğmesinin solunda daha büyük görünür ve oyuncunun sıra numarasını taşır. Profil düzenleyicisi hem oyuncunun kendi sıralama kartından hem Hesap ekranındaki Profili düzenle düğmesinden açılır. Hesap üzerinden açılan düzenleyicinin kapanış ve kayıt işlemleri oyuncuyu aynı Hesap ekranına döndürür.
+
+Kupa alanı dört basamaklı sıra numarasını başında işaret olmadan gösterir. Hesap ekranı, bulut eşitlemesi tamamlandığında cihaz ve bulut kayıt durumunu birlikte belirtir.
+
+Kayıtlı oyuncu girişinde aynı hesaba ait iki kayıt veya doğrulanmış bir misafirden hesap geçişi, kalıcı ilerleme ölçütleriyle karşılaştırılır. İlerleme açık biçimde ileri olan kayıttan alınır. Ayrışan kayıtlar ve başka bir kayıtlı hesaba bağlı yerel ilerleme için açık seçim gerekir. Kayıtlı kullanıcı çıkışı, son yerel kayıt bulutta doğrulandıktan sonra bu cihazdaki aktif oyunu sıfırlar. Eşitleme başarısızsa çıkış ve sıfırlama yapılmaz. Misafir ilerlemesi cihazda kalır.

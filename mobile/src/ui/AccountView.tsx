@@ -28,11 +28,14 @@ export interface AccountViewModel {
   facebookVisible: boolean;
   ready: boolean;
   error: boolean;
+  cloudSaved?: boolean;
+  signOutError?: boolean;
 }
 export interface AccountViewActions {
   close: () => void;
   deletion: () => void;
   purchases?: () => void;
+  editRankingProfile?: () => void;
   signOut: () => void;
   signIn: (provider: LoginProvider) => void;
   language: (code: "tr" | "en") => void;
@@ -52,15 +55,19 @@ export function AccountView({
   const { scale } = useDesignSpace();
   const notifications = useSyncExternalStore(reminders.subscribe, reminders.get);
   const showPermission = notifications.enabled && notifications.permission !== "allowed";
-  const notificationCardHeight = showPermission ? 368 : notifications.enabled ? 258 : 136;
-  const notificationHeight = notificationCardHeight + 24 + (notifications.error ? 40 : 0);
+  const notificationCardHeight = showPermission ? 405 : notifications.enabled ? 286 : 156;
+  const notificationHeight = notificationCardHeight + 36 + (notifications.error ? 40 : 0);
   const playerLevel = level(save);
   const [xpStart, xpEnd] = levelRange(save);
-  const headerHeight = 390;
-  const settingsY = model.registered ? (actions.purchases ? 1395 : 1250) : 1498;
+  const headerHeight = actions.editRankingProfile ? 595 : 420;
+  const visibleProviders = (model.appleAvailable ? 1 : 0) + 1 + (model.facebookVisible ? 1 : 0);
+  const providerTop = 900;
+  const providerStride = 180;
+  const continueTop = providerTop + visibleProviders * providerStride + 8;
+  const settingsY = model.registered ? (actions.purchases ? 1460 : 1300) : continueTop + 155;
   const canDelete = model.registered || model.guestDeletionAvailable;
   const canReplay = true;
-  const bodyEnd = settingsY + notificationHeight + (canReplay && canDelete ? 1010 : canReplay || canDelete ? 858 : 696);
+  const bodyEnd = settingsY + notificationHeight + (canReplay && canDelete ? 1070 : canReplay || canDelete ? 910 : 745);
   const fields = [
     [tx("Ad soyad", "Full name"), model.name],
     [tx("E-posta", "Email"), model.email],
@@ -92,7 +99,9 @@ export function AccountView({
       )
     : !model.ready
       ? tx("Oturum kontrol ediliyor…", "Checking your session…")
-      : tx("Cihazda kayıtlı", "Saved on this device");
+      : model.cloudSaved
+        ? tx("Cihazda ve bulutta kayıtlı", "Saved on this device and in the cloud")
+        : tx("Cihazda kayıtlı", "Saved on this device");
 
   return (
     <DesignContent end={bodyEnd + headerHeight} testID="accountPanel">
@@ -106,6 +115,12 @@ export function AccountView({
       <DesignText rect={[110, 1031, 986, 53]} size={36} align="center">
         {tx(`Genel seviye ${playerLevel + 1} için ${xpEnd - save.xp} XP kaldı.`, `${xpEnd - save.xp} XP to general level ${playerLevel + 1}.`)}
       </DesignText>
+      {actions.editRankingProfile && <AppButton
+        designRect={[216, 1135, 774, 116]}
+        text={tx("Profili düzenle", "Edit profile")}
+        testID="accountEditRankingProfile"
+        onPress={actions.editRankingProfile}
+      />}
       <View style={{ height: (bodyEnd - 712) * scale, transform: [{ translateY: headerHeight * scale }] }} pointerEvents="box-none">
       {model.registered ? (
         <>
@@ -125,7 +140,7 @@ export function AccountView({
             );
           })}
           <AppButton
-            designRect={[90, 1092, 1026, 108]}
+            designRect={[90, 1114, 1026, 108]}
             text={model.accountBusy
               ? tx("Oturum işleniyor…", "Updating session…")
               : tx("Oturumu kapat", "Sign out")}
@@ -135,13 +150,15 @@ export function AccountView({
             onPress={actions.signOut}
           />
           {actions.purchases && (
-            <AppButton designRect={[90, 1250, 1026, 108]} tone="secondary"
+            <AppButton designRect={[90, 1294, 1026, 108]} tone="secondary"
               text={tx("Satın Almalarım", "My purchases")} testID="openPurchaseHistory"
               disabled={model.blocked} onPress={actions.purchases} />
           )}
-          {model.error && (
-            <DesignText rect={[90, 1203, 1026, 43]} size={32} fit align="center">
-              {status}
+          {(model.signOutError || model.error) && (
+            <DesignText rect={[90, 1237, 1026, 43]} size={32} fit align="center">
+              {model.signOutError
+                ? tx("Çıkış yapılamadı. İlerlemen bu cihazda korunuyor.", "Could not sign out. Your progress is safe on this device.")
+                : status}
             </DesignText>
           )}
         </>
@@ -151,7 +168,7 @@ export function AccountView({
             {tx("Giriş yap", "Sign in")}
           </DesignText>
           <DesignText
-            rect={[110, 796, 986, 56]}
+            rect={[110, 807, 986, 59]}
             size={36}
             fit
             align="center"
@@ -159,8 +176,10 @@ export function AccountView({
           >
             {status}
           </DesignText>
-          {providers.filter(([id]) => id !== "facebook" || model.facebookVisible).map(([id, label, enabled], index) => (
-            (id !== "apple" || enabled) && <DesignBox key={id} rect={[90, 867 + index * 160, 1026, 146]}>
+          {providers.filter(([id, , enabled]) =>
+            (id !== "facebook" || model.facebookVisible) && (id !== "apple" || enabled),
+          ).map(([id, label, enabled], index) => (
+            <DesignBox key={id} rect={[90, providerTop + index * providerStride, 1026, 140]}>
               <ProviderButton
                 provider={id}
                 text={label}
@@ -170,7 +189,7 @@ export function AccountView({
             </DesignBox>
           ))}
           <AppButton
-            designRect={[90, 1355, 1026, 96]}
+            designRect={[90, continueTop, 1026, 102]}
             text={tx("Giriş yapmadan devam et", "Continue without signing in")}
             tone="secondary"
             testID="closeAccount"
@@ -183,7 +202,7 @@ export function AccountView({
         fill="#b78452"
         radius={1.5}
       />
-      <PaperCard designRect={[90, settingsY, 1026, 514]} />
+      <PaperCard designRect={[90, settingsY, 1026, 550]} />
       <DesignText rect={[126, settingsY + 15, 950, 80]} size={54} bold>
         {tx("Ayarlar", "Settings")}
       </DesignText>
@@ -195,7 +214,7 @@ export function AccountView({
         onChange={() => dispatch({ type: "sound" })}
       />
       <AppCheckbox
-        designRect={[140, settingsY + 224, 910, 105]}
+        designRect={[140, settingsY + 235, 910, 105]}
         label="Hareketi azalt"
         checked={save.reducedMotion}
         testID="setting-motion"
@@ -209,16 +228,16 @@ export function AccountView({
       ).map(([code, label, x]) => (
         <AppButton
           key={code}
-          designRect={[x, settingsY + 359, 440, 100]}
+          designRect={[x, settingsY + 390, 440, 100]}
           text={(model.language === code ? "✓ " : "") + label}
           tone={model.language === code ? "primary" : "secondary"}
           testID={`language-${code}`}
           onPress={() => actions.language(code)}
         />
       ))}
-      <PaperCard designRect={[90, settingsY + 535, 1026, notificationCardHeight]} />
+      <PaperCard designRect={[90, settingsY + 584, 1026, notificationCardHeight]} />
       <AppCheckbox
-        designRect={[140, settingsY + 550, 910, 105]}
+        designRect={[140, settingsY + 602, 910, 105]}
         label={tx("Bildirimler", "Notifications")}
         checked={notifications.enabled}
         testID="setting-notifications"
@@ -227,7 +246,7 @@ export function AccountView({
       {notifications.enabled && (
         <>
           <AppCheckbox
-            designRect={[140, settingsY + 660, 910, 105]}
+            designRect={[140, settingsY + 725, 910, 105]}
             label={tx("48 saat sonra geri dönüş hatırlatması", "Remind me to return after 48 hours")}
             checked={notifications.returnEnabled}
             testID="setting-return-reminder"
@@ -235,7 +254,7 @@ export function AccountView({
           />
           {showPermission && (
             <AppButton
-              designRect={[140, settingsY + 785, 910, 100]}
+              designRect={[140, settingsY + 850, 910, 100]}
               text={notifications.permission === "blocked"
                 ? tx("iOS bildirim ayarlarını aç", "Open iOS notification settings")
                 : tx("Bildirim izni ver", "Allow notifications")}
@@ -251,20 +270,20 @@ export function AccountView({
         </>
       )}
       {notifications.error && (
-        <DesignText rect={[120, settingsY + 537 + notificationCardHeight, 966, 37]} size={28} fit>
+        <DesignText rect={[120, settingsY + 588 + notificationCardHeight, 966, 37]} size={28} fit>
           {tx("Bildirim ayarı kaydedilemedi.", "Could not update notification settings.")}
         </DesignText>
       )}
-      <DesignBox rect={[90, settingsY + 548 + notificationHeight, 1026, 112]}>
+      <DesignBox rect={[90, settingsY + 601 + notificationHeight, 1026, 112]}>
         <AdPrivacyControl />
 
       </DesignBox>
-      {model.languageError && <DesignText rect={[90, settingsY + 472, 1026, 38]} size={27} fit>
+      {model.languageError && <DesignText rect={[90, settingsY + 503, 1026, 38]} size={27} fit>
         Dil tercihi kaydedilemedi.
       </DesignText>}
       {canDelete && (
         <AppButton
-          designRect={[90, settingsY + 700 + notificationHeight, 1026, 112]}
+          designRect={[90, settingsY + 755 + notificationHeight, 1026, 112]}
           text={tx("Hesabımı sil", "Delete my account")}
           tone="danger"
           testID="openAccountDeletion"
@@ -274,7 +293,7 @@ export function AccountView({
       )}
       {canReplay && (
         <AppButton
-          designRect={[90, settingsY + (canDelete ? 852 : 700) + notificationHeight, 1026, 112]}
+          designRect={[90, settingsY + (canDelete ? 917 : 755) + notificationHeight, 1026, 112]}
           text={tx("Öğreticiyi yeniden aç", "Replay tutorial")}
           tone="secondary"
           testID="replayTutorial"

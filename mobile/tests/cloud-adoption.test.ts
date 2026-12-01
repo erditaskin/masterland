@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { fresh } from "../src/game/engine";
 import {
   cloudKeys,
+  recoverSignOutReset,
   recordCloudAdoption,
   resumeCloudAdoption,
   readCloudBinding,
@@ -99,4 +100,14 @@ test("test-only remote payload, wrong namespace and corrupt binding cannot repla
     '{"ownerID":"other","uploadedHash":null}',
   );
   await assert.rejects(readCloudBinding(s, NORMAL_SAVE_KEY));
+});
+
+test("completed sign-out recovery clears the active save and binding but preserves backups", async () => {
+  const s = storage();
+  const keys = cloudKeys(NORMAL_SAVE_KEY);
+  for (const key of [keys.signOut, keys.binding, NORMAL_SAVE_KEY, keys.backup(ownerID), CONTROLLED_SAVE_KEY])
+    s.values.set(key, "saved");
+  assert.equal(await recoverSignOutReset(s, NORMAL_SAVE_KEY), true);
+  assert.equal(await recoverSignOutReset(s, NORMAL_SAVE_KEY), false);
+  assert.deepEqual([...s.values.keys()], [keys.backup(ownerID), CONTROLLED_SAVE_KEY]);
 });

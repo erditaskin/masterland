@@ -1,4 +1,4 @@
-import { cloudHasMoreProgress } from "./cloudProgress";
+import { cloudHasMoreProgress, mergeHigherCloudEnergy } from "./cloudProgress";
 import type { EnergyRedemption } from "../ads/verifiedEnergy";
 import type { Save } from "../game/engine";
 import type { CloudSave } from "./cloudProtocol";
@@ -16,6 +16,8 @@ export function createCloudSyncController(deps: {
   local(): Save;
   localReady(): boolean;
   isGuest?(owner: string): boolean;
+  isRegistered?(owner: string): boolean;
+  canTransferGuest?(guest: string, owner: string): boolean;
   fetch(owner: string): Promise<CloudSave | null>;
   binding(): Promise<string | null>;
   bind(owner: string): Promise<void>;
@@ -68,14 +70,25 @@ export function createCloudSyncController(deps: {
       });
     return work;
   };
-  async function resolveComparison(token: number, remote: CloudSave | null) {
+  async function resolveComparison(token: number, remote: CloudSave | null, allowUpload = true) {
     if (!valid(token)) return;
+    const owner = snapshot.ownerID!;
+    const binding = await deps.binding();
+    if (!valid(token) || (remote && remote.user_id !== owner)) return;
+    const bound = binding === owner;
+    const canUseProgress = !binding || bound || deps.canTransferGuest?.(binding, owner);
     if (remote) {
       await deps.flushLocal();
       if (!valid(token)) return;
+      const journal = bound ? await deps.queue(owner).read() : null;
+      if (!valid(token)) return;
       const local = deps.local();
-      if (cloudHasMoreProgress(local, remote.payload)) {
-        await deps.adopt(remote);
+      const energyMerge = journal && remote.revision > journal.baseRevision
+        ? mergeHigherCloudEnergy(local, remote.payload)
+        : null;
+      if (energyMerge || (canUseProgress &&
+          cloudHasMoreProgress(local, remote.payload))) {
+        await deps.adopt(energyMerge ? { ...remote, payload: energyMerge } : remote);
         if (!valid(token)) return;
         uploaded = {
           owner: remote.user_id,
@@ -84,6 +97,15 @@ export function createCloudSyncController(deps: {
         publish({ phase: "synced", remote: null });
         return;
       }
+    }
+    const local = deps.local();
+    if (allowUpload && canUseProgress && deps.isRegistered?.(owner) &&
+        ((!remote && !(local.appStoreCreditTotal ?? 0)) ||
+          (remote?.user_id === owner &&
+           (local.appStoreCreditTotal ?? 0) === (remote.payload.appStoreCreditTotal ?? 0) &&
+           cloudHasMoreProgress(remote.payload, local)))) {
+      await useDevice(owner, token, remote?.revision ?? 0);
+      return;
     }
     publish({ phase: "choice", remote });
   }
@@ -103,11 +125,22 @@ export function createCloudSyncController(deps: {
     if (!valid(token)) return;
     if (result === "conflict") {
       const remote = await deps.fetch(owner);
-      await resolveComparison(token, remote);
+      await resolveComparison(token, remote, false);
     } else {
       uploaded = { owner, payload };
       publish({ phase: "synced", remote: null });
     }
+  }
+  async function useDevice(owner: string, token: number, revision: number) {
+    await deps.backup();
+    if (!valid(token)) return;
+    const box = deps.queue(owner);
+    await box.resolve(revision, deps.local());
+    if (!valid(token)) return;
+    await deps.bind(owner);
+    if (!valid(token)) return;
+    uploaded = null;
+    await upload(owner, token, box);
   }
   async function refresh(owner: string, token: number) {
     publish({ phase: "checking" });
@@ -135,7 +168,7 @@ export function createCloudSyncController(deps: {
     } else {
       const remote = await deps.fetch(owner);
       if (!valid(token)) return;
-      if (!remote && deps.isGuest?.(owner)) {
+      if (!remote && !binding && deps.isGuest?.(owner)) {
         // A new guest identity has no competing cloud save. Never overwrite an existing save implicitly.
         await deps.backup();
         if (!valid(token)) return;
@@ -170,6 +203,10 @@ export function createCloudSyncController(deps: {
       await run(refresh);
     },
     retry: () => run(refresh),
+    hasSynced(owner: string, save: Save) {
+      return snapshot.phase === "synced" && !work && uploaded?.owner === owner &&
+        uploaded.payload === JSON.stringify(save);
+    },
     sync: () => {
       if (snapshot.phase === "choice" || snapshot.phase === "signed-out")
         return Promise.resolve();

@@ -64,6 +64,7 @@ export function createAccountClient(deps: {
     removeItem(key: string): Promise<void>;
   };
   fetch: typeof fetch;
+  language?: () => string;
   progressGeneration?: () => number | null;
   device?: () => Promise<{ id: string; os: "ios" | "android" } | null>;
 }) {
@@ -111,6 +112,7 @@ export function createAccountClient(deps: {
       const response = await deps.fetch(`${deps.url}${path}`, {
         method: options.method ?? "GET",
         headers: {
+          ...(deps.language ? { "Accept-Language": deps.language() } : {}),
           ...(progressGeneration == null ? {} : { "x-masterland-progress-generation": String(progressGeneration) }),
           ...(device ? {
             "x-masterland-device-id": device.id,

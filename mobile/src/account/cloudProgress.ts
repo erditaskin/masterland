@@ -8,7 +8,11 @@ function milestones(save: Save): Progress {
     save.progressionVersion === 2
       ? save.xp
       : migrateCurrentSave(save, save.energyAt).xp;
-  const points: Progress = new Map([["xp", xp]]);
+  const points: Progress = new Map([
+    ["xp", xp],
+    ["ranking/normal", save.rankingOrders?.normal ?? 0],
+    ["ranking/support", save.rankingOrders?.support ?? 0],
+  ]);
   const addIDs = (prefix: string, ids: string[]) => {
     for (const id of ids) points.set(prefix + id, 1);
   };
@@ -46,4 +50,19 @@ export function cloudHasMoreProgress(local: Save, remote: Save): boolean {
       ([key, count]) => count > (localPoints.get(key) ?? 0),
     )
   );
+}
+
+// Only resolve an energy-only revision automatically. Other differences still
+// need the normal progress comparison or an explicit device/cloud choice.
+export function mergeHigherCloudEnergy(local: Save, remote: Save): Save | null {
+  if (remote.stamina <= local.stamina) return null;
+  const comparable = ({ stamina: _stamina, energyAt: _energyAt, ...progress }: Save) =>
+    JSON.stringify(progress, (_key, value) =>
+      value && typeof value === "object" && !Array.isArray(value)
+        ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
+        : value,
+    );
+  return comparable(local) === comparable(remote)
+    ? { ...local, stamina: remote.stamina }
+    : null;
 }

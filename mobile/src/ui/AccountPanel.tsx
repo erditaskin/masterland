@@ -8,6 +8,7 @@ import { accountStore, type LoginProvider } from "../account/auth";
 import { accountConfig, facebookLoginVisible } from "../account/client";
 import { languageStore, accountText as tx } from "../i18n/locale";
 import { setLanguage } from "../i18n/preferences";
+import { cloudSync, signOutWithSyncedProgress } from "../account/cloudSync";
 import { Label } from "./Controls";
 
 export function AccountPanel({
@@ -17,6 +18,7 @@ export function AccountPanel({
   dispatch,
   onDeletion,
   onPurchases,
+  onEditRankingProfile,
 }: {
   accountDeleted?: boolean;
   onClose: () => void;
@@ -24,6 +26,7 @@ export function AccountPanel({
   dispatch: (action: Action) => Result | null;
   onDeletion: () => void;
   onPurchases: () => void;
+  onEditRankingProfile?: () => void;
 }) {
   const deleting = useSyncExternalStore(
     deletionStore.subscribe,
@@ -37,6 +40,9 @@ export function AccountPanel({
     languageStore.subscribe,
     languageStore.get,
   );
+  const sync = useSyncExternalStore(cloudSync.subscribe, cloudSync.get);
+  const [signOutError, setSignOutError] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [appleAvailable, setAppleAvailable] = useState(false);
   const [languageError, setLanguageError] = useState(false);
@@ -98,9 +104,11 @@ export function AccountPanel({
         appleAvailable,
         language,
         languageError,
-        blocked: account.busy || deleting,
+        blocked: account.busy || deleting || signingOut,
         accountDeleted,
-        accountBusy: account.busy || deleting,
+        accountBusy: account.busy || deleting || signingOut,
+        cloudSaved: sync.ownerID === account.user?.id && sync.phase === "synced",
+        signOutError,
         connectionEnabled: accountConfig.enabled,
         facebookEnabled: accountConfig.facebookEnabled,
         facebookVisible: facebookLoginVisible,
@@ -111,11 +119,17 @@ export function AccountPanel({
         close: onClose,
         deletion: onDeletion,
         purchases: onPurchases,
+        editRankingProfile: onEditRankingProfile,
         signIn: (provider) => {
           void signIn(provider);
         },
         signOut: () => {
-          void accountStore.signOut();
+          setSignOutError(false);
+          setSigningOut(true);
+          void signOutWithSyncedProgress()
+            .then((ok) => { if (ok) onClose(); else setSignOutError(true); })
+            .catch(() => setSignOutError(true))
+            .finally(() => setSigningOut(false));
         },
         language: (code) => {
           void setLanguage(code)

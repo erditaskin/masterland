@@ -1,3 +1,4 @@
+import { scoreRankingOrder, type RankingOrderTotals } from "./ranking";
 import { activeSeason, earnSeasonTickets, openSeasonBox, validSeason, type SeasonProgress, type SeasonGuideStep } from "./season";
 import { planWarmUp, warmUpCard, warmUpIntervalMs, type WarmUpRound } from "./orders/warmUp";
 import { cityThresholds, deliverArc, emptyArc, generalFloor, settleArc, tierRange, varietyReady, type CityArc } from "./orders/cityArc";
@@ -19,7 +20,7 @@ import {
   type DeliveryRequirement,
 } from "./deliveryProgress";
 import { accountText as message, contentName } from "../i18n/locale";
-import { energyBoostTestEnabled, storeKitTestEnabled, testModeEnabled } from "./testMode";
+import { energyBoostTestEnabled, rankingPreviewEnabled, storeKitTestEnabled, testModeEnabled } from "./testMode";
 import reference from "../../../data/content-reference.json";
 export interface Product {
   id: string;
@@ -255,6 +256,7 @@ export interface Save {
   appStoreCreditTotal?: number;
   transactions?: string[];
   testAdRewards?: { day: string; receipts: string[] };
+  rankingOrders?: RankingOrderTotals;
   energyBoost?: { startedAt: number; endsAt: number; day: string; receipts: string[] };
 }
 export const city = (s: Save) => s.cities[s.cityID]!;
@@ -659,13 +661,10 @@ export type Action =
   | { type: "power"; id: string; mode: number }
   | { type: "energy-capacity" }
   | { type: "producer-refill"; id: string }
-  | {
-      type: "test-ad-reward" | "verified-ad-reward";
-      boost?: boolean;
-      receipt: string;
-      producerID?: string;
-      cityID?: string;
-    }
+  | ({ receipt: string; producerID?: string; cityID?: string } & (
+      | { type: "test-ad-reward"; boost?: boolean }
+      | { type: "verified-ad-reward" }
+    ))
   | { type: "test-energy-fill" }
   | { type: "test-gold-add" }
   | { type: "test-gems-add" }
@@ -768,8 +767,9 @@ export function energyDeadline(s: Save, units: number) {
 }
 export function nextEnergySeconds(s: Save, now: number): number | null {
   if (s.stamina >= 100) return null;
-  const nextUnit = Math.floor(energyElapsed(s, now) / energyIntervalMs) + 1;
-  return Math.ceil((energyDeadline(s, nextUnit) - now) / 1000);
+  const currentTime = Math.max(now, s.energyAt);
+  const nextUnit = Math.floor(energyElapsed(s, currentTime) / energyIntervalMs) + 1;
+  return Math.ceil((energyDeadline(s, nextUnit) - currentTime) / 1000);
 }
 export function energyCountdown(s: Save, now: number) {
   if (s.stamina >= 100) return "";
@@ -1749,7 +1749,11 @@ export function transition(
           n--;
         }
       }
-      if (s.warmUp?.cityID === s.cityID && s.warmUp.cards.some((card) => card.id === o.id)) {
+      const warmUp = s.warmUp?.cityID === s.cityID && s.warmUp.cards.some((card) => card.id === o.id);
+      const arcCard = c.arc?.cards.find((card) => card.id === o.id);
+      if (!s.testOnly || rankingPreviewEnabled)
+        s.rankingOrders = scoreRankingOrder(s.rankingOrders, o.gold, !!warmUp || arcCard?.purpose === "support");
+      if (warmUp && s.warmUp) {
         s.warmUp = { ...s.warmUp, cards: s.warmUp.cards.filter((card) => card.id !== o.id) };
         c.orderXp = Math.min(cityThresholds[9], cityOrderXp(c) + o.xp);
         s.gold += o.gold;
@@ -1757,7 +1761,6 @@ export function transition(
         return done("reward", message(`+${o.gold} altın  ·  +${o.xp} XP`, `+${o.gold} gold  ·  +${o.xp} XP`));
       }
       let tickets = 0;
-      const arcCard = c.arc?.cards.find((card) => card.id === o.id);
       if (c.arc) {
         const card = arcCard!;
         if (s.season && (card.purpose === "normal" || card.purpose === "variety") && o.xp > 0) {

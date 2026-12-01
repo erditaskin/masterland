@@ -131,7 +131,9 @@ export function EnergyAdPanel({
           status: boostMinutes
             ? tx(`Kalan süre: ${boostMinutes} dk · ${boostUsed}/2 kullanıldı`, `${boostMinutes} min left · ${boostUsed}/2 used`)
             : tx(`Günlük hak: ${energyBoostDailyLimit - boostUsed}/2`, `Daily ads left: ${energyBoostDailyLimit - boostUsed}/2`),
-          text: save.stamina >= 100 ? tx("Enerji dolu", "Energy full") :
+          text: showing ? tx("Reklam gösteriliyor…", "Showing ad…") :
+            preparing ? tx("Hazırlanıyor…", "Preparing…") :
+            save.stamina >= 100 ? tx("Enerji dolu", "Energy full") :
             boostUsed >= energyBoostDailyLimit ? tx("Bugünkü haklar bitti", "Daily limit reached") :
             boostMinutes ? tx("Reklam izle · +2 saat", "Watch ad · +2 hours") :
             tx("Reklam izle · 2 saat", "Watch ad · 2 hours"),

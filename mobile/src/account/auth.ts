@@ -3,6 +3,7 @@ import * as Apple from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import * as Browser from "expo-web-browser";
 import type { AccountUser } from "./sessionClient";
+import { guestRegistrationRequest, clearGuestRegistrationRequest } from "./client";
 import { accountClient, accountConfig, authRedirect } from "./client";
 import { oauthCode } from "./oauthReturn";
 export type LoginProvider = "apple" | "google" | "facebook";
@@ -24,6 +25,7 @@ const publish = (change: Partial<AccountSnapshot>) => {
   listeners.forEach((listener) => listener());
 };
 let starting: Promise<void> | null = null;
+let linkedGuest: { guest: string; account: string } | null = null;
 
 const digest = (text: string) =>
   Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, text);
@@ -46,6 +48,7 @@ const challenge = async (verifier: string) => {
 Browser.maybeCompleteAuthSession();
 export const accountStore = {
   get: () => snapshot,
+  canTransferGuest: (guest: string, account: string) => linkedGuest?.guest === guest && linkedGuest.account === account,
   subscribe: (listener: () => void) => {
     listeners.add(listener);
     return () => {
@@ -80,7 +83,8 @@ export const accountStore = {
     publish({ busy: true, error: null });
     try {
       if (!(await accountClient.getSession()))
-        await accountClient.createGuest(Crypto.randomUUID());
+        await accountClient.createGuest(await guestRegistrationRequest());
+      await clearGuestRegistrationRequest().catch(() => {});
       const user = await accountClient.getUser();
       if (!user) throw Error("Guest session unavailable");
       publish({ ready: true, user });
@@ -178,6 +182,9 @@ export const accountStore = {
       const user = await accountClient.getUser();
       if (!user || (expectedID && user.id !== expectedID))
         throw Error("Session verification failed");
+      linkedGuest = session?.user.is_anonymous && !user.is_anonymous
+        ? { guest: session.user.id, account: user.id }
+        : null;
       publish({ ready: true, user, error: null });
       return true;
     } catch (error) {
@@ -192,13 +199,16 @@ export const accountStore = {
     }
   },
   signOut: async () => {
-    if (!accountClient || snapshot.busy) return;
+    if (!accountClient || snapshot.busy) return false;
     publish({ busy: true, error: null });
     try {
       await accountClient.signOut();
+      linkedGuest = null;
       publish({ user: null, error: null });
+      return true;
     } catch {
       publish({ error: "session-failed" });
+      return false;
     } finally {
       publish({ busy: false });
     }

@@ -6,7 +6,7 @@ import { createCloudSyncController } from "../src/account/cloudSyncController";
 import type { CloudSave } from "../src/account/cloudProtocol";
 const first = "00000000-0000-4000-8000-000000000001";
 const second = "00000000-0000-4000-8000-000000000002";
-function fixture(guest = false) {
+function fixture(guest = false, registered = false) {
   let local = fresh(100, "city1"),
     binding: string | null = null,
     online = true;
@@ -66,6 +66,7 @@ function fixture(guest = false) {
     local: () => local,
     localReady: () => true,
     isGuest: () => guest,
+    isRegistered: () => registered,
     fetch: async (owner) => {
       if (pauseFetch) await pauseFetch;
       if (!online) throw Error("offline");
@@ -409,4 +410,75 @@ test("local or divergent city progress waits for explicit confirmation", async (
     await f.controller.choose("device");
     assert.equal(f.remotes.get(first)?.payload.cities.city2?.introIndex, 2);
   }
+});
+
+test("a newer energy-only revision applies once for the bound account", async () => {
+  const f = fixture(true);
+  await f.controller.connect(first);
+  const remote = f.remotes.get(first)!;
+  f.setLocal({ ...f.local(), stamina: 8 });
+  f.remotes.set(first, { ...remote, revision: remote.revision + 1, payload: { ...remote.payload, stamina: 200 } });
+
+  await f.controller.retry();
+  assert.equal(f.local().stamina, 200);
+  assert.equal(f.controller.get().phase, "synced");
+
+  f.setLocal({ ...f.local(), stamina: 170 });
+  await f.controller.retry();
+  assert.equal(f.local().stamina, 170);
+  assert.equal(f.remotes.get(first)?.payload.stamina, 170);
+});
+
+test("higher cloud energy does not overwrite different device progress", async () => {
+  const f = fixture(true);
+  await f.controller.connect(first);
+  const remote = f.remotes.get(first)!;
+  f.setLocal({ ...f.local(), stamina: 8, gold: f.local().gold + 3 });
+  f.remotes.set(first, { ...remote, revision: remote.revision + 1, payload: { ...remote.payload, stamina: 200 } });
+
+  await f.controller.retry();
+  assert.equal(f.controller.get().phase, "choice");
+  assert.equal(f.local().stamina, 8);
+});
+
+test("binding a different existing account does not auto-replace a guest save", async () => {
+  const f = fixture(true);
+  await f.controller.connect(first);
+  f.change(25);
+  const cloud = { ...fresh(100, "city1"), xp: 5000 };
+  f.remotes.set(second, { user_id: second, payload: cloud, revision: 1, schema_version: 1, updated_at: new Date().toISOString() });
+  await f.controller.connect(second);
+  assert.equal(f.controller.get().phase, "choice");
+  assert.equal(f.local().gold, 25);
+  assert.equal(f.binding(), first);
+  assert.equal(f.remotes.get(second)?.payload.xp, 5000);
+});
+
+test("registered sign-in uploads local progress when it strictly dominates the cloud", async () => {
+  const f = fixture(false, true);
+  const cloud = fresh(100, "city1");
+  f.remotes.set(first, { user_id: first, payload: cloud, revision: 1, schema_version: 1, updated_at: new Date().toISOString() });
+  f.setLocal({ ...f.local(), xp: 120, gold: 17 });
+  await f.controller.connect(first);
+  assert.equal(f.remotes.get(first)?.payload.xp, 120);
+  assert.equal(f.remotes.get(first)?.payload.gold, 17);
+  assert.equal(f.controller.hasSynced(first, f.local()), true);
+
+  f.change(18);
+  f.offline(true);
+  await f.controller.retry();
+  assert.equal(f.controller.hasSynced(first, f.local()), false);
+  assert.equal(f.local().gold, 18);
+});
+
+test("a registered account never overwrites another bound account implicitly", async () => {
+  const f = fixture(false, true);
+  f.setLocal({ ...f.local(), xp: 120 });
+  await f.controller.connect(first);
+  const cloud = fresh(100, "city1");
+  f.remotes.set(second, { user_id: second, payload: cloud, revision: 1, schema_version: 1, updated_at: new Date().toISOString() });
+  await f.controller.connect(second);
+  assert.equal(f.controller.get().phase, "choice");
+  assert.equal(f.binding(), first);
+  assert.equal(f.remotes.get(second)?.payload.xp, 0);
 });

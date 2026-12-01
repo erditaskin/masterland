@@ -648,3 +648,7 @@ Eski sürümde turu atlayıp Karbasan’da ikinci üreticiyi hiç açmamış hes
 3× Enerji Boost simülatör kabulü için yerel Release derlemesinde Google test reklamıyla açıldı. Test kaydı normal oyuncu kaydından ayrıdır. Bu adımın kapsamı yerel prototip ve iOS ekran kontrolüdür.
 
 Enerji ekranı, isteğe bağlı reklam ödüllerini elmas seçeneğinin önüne aldı. Etkin boost kartı kalan süreyi ve sonraki reklamın iki saat ekleyeceğini gösterir. Ortak enerji göstergesi, boost sona erdiğinde normal sunuma döner. Reklam kotaları ve ödül hesapları mevcut kuralları kullanır.
+
+## 1 Aralık 2026 — Sıralama API yayını
+
+Masterland API 8c997ff7d1cf046081372e21675be60a6b2988c8 canlıya alındı. Dağıtım öncesi PostgreSQL yedeği ve arşiv kataloğu doğrulandı. 0007 ve 0008 migration'ları ayrı operatör adımında uygulandı. API rolüne yalnız sıralama numarası sequence'i için gereken USAGE yetkisi verildi. Canlı sağlık yanıtı yeni release kimliğini döndürdü. Kimliksiz sıralama isteği 401 döndürdü. Önceki API imajı rollback için saklandı.

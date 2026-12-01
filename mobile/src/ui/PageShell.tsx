@@ -22,6 +22,7 @@ export function PageShell({
   routeKey,
   onBodyHeight,
   dimmed = false,
+  parchment = false,
 }: {
   title: string;
   headingArt?: ImageSourcePropType;
@@ -35,6 +36,7 @@ export function PageShell({
   footer?: ReactNode;
   scroll?: boolean;
   dimmed?: boolean;
+  parchment?: boolean;
   routeKey: string;
   onBodyHeight?: (height: number) => void;
 }) {
@@ -71,7 +73,7 @@ export function PageShell({
       }}
     >
       <DesignSpace scale={scale}>
-        <MaterialFrame rect={[48, 664 - lift, 1110, Math.max(200, panelEnd - 664 + lift)]} />
+        <MaterialFrame rect={[48, 664 - lift, 1110, Math.max(200, panelEnd - 664 + lift)]} parchment={parchment} />
       {panelArt && <Image pointerEvents="none" accessible={false} source={panelArt} resizeMode="stretch"
         style={{ position: "absolute", left: 61 * scale, top: (677 - lift) * scale,
           width: 1084 * scale, height: (panelEnd - 691 + lift) * scale, borderRadius: 8 }} />}

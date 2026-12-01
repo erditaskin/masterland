@@ -1,5 +1,5 @@
 import { validateSave, type Save } from "../game/engine";
-import { NORMAL_SAVE_KEY, CONTROLLED_SAVE_KEY } from "../state/saveNamespace";
+import { NORMAL_SAVE_KEY, CONTROLLED_SAVE_KEY, LOCAL_RANKING_SAVE_KEY } from "../state/saveNamespace";
 import { createCloudOutbox } from "./cloudOutbox";
 interface Storage {
   getItem(key: string): Promise<string | null>;
@@ -14,10 +14,11 @@ const uuid = (value: unknown): value is string =>
   typeof value === "string" &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 export function cloudKeys(namespace: string) {
-  if (![NORMAL_SAVE_KEY, CONTROLLED_SAVE_KEY].includes(namespace))
+  if (![NORMAL_SAVE_KEY, CONTROLLED_SAVE_KEY, LOCAL_RANKING_SAVE_KEY].includes(namespace))
     throw Error("Invalid save namespace");
   return {
     binding: `@masterland/cloud-binding/${namespace}`,
+    signOut: `@masterland/cloud-sign-out/${namespace}`,
     adoption: `@masterland/cloud-adoption/${namespace}`,
     outbox: (owner: string) => {
       if (!uuid(owner)) throw Error("Invalid owner");
@@ -108,5 +109,14 @@ export async function resumeCloudAdoption(
     JSON.stringify({ ownerID: choice.ownerID, uploadedHash: null }),
   );
   await storage.removeItem(keys.adoption);
+  return true;
+}
+
+export async function recoverSignOutReset(storage: Storage, namespace: string) {
+  const keys = cloudKeys(namespace);
+  if (!(await storage.getItem(keys.signOut))) return false;
+  await storage.removeItem(keys.binding);
+  await storage.removeItem(namespace);
+  await storage.removeItem(keys.signOut);
   return true;
 }

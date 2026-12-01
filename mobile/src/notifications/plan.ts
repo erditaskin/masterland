@@ -5,7 +5,7 @@ const combineWindow = 15 * 60 * 1000;
 
 export function planGameplayReminder(save: Save, now: number, lastReminder: number) {
   const energyAt = save.stamina < energyCap(save)
-    ? energyDeadline(save, energyCap(save) - save.stamina)
+    ? Math.ceil(energyDeadline(save, energyCap(save) - save.stamina))
     : Infinity;
   let producerAt = Infinity;
   for (const city of Object.values(save.cities)) {
