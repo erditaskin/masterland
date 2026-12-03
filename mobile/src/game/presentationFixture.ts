@@ -39,6 +39,7 @@ export function presentationFixture(
   fullBoard = false,
   view?: string,
 ): Save {
+  if (view === "ranking-board") return presentationFixture(now, fullBoard, "board");
   if (view?.startsWith("ranking")) {
     const save = fresh(now, "city6");
     return { ...save, onboarding: "done", stamina: 100, gold: 127, gems: 29 };

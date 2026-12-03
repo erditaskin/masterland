@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentRef } from "react";
-import { Image, ImageBackground, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Image, ImageBackground, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { accountStore } from "../account/auth";
 import { rankingBackendEnabled } from "../account/client";
 import { readRankings, saveRankingProfile, type Rankings } from "../account/rankingRepository";
@@ -88,6 +88,10 @@ export function RankingPage({ save, language, preview, initial, onCloseEditor }:
   useEffect(() => {
     if (!onlineRanking) void localRankingProfile.load().catch(() => {});
   }, [onlineRanking]);
+  useEffect(() => {
+    if (onlineRanking && !owner && account.ready && !account.busy && !account.error)
+      void accountStore.ensureGuest();
+  }, [onlineRanking, owner, account.ready, account.busy, account.error]);
   const totalPlayers = current?.count ?? (sample ? 150 : 1);
   const fetchPage = async (accountID: string, target = 0, near = false) => {
     const request = ++requestVersion.current;
@@ -202,12 +206,14 @@ export function RankingPage({ save, language, preview, initial, onCloseEditor }:
     else if (editing) setEditing(false);
     else setSelected(null);
   };
+  const showRetry = !loading && !account.busy && (owner ? networkError : !!account.error);
   const unavailable = <View style={styles.empty}>
-    <Label title>{networkError ? t("Sıralama yüklenemedi.", "Could not load the leaderboard.")
-      : owner ? t("Sıralama yükleniyor…", "Loading leaderboard…")
-      : t("Sıralama için internet bağlantısı gerekiyor.", "Connect to see the leaderboard.")}</Label>
-    <OakButton text={t("Tekrar dene", "Try again")} disabled={loading}
-      onPress={() => owner ? void fetchPage(owner) : void accountStore.ensureGuest()} />
+    <Label title>{showRetry ? t("Sıralama yüklenemedi.", "Could not load the leaderboard.")
+      : t("Sıralama yükleniyor…", "Loading leaderboard…")}</Label>
+    {showRetry
+      ? <OakButton text={t("Tekrar dene", "Try again")}
+          onPress={() => owner ? void fetchPage(owner) : void accountStore.ensureGuest()} />
+      : <ActivityIndicator color={teal} />}
   </View>;
   if (onlineRanking && !current) return onCloseEditor
     ? <Modal transparent visible onRequestClose={closeProfile}>

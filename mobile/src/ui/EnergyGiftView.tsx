@@ -67,7 +67,7 @@ export function EnergyGiftView({
           <AppButton designRect={[949, boostTop + 12, 124, 124]} text="i"
             testID="energyBoostInfo" onPress={boost.onInfo} tone="secondary" />
           <DesignText rect={[130, boostTop + 139, 946, 57]} size={40} bold>
-            {tx("40 saniyede +1 enerji", "+1 energy every 40 seconds")}
+            {tx("20 saniyede +1 enerji", "+1 energy every 20 seconds")}
           </DesignText>
           <DesignText rect={[130, boostTop + 199, 946, 54]} size={38}>
             {boost.status}

@@ -2561,7 +2561,7 @@
   "approved_runtime_rules": {
     "stamina_capacity": "save.staminaCapacity or 100 for older saves",
     "stamina_cost": 1,
-    "stamina_regeneration_seconds": 120,
+    "stamina_regeneration_seconds": 60,
     "producer_output_tier": "Selected power tier above 100 current energy; tier 1 at or below 100.",
     "producer_batch_cooldown": true,
     "order_inventory_sources": [
@@ -2576,7 +2576,7 @@
   "energy_design": {
     "base_capacity": 100,
     "boost_threshold": 100,
-    "regeneration_seconds": 120,
+    "regeneration_seconds": 60,
     "capacity_step": 25,
     "capacity_gem_base": 3,
     "capacity_gem_step": 0,

@@ -676,3 +676,7 @@ Son Panayır görseli iPhone 16 Pro Release simülatöründe ikincil menüde kon
 2 Aralık 2026 — 1.0.6 (23) üretim ayarlı iPhone 16 Pro simülatöründe +25 ve 3× reklamları aynı test hesabında uçtan uca geçti. Canlı Google doğrulaması ve kalıcı teslim onayı iki tür için de görüldü. +25 günlük hakkı bir azalttı ve boost kotasını değiştirmedi. 3× iki saatlik süre verdi ve +25 kotasını değiştirmedi. Xcode sonucu `/tmp/masterland-106-reward-endcard.xcresult`. App Store yüklemesi yapılmadı.
 
 3 Aralık 2026 — Masterland 1.0.6 (23) imzalı App Store arşivi yüklendi. Türkçe ve İngilizce sürüm notları ile App Review test adımları güncellendi. App Store Connect, 23 numaralı derlemeyi seçili ve sürümü Waiting for Review durumunda gösterdi. Onay sonrası otomatik yayın seçili. Yükleme başarılıydı. Xcode, React, ReactNativeDependencies ve Hermes çerçeveleri için dSYM yükleme uyarısı verdi.
+
+3 Aralık 2026 — Normal enerji dolumu 120 saniyeden 60 saniyeye, 3× dolum 40 saniyeden 20 saniyeye düşürüldü. Sayaç, çevrimdışı dolum ve dolum bildirimi ortak süreyi kullanır.
+
+3 Aralık 2026 — İlk açılış akışına Türkçe ve İngilizce bildirim ekranı eklendi. Sistem izin isteği “Bildirimleri aç” seçimine bağlandı. “Şimdi değil” seçimi cihazda saklanır.

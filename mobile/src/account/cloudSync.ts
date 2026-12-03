@@ -4,13 +4,17 @@ import NetInfo from "@react-native-community/netinfo";
 import { AppState } from "react-native";
 import * as Crypto from "expo-crypto";
 import { accountStore } from "./auth";
-import { accountConfig, localRankingBackend } from "./client";
+import { accountConfig, localRankingBackend, rankingBackendEnabled } from "./client";
 import { deletionStore } from "./deletion";
 import { createCloudOutbox } from "./cloudOutbox";
 import { cloudKeys, readCloudBinding } from "./cloudLocal";
 import { settleApplePurchase } from "./purchaseRepository";
 import { fetchCloudSave, writeCloudSave } from "./cloudRepository";
 import { createCloudSyncController } from "./cloudSyncController";
+import { rankingCache, readRankings } from "./rankingRepository";
+import { createRankingRefresh } from "./rankingRefresh";
+import { level } from "../game/engine";
+import { rankingBreakdown } from "../game/ranking";
 import { gameStore } from "../state/store";
 import { resolveSaveNamespace } from "../state/saveNamespace";
 import { testModeEnabled } from "../game/testMode";
@@ -22,6 +26,14 @@ const namespace = resolveSaveNamespace({
 }).key;
 export const cloudSyncEnabled = accountConfig.enabled && !testModeEnabled;
 const queues = new Map<string, ReturnType<typeof createCloudOutbox>>();
+const refreshRanking = createRankingRefresh(
+  () => accountStore.get().user?.id,
+  (owner) => {
+    const cached = rankingCache.get();
+    return cached?.owner === owner ? cached.value.me.score.total : undefined;
+  },
+  readRankings,
+);
 export const cloudSync = createCloudSyncController({
   local: () => gameStore.get().save,
   localReady: () =>
@@ -60,14 +72,18 @@ export const cloudSync = createCloudSyncController({
         key: cloudKeys(namespace).outbox(owner),
         ownerID: owner,
         newID: Crypto.randomUUID,
-        write: (ownerID, task) =>
-          writeCloudSave(
+        write: async (ownerID, task) => {
+          const result = await writeCloudSave(
             ownerID,
             task.save,
             task.expectedRevision,
             task.requestID,
             "normal",
-          ),
+          );
+          if (rankingBackendEnabled && result.kind === "saved" && result.revision === task.expectedRevision + 1)
+            refreshRanking(ownerID, rankingBreakdown(task.save, level(task.save)).total);
+          return result;
+        },
       });
       queues.set(owner, queue);
     }

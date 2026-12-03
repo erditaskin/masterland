@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Notifications from "expo-notifications";
+import { IosAuthorizationStatus, getPermissionsAsync, requestPermissionsAsync,
+  cancelScheduledNotificationAsync, scheduleNotificationAsync, SchedulableTriggerInputTypes } from "expo-notifications";
 import { AppState } from "react-native";
 import { languageStore } from "../i18n/locale";
 import { gameStore } from "../state/store";
@@ -11,9 +12,9 @@ const gameplayID = "masterland-gameplay-reminder";
 const returnID = "masterland-return-reminder";
 type Preferences = { enabled: boolean; returnEnabled: boolean };
 type Delivery = { last: number; pending?: number };
-type Settings = Preferences & { permission: "unknown" | "allowed" | "requestable" | "blocked"; busy: boolean; error: boolean };
+type Settings = Preferences & { permission: "unknown" | "allowed" | "requestable" | "blocked"; busy: boolean; error: boolean; hasPreference: boolean };
 
-let settings: Settings = { enabled: true, returnEnabled: false, permission: "unknown", busy: false, error: false };
+let settings: Settings = { enabled: true, returnEnabled: false, permission: "unknown", busy: false, error: false, hasPreference: false };
 const listeners = new Set<() => void>();
 let queue = Promise.resolve();
 
@@ -28,9 +29,10 @@ function run(work: () => Promise<void>) {
 }
 
 async function readPermission() {
-  const permission = await Notifications.getPermissionsAsync();
+  const permission = await getPermissionsAsync();
   update({
-    permission: permission.granted
+    permission: permission.granted ||
+      permission.ios?.status === IosAuthorizationStatus.PROVISIONAL
       ? "allowed"
       : permission.canAskAgain ? "requestable" : "blocked",
   });
@@ -40,8 +42,8 @@ async function clearSchedule(now: number): Promise<Delivery> {
   const raw = await AsyncStorage.getItem(deliveryKey);
   const { last = 0, pending } = raw ? JSON.parse(raw) as Delivery : {};
   await Promise.all([
-    Notifications.cancelScheduledNotificationAsync(gameplayID),
-    Notifications.cancelScheduledNotificationAsync(returnID),
+    cancelScheduledNotificationAsync(gameplayID),
+    cancelScheduledNotificationAsync(returnID),
   ]);
   const delivery = { last: pending && pending <= now ? Math.max(last, pending) : last };
   await AsyncStorage.setItem(deliveryKey, JSON.stringify(delivery));
@@ -49,10 +51,10 @@ async function clearSchedule(now: number): Promise<Delivery> {
 }
 
 async function schedule(identifier: string, body: string, at: number) {
-  await Notifications.scheduleNotificationAsync({
+  await scheduleNotificationAsync({
     identifier,
     content: { title: "Masterland", body },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
+    trigger: { type: SchedulableTriggerInputTypes.DATE, date: at },
   });
 }
 
@@ -79,13 +81,18 @@ async function reschedule(now: number) {
   }
 }
 
-function setPreferences(next: Partial<Preferences>) {
-  return run(async () => {
-    const { enabled, returnEnabled } = { ...settings, ...next };
-    await AsyncStorage.setItem(preferenceKey, JSON.stringify({ enabled, returnEnabled }));
-    update({ enabled, returnEnabled, error: false });
-    await clearSchedule(Date.now());
-  });
+async function savePreferences(next: Partial<Preferences>) {
+  const { enabled, returnEnabled } = { ...settings, ...next };
+  await AsyncStorage.setItem(preferenceKey, JSON.stringify({ enabled, returnEnabled }));
+  update({ enabled, returnEnabled, hasPreference: true, error: false });
+  await clearSchedule(Date.now());
+}
+
+async function requestPermission() {
+  update({ busy: true, error: false });
+  await requestPermissionsAsync({ ios: { allowAlert: true, allowBadge: false, allowSound: false } });
+  await readPermission();
+  update({ busy: false });
 }
 
 export const reminders = {
@@ -97,7 +104,7 @@ export const reminders = {
   start() {
     void run(async () => {
       const raw = await AsyncStorage.getItem(preferenceKey);
-      if (raw) update(JSON.parse(raw) as Preferences);
+      if (raw) update({ ...(JSON.parse(raw) as Preferences), hasPreference: true });
       await clearSchedule(Date.now());
       await readPermission();
     });
@@ -113,14 +120,12 @@ export const reminders = {
     });
     return () => subscription.remove();
   },
-  setEnabled: (enabled: boolean) => setPreferences({ enabled }),
-  setReturnEnabled: (returnEnabled: boolean) => setPreferences({ returnEnabled }),
-  requestPermission() {
-    return run(async () => {
-      update({ busy: true, error: false });
-      await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowBadge: false, allowSound: false } });
-      await readPermission();
-      update({ busy: false });
-    });
-  },
+  setEnabled: (enabled: boolean) => run(() => savePreferences({ enabled })),
+  setReturnEnabled: (returnEnabled: boolean) => run(() => savePreferences({ returnEnabled })),
+  completeIntro: (enabled: boolean) => run(async () => {
+    if (settings.hasPreference) return;
+    await savePreferences({ enabled });
+    if (enabled) await requestPermission();
+  }),
+  requestPermission: () => run(requestPermission),
 };

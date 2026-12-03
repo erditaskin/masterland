@@ -940,3 +940,11 @@ Panayır rehberi ilk bilette ve ilk kutuya yetecek 4 bilete ulaşıldığında a
 3× enerji dolum reklamı üretim derlemesinde sunucu tarafından doğrulanır. UTC gününde iki hak tanınır. Her doğrulanmış izleme iki saat ekler ve +25 enerji reklamının mevcut kotasını tüketmez.
 
 İkincil sayfaların alt menüsünde Christmas Market düğmesi, üretici grubu portreleri gibi tek bir resim kullanır. Karlı çamların önünde, hediyelik kutuların sergilendiği açık tezgâhlı küçük bir kermes evi görünür. Çatısı alçak ve yuvarlak, cephesi ise bayraklar ve ışıklarla süslüdür. Tezgâh düğmenin kenarlarına kadar büyütülür. Kar, arka plandaki çamlarda ve zeminde görünür. Düğme ölçüleri ve alt menünün ortak ahşap gövdesi korunur.
+
+## 3 Aralık 2026 — Enerji dolum hızı
+
+Doğal dolum dakikada bir enerji verir. Etkin 3× boost sırasında her 20 saniyede bir enerji dolar. Oyun kapalıyken geçen süre de doluma katılır. Doğal dolum 100 enerjide durur.
+
+## 3 Aralık 2026 — İlk açılışta bildirim tercihi
+
+İlk açılışta oyuncuya enerji ve üretici hatırlatmalarını açıklayan bir ekran gösterilir. “Bildirimleri aç” iOS izin isteğini başlatır. “Şimdi değil” seçimi hatırlatmaları kapatır ve oyuncu oyuna devam eder. Seçim saklanır ve Hesap ayarlarından değiştirilebilir. 48 saatlik geri dönüş hatırlatması oyuncu açana kadar kapalıdır.

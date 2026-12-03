@@ -1,4 +1,5 @@
 import { accountClient } from "./client";
+import { accountStore } from "./auth";
 
 export type RankingScore = { normal: number; support: number; levels: number; towns: number; total: number };
 export type RankedPlayer = { id: number; name: string; avatar: number; rank: number; score: RankingScore };
@@ -15,6 +16,8 @@ const player = (value: unknown): value is RankedPlayer =>
   ["normal", "support", "levels", "towns", "total"].every((key) => typeof (value.score as Record<string, unknown>)[key] === "number");
 
 let profileVersion = 0;
+let requested = 0;
+let published = 0;
 let cached: { owner: string; value: Rankings } | null = null;
 const listeners = new Set<() => void>();
 export const rankingCache = {
@@ -26,12 +29,14 @@ export const rankingCache = {
 };
 export async function readRankings(owner: string, page = 0, near = false): Promise<Rankings> {
   const version = profileVersion;
+  const request = ++requested;
   const value = await accountClient?.request(`/v1/ranking?page=${page}${near ? "&near=me" : ""}`, { ownerID: owner });
   if (!object(value) || !index(value.page) || !index(value.count) || !player(value.me) ||
       !Array.isArray(value.players) || !value.players.every(player))
     throw Error("Invalid ranking response");
   const result = { page: value.page, count: value.count, me: value.me, players: value.players };
-  if (version === profileVersion) {
+  if (version === profileVersion && request > published && accountStore.get().user?.id === owner) {
+    published = request;
     cached = { owner, value: result };
     listeners.forEach((listener) => listener());
   }

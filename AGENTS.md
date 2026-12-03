@@ -77,3 +77,7 @@ Parşömen içindeki yeni kontrolleri `mobile/src/ui/Controls.tsx` içindeki App
 Yeni şehirde metinleri ve erişilebilirlik etiketlerini Türkçe ve İngilizce simülatör kontrollerinden geçirin. Onaylı şehir, üretici, ürün ve başarı adlarını atlasın TR/EN kaynak verisiyle karşılaştırın. Başarı basamakları, ödüller, tahta durumları ve üretici etiketleri ortak bileşenlerin yerelleştirmesinden gelir. Üretici durum bandı kartın altına sabitlenir ve portrenin en fazla küçük bir alt bölümünü örter. Bu maddeler yeni şehir için tekrar talep beklenmeden uygulanır.
 
 Şehir ustalığında meslek, üretici ve birleşik unvan eşlemeleri `data/content-reference.json` içindeki ortak şehir uzmanlığı verisinden gelir. Her yerel mesleği, yedi seviyeyi ve her seviyedeki birleşik unvanı yeni şehir için doğrulayın. Aynı şehrin tüm meslekleri eşiğe gelmeden birleşik ödül açılamaz.
+
+## Simülatör kullanımı ve temizlik
+
+Varsayılan cihaz Device Hub’daki iPhone 16 Pro (iOS 18.6, UDID `0BC91558-F286-4AEF-B78A-B1724D72D6CB`) simülatörüdür. Testler arasında bu cihazı yeniden kullanın. Temiz kurulum veya bağımsız sistem izni akışı zorunluysa göreve özel bir simülatör oluşturun. Kanıtı kaydeder kaydetmez bu geçici cihazı kapatın ve silin. Ana cihazı, mevcut kaydını ve diğer projelerin kaynaklarını koruyun.

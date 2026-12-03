@@ -143,8 +143,8 @@ export function EnergyAdPanel({
           disabled: boostUsed >= energyBoostDailyLimit || save.stamina >= 100 || preparing || showing || ad.rewardPending,
           onWatch: () => { void energyAds.watch(undefined, true); },
           onInfo: () => Alert.alert(tx("3× Enerji Boost", "3× Energy Boost"), tx(
-            "Enerjin 2 saat boyunca üç kat hızlı dolar. 2 dakika yerine 40 saniyede 1 enerji kazanırsın. İkinci reklam hızı artırmadan süreye 2 saat ekler. Oyun kapalıyken de işler ve enerji 100’de durur.",
-            "Energy refills three times faster for 2 hours. You gain 1 energy every 40 seconds instead of every 2 minutes. The second ad adds 2 hours at the same speed. It works while the game is closed and refills up to 100.",
+            "Enerjin 2 saat boyunca üç kat hızlı dolar. 1 dakika yerine 20 saniyede 1 enerji kazanırsın. İkinci reklam hızı artırmadan süreye 2 saat ekler. Oyun kapalıyken de işler ve enerji 100’de durur.",
+            "Energy refills three times faster for 2 hours. You gain 1 energy every 20 seconds instead of every minute. The second ad adds 2 hours at the same speed. It works while the game is closed and refills up to 100.",
           )),
         } : undefined}
       />

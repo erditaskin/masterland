@@ -1188,6 +1188,21 @@ final class MasterlandPresentationTests:XCTestCase {
         let first = app.buttons["cell-0"], last = app.buttons["cell-53"]
         XCTAssertTrue(first.isHittable && last.isHittable)
     }
+    func testMarketGemOffersShowTheirPrice() {
+        app.open(URL(string: "masterland://presentation-review/market")!)
+        let energy = app.buttons["exchange-energy25"]
+        let gold = app.buttons["exchange-gold500"]
+        XCTAssertTrue(energy.waitForExistence(timeout: 20))
+        XCTAssertTrue(gold.exists)
+        let labels = ["5 elmasla satın al", "Buy for 5 gems"]
+        XCTAssertTrue(labels.contains(energy.label), energy.label)
+        XCTAssertTrue(labels.contains(gold.label), gold.label)
+        let wallet = app.buttons["gems"]
+        let before = wallet.label
+        gold.tap()
+        XCTAssertNotEqual(wallet.label, before)
+    }
+
     func testConnectedActionsKeepTheirGameState() {
         app.open(URL(string:"masterland://presentation-review/storage")!)
         XCTAssertTrue(app.buttons["storage-1"].waitForExistence(timeout:30))
@@ -2447,7 +2462,81 @@ final class ChristmasMarketSeasonTests: XCTestCase {
     }
 }
 
+final class NotificationAcceptance: XCTestCase {
+    func testFirstLaunchCanSkipNotifications() {
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.launch()
+        let skip = app.buttons["firstRunSkipNotifications"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 30))
+        let preview = XCTAttachment(screenshot: app.screenshot())
+        preview.name = "notification-first-launch"
+        preview.lifetime = .keepAlways
+        add(preview)
+        skip.tap()
+        let welcome = app.buttons["tutorialStart"]
+        XCTAssertTrue(welcome.waitForExistence(timeout: 10))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(welcome.waitForExistence(timeout: 30))
+        XCTAssertFalse(skip.exists)
+    }
+
+    func testFirstLaunchCanRequestNotifications() {
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.launch()
+        let enable = app.buttons["firstRunEnableNotifications"]
+        XCTAssertTrue(enable.waitForExistence(timeout: 30))
+        enable.tap()
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = system.buttons.matching(NSPredicate(
+            format: "label IN %@", ["Allow", "İzin Ver"]
+        )).firstMatch
+        XCTAssertTrue(allow.waitForExistence(timeout: 15))
+        allow.tap()
+        XCTAssertTrue(app.buttons["tutorialStart"].waitForExistence(timeout: 10))
+    }
+}
+
+final class EnergyRefillAcceptance: XCTestCase {
+    func testBoostCardShowsTwentySecondRefill() {
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.open(URL(string: "masterland://review")!)
+        let energy = app.buttons["stamina"]
+        XCTAssertTrue(energy.waitForExistence(timeout: 30))
+        energy.tap()
+        XCTAssertTrue(app.buttons["watchEnergyBoost"].waitForExistence(timeout: 10))
+        let rate = app.staticTexts.matching(NSPredicate(
+            format: "label IN %@", ["+1 energy every 20 seconds", "20 saniyede +1 enerji"]
+        )).firstMatch
+        XCTAssertTrue(rate.exists)
+    }
+}
+
+final class RankingHudAcceptance: XCTestCase {
+    func testRankChipAndLeaderboardButton() {
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.open(URL(string: "masterland://presentation-review/ranking-board")!)
+        let rank = app.staticTexts["rankingHudRank"]
+        XCTAssertTrue(rank.waitForExistence(timeout: 30))
+        XCTAssertEqual(rank.label, "128")
+        app.buttons["openRanking"].tap()
+        XCTAssertTrue(app.buttons["jumpToRank"].waitForExistence(timeout: 10))
+    }
+}
+
 final class ProductionProfileAcceptance: XCTestCase {
+    func testLeaderboardLoadsWithoutShowingRetry() {
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.launch()
+        let leaderboard = app.buttons["openRanking"]
+        XCTAssertTrue(leaderboard.waitForExistence(timeout: 30))
+        let retry = app.buttons.matching(NSPredicate(format: "label IN %@", ["Try again", "Tekrar dene"])).firstMatch
+        leaderboard.tap()
+        XCTAssertFalse(retry.exists)
+        XCTAssertTrue(app.buttons["jumpToRank"].waitForExistence(timeout: 15))
+        XCTAssertFalse(retry.exists)
+    }
+
     func testGuestCanOpenProfileEditorFromAccount() {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")

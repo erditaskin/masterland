@@ -17,7 +17,7 @@ import { Label } from "./Controls";
 import { Item } from "./Art";
 import type { Language } from "../i18n/locale";
 import { renderBoardGuide, type BoardGuide } from "../game/boardGuide";
-import { ReadyGlow, useReadyPulse } from "./ReadyGlow";
+import { useReadyPulse } from "./ReadyGlow";
 import { Button } from "./Controls";
 import {
   approvedDesignRect,
@@ -262,8 +262,6 @@ export const WalletHUD = memo(function WalletHUD({
     portraitWidth, portraitHeight,
   ] as const;
   const handWindows = [[0.015, 0.335, 0.14, 0.16], [0.785, 0.27, 0.13, 0.31]] as const;
-  const wood = require("../../assets/art/city-achievement-wood-v1.png");
-  const woodGrain = [310, 266, 450, 270] as const;
   const profileHitRect = [
     duo[0], profileRing[1], Math.max(duo[2], shield[0] + shield[2] - duo[0]), shield[1] + shield[3] - profileRing[1],
   ] as const;
@@ -280,7 +278,12 @@ export const WalletHUD = memo(function WalletHUD({
     if (rankingBackendEnabled && playerAccount)
       void readRankings(playerAccount).catch(() => {});
   }, [playerAccount]);
-  const rank = rankingPreview ? 128 : ranking?.owner === playerAccount ? ranking?.value.me.rank : undefined;
+  const rankedPlayer = ranking?.owner === playerAccount ? ranking?.value.me : undefined;
+  const rank = rankingPreview ? 128 : rankedPlayer?.rank;
+  const rankingLabel = language === "tr" ? "Sıralama" : "Leaderboard";
+  const rankingButtonLabel = rankedPlayer && !rankingPreview
+    ? `${rankingLabel}, ${language === "tr" ? "sıra" : "rank"} ${rankedPlayer.rank}, ${rankedPlayer.score.total} ${language === "tr" ? "puan" : "points"}`
+    : rankingLabel;
   const rankingEnabled = rankingPreviewEnabled || rankingBackendEnabled;
   const walletStride = rankingEnabled ? 229 : 264;
   const walletWidth = walletStride - 15;
@@ -290,7 +293,12 @@ export const WalletHUD = memo(function WalletHUD({
   const infoX = infoRight - infoSize;
   const rankingSize = Math.max(116, infoSize + 38);
   const rankingX = infoX - rankingSize - 12;
-  const rankingY = gemY + (gemHeight - rankingSize) / 2;
+  const rankingY = Math.max(safeTop / scale + 18, gemY + (gemHeight - rankingSize) / 2);
+  const rankingFace = [rankingX, rankingY, rankingSize, rankingSize] as const;
+  const trophyY = rankingY - 28;
+  const trophySize = 106;
+  const rankChipWidth = Math.min(96, Math.max(50, 22 + String(rank ?? "").length * 14));
+  const rankChip = [rankingX + (rankingSize - rankChipWidth) / 2, rankingY + 85, rankChipWidth, 29] as const;
   const gemRight = (rankingEnabled ? rankingX : infoX) - 20;
   const walletStart = gemRight - 2 * walletStride - walletWidth;
   const infoRect = [infoRight - infoSize, gemY + (gemHeight - infoSize) / 2, infoSize, infoSize] as const;
@@ -454,17 +462,23 @@ export const WalletHUD = memo(function WalletHUD({
           );
         })}
         {rankingEnabled && <>
-          <DesignSurface rect={[rankingX + 3, rankingY + 6, rankingSize, rankingSize]} fill="#3f260f" radius={rankingSize / 2} />
-          <DesignSurface rect={[rankingX, rankingY, rankingSize, rankingSize]} fill="#1c635a" end="#07332f"
-            stroke="#e4b65d" radius={rankingSize / 2} line={4} />
-          <DesignSurface rect={[rankingX + 6, rankingY + 6, rankingSize - 12, rankingSize - 12]}
-            stroke="#a77933" radius={(rankingSize - 12) / 2} line={2} />
-          <DesignText rect={[rankingX + 8, rankingY + (rank ? 8 : 15), rankingSize - 16, rank ? 55 : rankingSize - 30]}
-            size={rank ? 49 : 62} fit align="center">🏆</DesignText>
-          {rank !== undefined && <DesignText rect={[rankingX + 7, rankingY + 63, rankingSize - 14, 35]}
-            size={27} fit bold align="center" color="#fff0c2">{rank}</DesignText>}
-          <DesignBox rect={[rankingX - 5, rankingY - 5, rankingSize + 10, rankingSize + 10]}>
-            <Button testID="openRanking" label={language === "tr" ? "Sıralama" : "Leaderboard"}
+          <DesignSurface rect={[rankingX + 2, rankingY + 6, rankingSize, rankingSize]}
+            fill="#42220e" radius={rankingSize / 2} />
+          <DesignImage source={wood} rect={rankingFace} crop={woodGrain} radius={rankingSize / 2} />
+          <DesignSurface rect={rankingFace} stroke="#51250e" radius={rankingSize / 2} line={3} />
+          <DesignSurface rect={[rankingX + 3, rankingY + 3, rankingSize - 6, rankingSize - 6]}
+            stroke="#c27b34" radius={(rankingSize - 6) / 2} line={3} />
+          <DesignSurface rect={[rankingX + 8, rankingY + 8, rankingSize - 16, rankingSize - 16]}
+            fill="#35170760" stroke="#693611" radius={(rankingSize - 16) / 2} line={4} />
+          <DesignSurface rect={[rankingX + 10, rankingY + 10, rankingSize - 20, rankingSize - 20]}
+            stroke="#eda94f" radius={(rankingSize - 20) / 2} line={2} />
+          <DesignImage source={require("../../assets/art/ranking/wooden-trophy.png")}
+            rect={[rankingX + (rankingSize - trophySize) / 2 + 3, trophyY, trophySize, trophySize]} fit />
+          <DesignSurface rect={rankChip} fill="#ffe5ac" end="#d9a15b" stroke="#653811" radius={14.5} line={2} />
+          <DesignText rect={[rankChip[0], rankChip[1] - 2, rankChip[2], rankChip[3]]}
+            testID="rankingHudRank" size={21} fit bold align="center" color="#4b260f">{rank ?? "–"}</DesignText>
+          <DesignBox rect={[rankingX - 5, trophyY, rankingSize + 10, rankingY + rankingSize + 5 - trophyY]}>
+            <Button testID="openRanking" label={rankingButtonLabel}
               onPress={() => open({ kind: "ranking" })} style={{ flex: 1 }}><View /></Button>
           </DesignBox>
         </>}
@@ -696,6 +710,9 @@ const cityNavigationStyles = StyleSheet.create({
   marketArt: { width: "100%", height: "100%" },
 });
 
+const wood = require("../../assets/art/city-achievement-wood-v1.png");
+const woodGrain = [310, 266, 450, 270] as const;
+
 export function CityAchievementBadge({ save, reduced, achievementRect, open }: {
   save: Save; reduced: boolean; achievementRect: DesignRect; open: (page: Page) => void;
 }) {
@@ -710,36 +727,45 @@ export function CityAchievementBadge({ save, reduced, achievementRect, open }: {
     }
     return { earned, claimable };
   }, [save]);
-  const badgePulse = useReadyPulse(claimable, reduced || !!save.reducedMotion, earned, -1);
-  const achievementFill = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(badgePulse.get(), [0, 1], ["#214928", "#567c2b"]),
+  const reducedMotion = reduced || !!save.reducedMotion;
+  const badgePulse = useReadyPulse(claimable, reducedMotion, earned, -1);
+  const readyLight = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(reducedMotion ? 1 : badgePulse.get(), [0, 1], ["#ffc94e", "#92c94f"]),
   }));
   const [x, y, w, h] = achievementRect;
-  const badgeRect = achievementRect;
   const { scale } = useDesignSpace();
   return <>
-        <DesignSurface
-          rect={badgeRect}
-          fill={claimable ? "#376c31" : "#163749"}
-          end={claimable ? "#1a4227" : "#071f2e"}
-          stroke={claimable ? "#fff0a1" : "#d8ae58"}
+        <DesignSurface rect={[x, y + 4, w, h]} fill="#4b220e" radius={31} />
+        <DesignImage
+          source={wood}
+          crop={woodGrain}
+          rect={achievementRect}
           radius={31}
-          line={3}
         />
-        {claimable && (
-          <DesignBox rect={badgeRect} style={{ pointerEvents: "none" }}>
-            <Animated.View
-              pointerEvents="none"
-              style={[{ position: "absolute", inset: 3 * scale, borderRadius: 27 * scale }, achievementFill]}
-            />
-          </DesignBox>
-        )}
+        <DesignSurface rect={achievementRect} stroke="#663713" radius={31} line={3} />
+        <DesignSurface
+          rect={[x + 5, y + 5, w - 10, h - 10]}
+          fill="#3216067a"
+          stroke="#e4a449"
+          radius={26}
+          line={2}
+        />
+        <DesignSurface rect={[x + w * 0.14, y + h * 0.14, h * 0.72, h * 0.72]}
+          fill="#562b0f" end="#331807" stroke="#b37439" radius={h * 0.36} line={2} />
         <DesignImage
           source={require("../../assets/art/route-icons-v2.png")}
           crop={achievementBadgeCrop}
-          rect={[x + w * 0.08, y + h * 0.18, w * 0.46, h * 0.64]}
+          rect={[x + w * 0.14, y + h * 0.20, h * 0.72, h * 0.60]}
           fit
         />
+        <DesignBox rect={[x + w * 0.11, y + h * 0.66, h * 0.20, h * 0.20]} style={{ pointerEvents: "none" }}>
+          <Animated.View style={[StyleSheet.absoluteFill, {
+            backgroundColor: "#ffc94e",
+            borderColor: "#5a411b",
+            borderRadius: h * 0.10 * scale,
+            borderWidth: 2 * scale,
+          }, claimable && readyLight]} />
+        </DesignBox>
         <DesignText
           rect={[x + w * 0.53, y, w * 0.4, h]}
           size={42}
@@ -751,7 +777,6 @@ export function CityAchievementBadge({ save, reduced, achievementRect, open }: {
         >
           {earned}
         </DesignText>
-        {claimable && <DesignBox rect={badgeRect} style={{ pointerEvents: "none" }}><ReadyGlow pulse={badgePulse} /></DesignBox>}
         <DesignBox
           rect={[x, y - (Math.max(132, h) - h) / 2, w, Math.max(132, h)]}
         >

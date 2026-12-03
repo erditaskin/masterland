@@ -157,7 +157,8 @@ test("producer batch and offline refill", () => {
 test("offline energy caps and backwards clock cannot grant energy", () => {
   const s = twice();
   assert.equal(advance(s, now - 1).stamina, 98);
-  assert.equal(advance(s, now + 120000).stamina, 99);
+  assert.equal(advance(s, now + 59_999).stamina, 98);
+  assert.equal(advance(s, now + 60_000).stamina, 99);
   assert.equal(advance(s, now + 9999999).stamina, 100);
 });
 test("idle full energy returns same state", () => {

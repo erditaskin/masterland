@@ -244,7 +244,7 @@ export function AppButton({
   text: string;
   onPress: () => void;
   testID?: string;
-  tone?: "primary" | "secondary" | "muted" | "danger";
+  tone?: "primary" | "secondary" | "muted" | "danger" | "gem";
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
   designRect?: DesignRect;
@@ -257,21 +257,22 @@ export function AppButton({
     : ([0, 0, 0, 0] as const);
   const placement = useDesignRect(hit);
   const primary = tone === "primary";
+  const gem = tone === "gem";
   const fill = disabled
     ? semanticColors.disabled
-    : primary
+    : gem ? "#4d218c" : primary
       ? theme.primary
       : theme.paper;
   const top = disabled
     ? "#c6c8c4"
-    : primary
+    : gem ? "#8151c8" : primary
       ? theme.primaryLight
       : theme.paperLight;
   if (designRect) {
     const [x, y, w, h] = designRect;
     const ink = disabled
       ? "#f5f4ef"
-      : primary
+      : gem ? "#fff5ff" : primary
         ? theme.onPrimary
         : tone === "danger"
           ? semanticColors.danger
@@ -351,7 +352,7 @@ export function AppButton({
         color={
           disabled
             ? semanticColors.disabledInk
-            : primary
+            : gem ? "#fff5ff" : primary
               ? theme.onPrimary
               : tone === "muted"
                 ? theme.mutedInk

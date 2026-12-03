@@ -38,8 +38,8 @@ test("bonus energy never regenerates; crossing threshold resets refill clock", (
   }
   assert.equal(s.stamina, 99);
   assert.equal(s.energyAt, now);
-  assert.equal(advance(s, now + 119999).stamina, 99);
-  assert.equal(advance(s, now + 120000).stamina, 100);
+  assert.equal(advance(s, now + 59_999).stamina, 99);
+  assert.equal(advance(s, now + 60_000).stamina, 100);
   assert.equal(advance(s, now + 99999999).stamina, 100);
 });
 test("old capacity saves preserve wallet energy items and never retroactively reward", () => {
@@ -166,7 +166,7 @@ test("locked city orders can be seen without being deliverable; energy countdown
   s.stamina = 125;
   assert.equal(energyCountdown(s, now), "");
   s.stamina = 90;
-  assert.equal(energyCountdown(s, now), "20:00");
+  assert.equal(energyCountdown(s, now), "10:00");
 });
 test("production builds block test refill and StoreKit credit at domain boundary", () => {
   const s = fresh(now, "city1");

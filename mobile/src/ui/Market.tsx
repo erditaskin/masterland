@@ -267,13 +267,15 @@ export function Market({
                 <ActionButton
                   designRect={[410, y + 218, 660, 130]}
                   testID={"exchange-" + offer.id}
+                  tone="gem"
                   text={accountText(
-                    `${offer.gems} elmas · Al`,
-                    `${offer.gems} gems · Buy`,
+                    `${offer.gems} elmasla satın al`,
+                    `Buy for ${offer.gems} gems`,
                   )}
                   disabled={save.gems < offer.gems}
                   onPress={() => dispatch({ type: "exchange", id: offer.id })}
                 />
+                {save.gems >= offer.gems && <ChromeSprite index={7} rect={[447, y + 252, 58, 58]} />}
               </Fragment>
             );
           })}

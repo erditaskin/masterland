@@ -6,6 +6,7 @@ import { warmUpIntervalMs } from "./game/orders/warmUp";
 import { FrostpineBoardSnow } from "./ui/FrostpineBoardSnow";
 import { FrostpineSnowfall } from "./ui/FrostpineSnowfall";
 import { FirstRunGuide } from "./ui/FirstRunGuide";
+import { NotificationIntro } from "./ui/NotificationIntro";
 import { BOARD_ROWS, boardCapacity, boardColumns } from "./game/grid";
 import { PresentationPage } from "./ui/PresentationPage";
 import { presentationRailOrders } from "./game/presentationFixture";
@@ -95,6 +96,7 @@ function boardPresentation(view: string | null): string | null {
     : "board";
 }
 function presentationPage(view: string): Page | null {
+  if (view === "ranking-board") return null;
   if (view.startsWith("ranking")) return { kind: "ranking" };
   if (
     view === "board" ||
@@ -157,6 +159,7 @@ function Game({
   }, []);
   const snapshot = useSyncExternalStore(gameStore.subscribe, gameStore.get),
     { save, ready, error, result, revision, review, tutorialPractice } = snapshot;
+  const notificationSettings = useSyncExternalStore(reminders.subscribe, reminders.get);
   useEffect(() => reminders.start(), []);
   useEffect(() => {
     if (!ready) return;
@@ -563,6 +566,8 @@ function Game({
     "achievement",
   ].includes(presentation);
   const guideStep = save.onboarding;
+  const showNotificationIntro = ready && !review && guideStep === "welcome" &&
+    !notificationSettings.hasPreference && notificationSettings.permission === "requestable";
   const seasonGuide = nextSeasonGuide(save.season);
   const guide = useMemo(() => resolveBoardGuide(
     review && !tutorialPractice ? { ...save, onboarding: "done" } : save,
@@ -853,7 +858,14 @@ function Game({
           <ActionButton text="Tekrar dene" onPress={gameStore.retry} />
         </View>
       )}
-      {(!review || tutorialPractice) && !page && (!save.rewardQueue?.[0] || save.rewardQueue[0].kind === "discovery") && !powerMenu && (
+      {showNotificationIntro && (
+        <NotificationIntro
+          reduced={reduced || save.reducedMotion}
+          error={notificationSettings.error}
+          onChoose={reminders.completeIntro}
+        />
+      )}
+      {!showNotificationIntro && (!review || tutorialPractice) && !page && (!save.rewardQueue?.[0] || save.rewardQueue[0].kind === "discovery") && !powerMenu && (
         <FirstRunGuide
           cityID={save.cityID}
           step={guideStep}
