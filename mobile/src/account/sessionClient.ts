@@ -57,6 +57,9 @@ export function readAccountSession(value: unknown): AccountSession {
 /** Transport and encrypted session storage are injected, keeping native APIs out of protocol tests. */
 export function createAccountClient(deps: {
   url: string;
+  appHeader?: "masterland" | null;
+  onAvailability?: (available: boolean) => void;
+  availabilityPath?: string;
   key: string;
   storage: {
     getItem(key: string): Promise<string | null>;
@@ -72,6 +75,13 @@ export function createAccountClient(deps: {
   let loading: Promise<void> | null = null;
   let generation = 0;
   let tail: Promise<unknown> = Promise.resolve();
+  let requestSequence = 0;
+  let observedSequence = 0;
+  const observeAvailability = (sequence: number, available: boolean) => {
+    if (sequence < observedSequence) return;
+    observedSequence = sequence;
+    deps.onAvailability?.(available);
+  };
   const listeners = new Set<(user: AccountUser | null) => void>();
   const publish = () =>
     listeners.forEach((listener) => listener(session?.user ?? null));
@@ -96,6 +106,7 @@ export function createAccountClient(deps: {
       ownerID?: string;
       anonymous?: boolean;
       timeoutMs?: number;
+      saveMigration?: "erdapi-v1";
     } = {},
   ): Promise<unknown> => {
     if (!options.anonymous) await restore();
@@ -106,12 +117,21 @@ export function createAccountClient(deps: {
       ? await deps.device?.()
       : null;
     const progressGeneration = deps.progressGeneration?.();
+    const sequence = ++requestSequence;
+    const observeRequest = (available: boolean) => {
+      if (!deps.availabilityPath || deps.availabilityPath === path)
+        observeAvailability(sequence, available);
+    };
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 15000);
     try {
       const response = await deps.fetch(`${deps.url}${path}`, {
         method: options.method ?? "GET",
         headers: {
+          ...(deps.appHeader ? { App: deps.appHeader } : {}),
+          ...(deps.appHeader && path === "/v1/save" && options.method === "PUT" && options.saveMigration
+            ? { "x-masterland-save-migration": options.saveMigration }
+            : {}),
           ...(deps.language ? { "Accept-Language": deps.language() } : {}),
           ...(progressGeneration == null ? {} : { "x-masterland-progress-generation": String(progressGeneration) }),
           ...(device ? {
@@ -132,7 +152,13 @@ export function createAccountClient(deps: {
           ? {}
           : { body: JSON.stringify(options.body) }),
         signal: controller.signal,
+      }).catch((error) => {
+        observeRequest(false);
+        throw error;
       });
+      observeRequest(deps.availabilityPath
+        ? response.ok
+        : response.status < 500 && response.status !== 408 && response.status !== 429);
       if (!response.ok) {
         // A delayed old-owner response must never clear a newer session.
         if (response.status === 401 && pinned) {

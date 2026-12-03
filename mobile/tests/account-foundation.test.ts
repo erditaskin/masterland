@@ -234,3 +234,13 @@ test("default language follows the storefront and preserves manual choices", () 
   assert.equal(chooseStorefrontLanguage(null, null, "TR"), "tr");
   assert.equal(chooseStorefrontLanguage(null, null, null), "en");
 });
+
+
+test("the Erdapi origin is allowed only for production and selects Masterland", () => {
+  const url = "https://api.erdapi.com";
+  const production = { ...settings, environment: "production", url };
+  assert.equal(resolveAccountConfig(production, false).appHeader, "masterland");
+  assert.equal(resolveAccountConfig(production, true).enabled, false);
+  assert.equal(resolveAccountConfig({ ...settings, url }, false).enabled, false);
+  assert.equal(resolveAccountConfig({ ...production, url: "https://api.masterland.app" }, false).appHeader, null);
+});

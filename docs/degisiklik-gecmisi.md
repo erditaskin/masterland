@@ -680,3 +680,5 @@ Son Panayır görseli iPhone 16 Pro Release simülatöründe ikincil menüde kon
 3 Aralık 2026 — Normal enerji dolumu 120 saniyeden 60 saniyeye, 3× dolum 40 saniyeden 20 saniyeye düşürüldü. Sayaç, çevrimdışı dolum ve dolum bildirimi ortak süreyi kullanır.
 
 3 Aralık 2026 — İlk açılış akışına Türkçe ve İngilizce bildirim ekranı eklendi. Sistem izin isteği “Bildirimleri aç” seçimine bağlandı. “Şimdi değil” seçimi cihazda saklanır.
+
+4 Aralık 2026 — Erdapi mobil geçişi sonraki App Store sürümünün kapsamına alındı. Fiziksel iPhone'da önceki oturum ve ilerleme açıldı. Canlı backend, 33. revizyonda tek seferlik aktarımı ve ardından 40. revizyona kadar normal kayıtları doğruladı. Mobilde 267 test geçti. App Review gönderimi sonraki değişikliklerle birlikte yapılacak.

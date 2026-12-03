@@ -3,6 +3,7 @@ export interface AccountConfig {
   enabled: boolean;
   environment: BackendEnvironment;
   url: string;
+  appHeader: "masterland" | null;
   googleIOSClientID: string;
   googleWebClientID: string;
   facebookEnabled: boolean;
@@ -30,6 +31,7 @@ export function resolveAccountConfig(
     enabled: false,
     environment,
     url: input.url ?? "",
+    appHeader: null,
     googleIOSClientID: input.googleIOSClientID ?? "",
     googleWebClientID: input.googleWebClientID ?? "",
     facebookEnabled: input.facebookEnabled === "true",
@@ -38,13 +40,9 @@ export function resolveAccountConfig(
   if (testBuild && environment === "production")
     return { ...base, error: "test-on-production" };
   // API origins are closed per environment; credentials never belong in the mobile configuration.
-  if (
-    environment === "disabled" ||
-    base.url !==
-      (environment === "production"
-        ? "https://api.masterland.app"
-        : "https://api-test.masterland.app")
-  )
-    return { ...base, error: "invalid-config" };
-  return { ...base, enabled: true, error: null };
+  const erdapi = environment === "production" && base.url === "https://api.erdapi.com";
+  const legacy = environment === "production" && base.url === "https://api.masterland.app";
+  const test = environment === "test" && base.url === "https://api-test.masterland.app";
+  if (!erdapi && !legacy && !test) return { ...base, error: "invalid-config" };
+  return { ...base, enabled: true, appHeader: erdapi ? "masterland" : null, error: null };
 }

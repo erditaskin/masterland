@@ -9,6 +9,7 @@ import { cityNavigationHeight } from "./layout";
 /** The same material, viewport and scroll origin serve every live page. */
 export function PageShell({
   title,
+  titleSuffixColor,
   headingArt,
   panelArt,
   cornerSnow,
@@ -25,6 +26,7 @@ export function PageShell({
   parchment = false,
 }: {
   title: string;
+  titleSuffixColor?: string;
   headingArt?: ImageSourcePropType;
   panelArt?: ImageSourcePropType;
   cornerSnow?: ImageSourcePropType;
@@ -80,7 +82,7 @@ export function PageShell({
         {headingArt ? <>
           <DesignImage source={headingArt} rect={[54, 516 - lift, 1098, 163]} />
           <DesignText rect={[244, 567 - lift, 718, 100]} size={53} bold fit align="center" color="#fff4ce">{title}</DesignText>
-        </> : <MaterialPlaque rect={[180, 550, 846, 120]} title={title} />}
+        </> : <MaterialPlaque rect={[180, 550, 846, 120]} title={title} titleSuffixColor={titleSuffixColor} />}
         {headingArt ? <Pressable testID="closePage" accessibilityRole="button"
           accessibilityLabel={title === "Christmas Market" || title === "My Tickets" ? "Close" : "Kapat"}
           onPress={onClose} style={({ pressed }) => ({ position: "absolute", top: (549 - lift) * scale,

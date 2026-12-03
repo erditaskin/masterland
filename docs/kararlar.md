@@ -948,3 +948,9 @@ Doğal dolum dakikada bir enerji verir. Etkin 3× boost sırasında her 20 saniy
 ## 3 Aralık 2026 — İlk açılışta bildirim tercihi
 
 İlk açılışta oyuncuya enerji ve üretici hatırlatmalarını açıklayan bir ekran gösterilir. “Bildirimleri aç” iOS izin isteğini başlatır. “Şimdi değil” seçimi hatırlatmaları kapatır ve oyuncu oyuna devam eder. Seçim saklanır ve Hesap ayarlarından değiştirilebilir. 48 saatlik geri dönüş hatırlatması oyuncu açana kadar kapalıdır.
+
+## 4 Aralık 2026 — Erdapi ve App Store kapsamı
+
+Sonraki App Store derlemesi `EXPO_PUBLIC_API_URL=https://api.erdapi.com` ile alınır. Mobil istemci bu adrese `App: masterland` gönderir. Yayındaki eski sürüm `api.masterland.app` üzerinden başlıksız çalışmaya devam eder. Erdapi değişiklikleri sonraki değişikliklerle aynı App Review gönderimine dahil edilir.
+
+Başarılar başlığındaki geçici ünlem, Erdapi kayıt isteğinin durumunu gösterir. İlk sonuç gelene kadar beyaz, başarılı yanıtta soluk yeşil, hata yanıtında soluk kırmızı görünür.

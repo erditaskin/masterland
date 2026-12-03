@@ -1,6 +1,6 @@
 import { standardArtForCity } from "./standardCityArt";
 import { memo } from "react";
-import { Image } from "react-native";
+import { Image, Text } from "react-native";
 import {
   DesignImage,
   DesignBox,
@@ -90,16 +90,18 @@ export const MaterialFrame = memo(function MaterialFrame({
 export function MaterialPlaque({
   rect,
   title,
+  titleSuffixColor,
 }: {
   rect: DesignRect;
   title: string;
+  titleSuffixColor?: string;
 }) {
   const theme = useCityTheme(),
     [x, y, w, h] = rect;
   const approvedHeading = cityArt[theme.id]!.heading;
   const harborHeading =
     theme.id === "city3" ? standardArtForCity(theme.id)?.heading : undefined;
-  if (approvedHeading?.label === title)
+  if (!titleSuffixColor && approvedHeading?.label === title)
     return (
       <DesignBox rect={rect} style={{ borderRadius: 999, overflow: "hidden" }}>
         <Image
@@ -135,6 +137,7 @@ export function MaterialPlaque({
         align="center"
       >
         {title}
+        {titleSuffixColor && <Text style={{ color: titleSuffixColor }}>!</Text>}
       </DesignText>
     </>
   );

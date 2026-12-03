@@ -22,7 +22,7 @@ const configuredAccount = resolveAccountConfig(
 );
 export { localRankingBackend };
 export const accountConfig = localRankingBackend
-  ? { ...configuredAccount, enabled: true, environment: "test" as const, url: "http://localhost:4425", error: null }
+  ? { ...configuredAccount, enabled: true, environment: "test" as const, url: "http://localhost:4425", appHeader: null, error: null }
   : configuredAccount;
 export const rankingBackendEnabled = accountConfig.enabled &&
   (localRankingBackend || process.env.EXPO_PUBLIC_RANKING_ENABLED === "true");
@@ -55,12 +55,35 @@ export async function guestRegistrationRequest() {
 }
 export const clearGuestRegistrationRequest = () => storage.removeItem(guestRequestKey);
 let progressGeneration: number | null = null;
+let saveMigrationGeneration: number | null = null;
+export function activeSaveMigration() {
+  return saveMigrationGeneration !== null && saveMigrationGeneration === progressGeneration
+    ? "erdapi-v1" as const
+    : undefined;
+}
 export function setProgressGeneration(value: number) {
   progressGeneration = value;
+}
+let erdapiSaveAvailable: boolean | null = null;
+const availabilityListeners = new Set<() => void>();
+export const accountAvailability = {
+  get: () => erdapiSaveAvailable,
+  subscribe(listener: () => void) {
+    availabilityListeners.add(listener);
+    return () => { availabilityListeners.delete(listener); };
+  },
+};
+function setAPIAvailability(available: boolean) {
+  if (erdapiSaveAvailable === available) return;
+  erdapiSaveAvailable = available;
+  availabilityListeners.forEach((listener) => listener());
 }
 export const accountClient = accountConfig.enabled
   ? createAccountClient({
       url: accountConfig.url,
+      appHeader: accountConfig.appHeader,
+      onAvailability: accountConfig.appHeader ? setAPIAvailability : undefined,
+      availabilityPath: "/v1/save",
       key: localRankingBackend ? "masterland.api.auth.ranking-local" : `masterland.api.auth.${accountConfig.environment}`,
       language: languageStore.get,
       storage,
@@ -73,7 +96,10 @@ export async function fetchProgressGeneration() {
   const response = await accountClient?.request("/v1/bootstrap", { anonymous: true, timeoutMs: 2200 });
   if (!response || typeof response !== "object" || !("progress_generation" in response)) return null;
   const value = response.progress_generation;
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return null;
+  saveMigrationGeneration = accountConfig.appHeader && value > 0 &&
+    "save_migration" in response && response.save_migration === "erdapi-v1" ? value : null;
+  return value;
 }
 export const facebookLoginVisible =
   process.env.EXPO_PUBLIC_FACEBOOK_LOGIN_HIDDEN !== "true";

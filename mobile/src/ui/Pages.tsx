@@ -1,4 +1,4 @@
-import { rankingBackendEnabled } from "../account/client";
+import { accountAvailability, rankingBackendEnabled } from "../account/client";
 import { CityThemeProvider } from "./CityThemeProvider";
 import { Alert, View } from "react-native";
 import { CurrentCityPage } from "./CurrentCityPage";
@@ -17,7 +17,7 @@ import { EnergyAdPanel } from "./EnergyAdPanel";
 import { AccountPanel } from "./AccountPanel";
 import { OrderGuide } from "./OrderGuide";
 import { Market } from "./Market";
-import { memo, useRef, useState } from "react";
+import { memo, useRef, useState, useSyncExternalStore } from "react";
 import { Label } from "./Controls";
 import { HowToPlay } from "./PlayGuide";
 import {
@@ -124,6 +124,11 @@ export const Pages = memo(function Pages({
         ? { kind: "achievements", cityID: page.cityID }
         : { kind: "cities" },
     );
+  const erdapiSaveAvailable = useSyncExternalStore(accountAvailability.subscribe, accountAvailability.get);
+  const isAchievements = page.kind === "achievements" ||
+    (page.kind === "cities" && (cityHeading !== null || presentationView === "achievements"));
+  const achievementSuffixColor = erdapiSaveAvailable === null ? "#ffffff" :
+    erdapiSaveAvailable ? "#b7dda8" : "#efaaa5";
   if (page.kind === "season")
     return <CityThemeProvider cityID="city6"><SeasonPage season={save.season} language={language} reduced={reduced}
       dispatch={dispatch} close={close} width={width} height={height}
@@ -131,6 +136,7 @@ export const Pages = memo(function Pages({
         onBoard={onBoard} open={open} />} /></CityThemeProvider>;
   return (
     <PageShell
+      titleSuffixColor={isAchievements ? achievementSuffixColor : undefined}
       title={
         page.kind === "producer"
           ? page.variant === "collection"
@@ -138,7 +144,7 @@ export const Pages = memo(function Pages({
             : p.name
           : page.kind === "cities" &&
               (cityHeading || presentationView === "achievements")
-            ? (cityHeading ?? cityAchievementsTitle(name(save.cityID)))
+            ? cityHeading ?? cityAchievementsTitle(name(save.cityID))
             : page.kind === "achievements"
               ? cityAchievementsTitle(name(page.cityID ?? save.cityID))
               : titles[page.kind][language === "en" ? 1 : 0]

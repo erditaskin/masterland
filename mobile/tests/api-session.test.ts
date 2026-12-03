@@ -19,7 +19,7 @@ const login = (id = owner, token = "t".repeat(43)) => ({
     identities: [],
   },
 });
-function setup() {
+function setup(overrides: Partial<Pick<Parameters<typeof createAccountClient>[0], "url" | "appHeader" | "onAvailability" | "availabilityPath">> = {}) {
   const values = new Map<string, string>();
   const calls: { url: string; headers: Headers; body: unknown }[] = [];
   let failStorage = false;
@@ -28,6 +28,7 @@ function setup() {
   const client = createAccountClient({
     url: "https://api.masterland.app",
     key: "session",
+    ...overrides,
     storage: {
       getItem: async (key) => values.get(key) ?? null,
       setItem: async (key, value) => {
@@ -214,4 +215,47 @@ test("sign-out succeeds when the server has already invalidated the session", as
   await f.client.signOut();
   assert.equal(await f.client.getSession(), null);
   assert.equal(f.values.has("session"), false);
+});
+
+
+test("Erdapi requires the tenant header and marks only migration save writes", async () => {
+  const f = setup({ url: "https://api.erdapi.com", appHeader: "masterland" });
+  await f.client.createGuest("request");
+  await f.client.request("/v1/bootstrap", { anonymous: true });
+  await f.client.request("/v1/save", { ownerID: owner, method: "PUT", saveMigration: "erdapi-v1" });
+  assert(f.calls.every(({ headers }) => headers.get("App") === "masterland"));
+  assert.equal(f.calls[1]?.headers.has("x-masterland-save-migration"), false);
+  assert.equal(f.calls[2]?.headers.get("x-masterland-save-migration"), "erdapi-v1");
+  assert.equal(f.calls[2]?.headers.get("x-masterland-owner"), owner);
+  const legacy = setup();
+  await legacy.client.request("/v1/save", { method: "PUT", saveMigration: "erdapi-v1" });
+  assert.equal(legacy.calls[0]?.headers.has("App"), false);
+  assert.equal(legacy.calls[0]?.headers.has("x-masterland-save-migration"), false);
+});
+
+test("API outages preserve the local session and report recovery on a later request", async () => {
+  const states: boolean[] = [];
+  const f = setup({ onAvailability: (available) => states.push(available) });
+  await f.client.createGuest("request");
+  f.respond(async () => Response.json({}, { status: 503 }));
+  await assert.rejects(f.client.getUser(), (error) => error instanceof AccountAPIError && error.status === 503);
+  assert.equal((await f.client.getSession())?.user.id, owner);
+  f.respond(async () => { throw new Error("offline"); });
+  await assert.rejects(f.client.getUser(), /offline/);
+  f.respond(async () => Response.json(login().user));
+  assert.equal((await f.client.getUser())?.id, owner);
+  assert.deepEqual(states, [true, false, false, true]);
+});
+
+test("the Erdapi indicator requires a successful save response", async () => {
+  const states: boolean[] = [];
+  const f = setup({ availabilityPath: "/v1/save", onAvailability: (available) => states.push(available) });
+  await f.client.createGuest("request");
+  await f.client.request("/v1/bootstrap", { anonymous: true });
+  assert.deepEqual(states, []);
+  f.respond(async () => Response.json({}, { status: 503 }));
+  await assert.rejects(f.client.request("/v1/save", { ownerID: owner }));
+  f.respond(async () => Response.json(null));
+  await f.client.request("/v1/save", { ownerID: owner });
+  assert.deepEqual(states, [false, true]);
 });

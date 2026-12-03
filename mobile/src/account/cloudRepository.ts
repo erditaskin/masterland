@@ -1,6 +1,7 @@
-import { accountClient } from "./client";
+import { accountClient, activeSaveMigration } from "./client";
 import { readCloudRow, readWriteResult } from "./cloudProtocol";
 import { validateSave, type Save } from "../game/engine";
+const completedSaveMigrations = new Set<string>();
 /** Reads only the requested owner; the verified API session enforces the account boundary. */
 export async function fetchCloudSave(userID: string) {
   if (!accountClient) throw Error("Cloud is not configured");
@@ -27,14 +28,23 @@ export async function writeCloudSave(
   )
     throw Error("Invalid cloud snapshot");
   // Pin the owner's token: an account switch while the request is waiting must not write into the next account.
-  const data = await accountClient.request("/v1/save", {
-    method: "PUT",
+  const request = {
+    method: "PUT" as const,
     ownerID,
     body: {
       expected_revision: expectedRevision,
       request_id: requestID,
       save_payload: save,
     },
-  });
-  return readWriteResult(data);
+  };
+  const saveMigration = completedSaveMigrations.has(ownerID) ? undefined : activeSaveMigration();
+  const result = readWriteResult(await accountClient.request("/v1/save", { ...request, saveMigration }));
+  if (!saveMigration) return result;
+  if (result.kind === "saved") completedSaveMigrations.add(ownerID);
+  // Erdapi checks the revision before checking whether the account already migrated.
+  if (result.kind === "conflict" && result.revision === expectedRevision) {
+    completedSaveMigrations.add(ownerID);
+    return readWriteResult(await accountClient.request("/v1/save", request));
+  }
+  return result;
 }
