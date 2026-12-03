@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { activateOrderModel, activateSeason, city, cityAchievements, cityProducers, fresh, needsEmergencyBoardSpace, transition, validateSave } from "../src/game/engine";
-import { activeSeason, earnSeasonTickets, openSeasonBox, seasonBoxes } from "../src/game/season";
+import { activeSeason, earnSeasonTickets, nextSeasonGuide, openSeasonBox, seasonBoxes } from "../src/game/season";
 
 const now = 1_800_000_000_000;
 const seed = () => "788abf9b-b27c-4a5a-809a-7736e79abb41";
@@ -156,8 +156,17 @@ test("first earned ticket queues the guide once and preserves seen steps through
   const seen = transition(save, { type: "season-guide-seen", step: "first-ticket" }, now).state;
   assert.equal(seen.season?.guide?.[id]?.["first-ticket"], "seen");
   assert.equal(transition(seen, { type: "season-guide-seen", step: "first-ticket" }, now).kind, "blocked");
-  const funded = earnSeasonTickets(seen.season!, 3);
-  const purchased = openSeasonBox(funded, "ribbon")!;
+  const three = earnSeasonTickets(seen.season!, 2);
+  assert.equal(nextSeasonGuide(three), null);
+  const funded = earnSeasonTickets(three, 1);
+  assert.equal(nextSeasonGuide(funded), "affordable");
+  assert.equal(nextSeasonGuide({ ...funded, firstBoxGuidePending: undefined }), "affordable");
+  assert.equal(nextSeasonGuide(earnSeasonTickets(save.season, 3)), "first-ticket");
+  const fundedSave = { ...seen, season: funded };
+  const affordableSeen = transition(fundedSave, { type: "season-guide-seen", step: "affordable" }, now).state;
+  assert.equal(nextSeasonGuide(affordableSeen.season), null);
+  const purchased = openSeasonBox(affordableSeen.season!, "ribbon")!;
+  assert.equal(nextSeasonGuide(earnSeasonTickets(purchased, 4)), null);
   assert.equal(purchased.balances[id], 0);
   assert.equal(earnSeasonTickets(purchased, 1).guide?.[id]?.["first-ticket"], "seen");
   assert.ok(validateSave(JSON.parse(JSON.stringify({ ...seen, season: funded }))));

@@ -4,33 +4,35 @@ const uuid = (value: unknown): value is string =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 export type PreparedEnergyAd =
   | { kind: "daily_limit"; used: number }
-  | { kind: "ready"; intentID: string; used: number; amount: 1 | 25 };
+  | { kind: "ready"; intentID: string; used: number; amount: 1 | 25 | 120 };
 export function readPreparedEnergyAd(
   value: unknown,
-  kind: "energy" | "producer" = "energy",
+  kind: "energy" | "producer" | "energy_boost" = "energy",
 ): PreparedEnergyAd {
   if (!value || typeof value !== "object") throw Error("Invalid ad intent");
   const row = value as Record<string, unknown>;
+  const limit = kind === "energy_boost" ? 2 : 4;
+  const amount = kind === "energy_boost" ? 120 : kind === "producer" ? 1 : 25;
   if (
     !Number.isSafeInteger(row.used) ||
     Number(row.used) < 0 ||
-    Number(row.used) > 4
+    Number(row.used) > limit
   )
     throw Error("Invalid daily allowance");
-  if (row.kind === "daily_limit" && row.used === 4)
-    return { kind: "daily_limit", used: 4 };
+  if (row.kind === "daily_limit" && row.used === limit)
+    return { kind: "daily_limit", used: limit };
   if (
     row.kind !== "ready" ||
     !uuid(row.intent_id) ||
-    row.amount !== (kind === "producer" ? 1 : 25) ||
-    Number(row.used) >= 4
+    row.amount !== amount ||
+    Number(row.used) >= limit
   )
     throw Error("Ad reward is not ready");
   return {
     kind: "ready",
     intentID: row.intent_id,
     used: Number(row.used),
-    amount: row.amount as 1 | 25,
+    amount,
   };
 }
 export type EnergyRedemption =

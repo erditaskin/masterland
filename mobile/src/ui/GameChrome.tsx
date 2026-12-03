@@ -1,3 +1,4 @@
+import { avatars, localRankingProfile } from "./profileAvatars";
 import { accountStore } from "../account/auth";
 import { rankingBackendEnabled } from "../account/client";
 import { rankingCache, readRankings } from "../account/rankingRepository";
@@ -268,6 +269,13 @@ export const WalletHUD = memo(function WalletHUD({
   ] as const;
   const playerAccount = useSyncExternalStore(accountStore.subscribe, accountStore.get).user?.id;
   const ranking = useSyncExternalStore(rankingCache.subscribe, rankingCache.get);
+  const localProfile = useSyncExternalStore(localRankingProfile.subscribe, localRankingProfile.get);
+  useEffect(() => {
+    if (rankingPreviewEnabled) void localRankingProfile.load().catch(() => {});
+  }, []);
+  const avatar = rankingBackendEnabled && playerAccount && ranking?.owner === playerAccount
+    ? avatars[ranking.value.me.avatar]
+    : rankingPreviewEnabled && localProfile ? avatars[localProfile.avatar] : undefined;
   useEffect(() => {
     if (rankingBackendEnabled && playerAccount)
       void readRankings(playerAccount).catch(() => {});
@@ -313,11 +321,16 @@ export const WalletHUD = memo(function WalletHUD({
           borderRadius: (ringRadius - woodRim) * scale,
           pointerEvents: "none",
         }}>
-          <DesignImage source={portrait}
-            rect={[duo[0] - profileWell[0], duo[1] - profileWell[1], duo[2], duo[3]]}
-            fit />
+          {avatar ? (
+            <DesignImage source={avatar} testID="profile-menu-avatar"
+              rect={[0, 0, profileWell[2], profileWell[3]]} crop={[17, 17, 158, 158]} />
+          ) : (
+            <DesignImage source={portrait}
+              rect={[duo[0] - profileWell[0], duo[1] - profileWell[1], duo[2], duo[3]]}
+              fit />
+          )}
         </DesignBox>
-        {handWindows.map(([x, y, w, h]) => (
+        {!avatar && handWindows.map(([x, y, w, h]) => (
           <DesignBox key={x} rect={[duo[0] + x * duo[2], duo[1] + y * duo[3], w * duo[2], h * duo[3]]}
             style={{ overflow: "hidden", pointerEvents: "none" }}>
             <DesignImage source={portrait} rect={[-x * duo[2], -y * duo[3], duo[2], duo[3]]} fit />
@@ -467,9 +480,10 @@ export const WalletHUD = memo(function WalletHUD({
 });
 
 const pageShortcuts = [
-  ["board", "Tahta", "Board", require("../../assets/art/board-dock/nav-board.png")],
-  ["cities", "Şehirler", "Cities", require("../../assets/art/board-dock/nav-cities.png")],
-  ["season", activeSeason.tr, activeSeason.en, require("../../assets/art/board-dock/nav-market.png")],
+  ["board", "Tahta", "Board", require("../../assets/art/board-dock/nav-board-relief.png")],
+  ["town", "Şehir", "City", require("../../assets/art/board-dock/nav-town-relief.png")],
+  ["cities", "Şehirler", "Cities", require("../../assets/art/board-dock/nav-cities-relief.png")],
+  ["season", activeSeason.tr, activeSeason.en, null],
 ] as const;
 
 export const GameNavigation = memo(function GameNavigation({
@@ -650,12 +664,12 @@ export function CityNavigation({ language, active, onBoard, open }: {
       </View>
       {pageShortcuts.map(([id, tr, en, icon]) => {
         const label = language === "tr" ? tr : en;
-        const selected = id === active || (id === "cities" && active === "town");
+        const selected = id === active;
         return (
           <Pressable key={id} testID={`tab-${id}`} accessibilityRole="button" accessibilityLabel={label}
             accessibilityState={{ selected }} onPress={() => id === "board" ? onBoard() : open({ kind: id })}
-            style={({ pressed }) => ({ flex: 1, minHeight: 44, flexDirection: "row",
-              justifyContent: "center", alignItems: "center", gap: 3, paddingHorizontal: 4,
+            style={({ pressed }) => ({ flex: 1, minWidth: 0, height: 48,
+              justifyContent: "center", alignItems: "center",
               borderRadius: 8, borderWidth: 1.5, overflow: "hidden",
               borderColor: selected ? "#ffd289" : "#aa7139",
               backgroundColor: selected ? "#c38a43" : "#693a22",
@@ -664,15 +678,23 @@ export function CityNavigation({ language, active, onBoard, open }: {
               <Image source={dockInsetArt} resizeMode="stretch" accessible={false}
                 style={{ width: "100%", height: "100%", opacity: selected ? 0.55 : 1 }} />
             </View>
-            <Image source={icon} resizeMode="contain" style={{ width: 27, height: 27 }} accessible={false} />
-            <Label title size={id === "season" ? 10 : 11} style={{ flexShrink: 1, textAlign: "center" }}
-              color="#fff1c6" numberOfLines={2}>{label}</Label>
+            {id === "season" && (
+              <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+                <Image source={require("../../assets/art/board-dock/nav-market-producer.png")}
+                  resizeMode="stretch" accessible={false} style={cityNavigationStyles.marketArt} />
+              </View>
+            )}
+            {icon && <Image source={icon} resizeMode="contain" style={{ width: 38, height: 38 }} accessible={false} />}
           </Pressable>
         );
       })}
     </View>
   );
 }
+
+const cityNavigationStyles = StyleSheet.create({
+  marketArt: { width: "100%", height: "100%" },
+});
 
 export function CityAchievementBadge({ save, reduced, achievementRect, open }: {
   save: Save; reduced: boolean; achievementRect: DesignRect; open: (page: Page) => void;

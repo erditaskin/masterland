@@ -6,6 +6,7 @@ import {
   pendingVerifiedEnergyAds,
   acknowledgeVerifiedEnergyAd,
   verifiedIntentWasRedeemed,
+  verifiedRewardUsage,
 } from "./verifiedEnergyRepository";
 import NetInfo from "@react-native-community/netinfo";
 import * as Crypto from "expo-crypto";
@@ -36,6 +37,7 @@ type Snapshot = {
   canRequestAds: boolean;
   privacyRequired: boolean;
   dailyUsed: number;
+  boostUsed: number;
   rewardPending: boolean;
   rewardOutcome: "preview" | "granted" | "verified" | null;
   needsAccount: boolean;
@@ -47,6 +49,7 @@ let snapshot: Snapshot = {
     (adsConfig.testAds || adsConfig.productionRewardsEnabled) &&
     Platform.OS === "ios",
   dailyUsed: 0,
+  boostUsed: 0,
   rewardPending: false,
   rewardOutcome: null,
   needsAccount: !adsConfig.testAds && !accountStore.get().user,
@@ -79,6 +82,7 @@ let liveIntent: {
   ownerID: string;
   intentID: string;
   preparedAt: number;
+  boost: boolean;
   target?: { cityID: string; producerID: string };
 } | null = null;
 function cancelLiveIntent() {
@@ -99,11 +103,11 @@ async function recoverVerifiedRewards(expectedIntent?: string) {
   recovering = (async () => {
     const pending = await pendingVerifiedEnergyAds(owner);
     let unapplied = false;
-    for (const { intentID, target } of pending) {
+    for (const { intentID, target, boostDay } of pending) {
       if (accountStore.get().user?.id !== owner) return;
       const local = gameStore.get();
       const result = local.ready && !local.review
-        ? gameStore.dispatch({ type: "verified-ad-reward", receipt: intentID, ...target })
+        ? gameStore.dispatch({ type: "verified-ad-reward", receipt: intentID, boostDay, ...target })
         : null;
       if (!result || result.kind === "blocked") {
         unapplied = true;
@@ -138,7 +142,7 @@ accountStore.subscribe(() => {
     awaitingIntent = null;
     consentRevision++;
     controller.reset();
-    publish({ dailyUsed: 0, rewardPending: false, needsAccount: !owner });
+    publish({ dailyUsed: 0, boostUsed: 0, rewardPending: false, needsAccount: !owner });
   }
 });
 const controller = new EnergyAdController(
@@ -178,7 +182,9 @@ const controller = new EnergyAdController(
           publish({
             rewardPending: false,
             rewardOutcome: "verified",
-            dailyUsed: Math.min(4, snapshot.dailyUsed + 1),
+            ...(intent.boost
+              ? { boostUsed: Math.min(energyBoostDailyLimit, snapshot.boostUsed + 1) }
+              : { dailyUsed: Math.min(4, snapshot.dailyUsed + 1) }),
           });
           return;
         }
@@ -294,9 +300,16 @@ export const energyAds = {
     if (!snapshot.canRequestAds) await updateConsent();
     await recoverVerifiedRewards();
   },
+  refreshUsage: async () => {
+    const owner = accountStore.get().user?.id;
+    if (!owner || adsConfig.testAds || !snapshot.enabled) return;
+    const usage = await verifiedRewardUsage(owner).catch(() => null);
+    if (usage && accountStore.get().user?.id === owner)
+      publish({ dailyUsed: usage.regular, boostUsed: usage.boost });
+  },
   refreshConsent: () => updateConsent(),
   privacy: () => updateConsent(true),
-  load: (target?: { cityID: string; producerID: string }) => {
+  load: (target?: { cityID: string; producerID: string }, boost = false) => {
     if (loadJob) return loadJob;
     loadJob = (async () => {
       if (
@@ -317,21 +330,23 @@ export const energyAds = {
           return;
         }
         if (target && !adsConfig.producerRewardedUnit) return;
-        const intent = await prepareVerifiedEnergyAd(owner, target).catch(() => {
+        const intent = await prepareVerifiedEnergyAd(owner, target, boost).catch(() => {
           publish({ error: "prepare" });
           return null;
         });
         if (!intent) return;
-        publish({ dailyUsed: intent.used });
-        if (intent.kind !== "ready") return;
         if (revision !== consentRevision || accountStore.get().user?.id !== owner) {
-          void cancelVerifiedEnergyAd(owner, intent.intentID).catch(() => {});
+          if (intent.kind === "ready")
+            void cancelVerifiedEnergyAd(owner, intent.intentID).catch(() => {});
           return;
         }
+        publish(boost ? { boostUsed: intent.used } : { dailyUsed: intent.used });
+        if (intent.kind !== "ready") return;
         liveIntent = {
           ownerID: owner,
           intentID: intent.intentID,
           preparedAt: Date.now(),
+          boost,
           target,
         };
       }
@@ -402,7 +417,9 @@ export const energyAds = {
   },
   watch: (target?: { producerID: string; cityID: string }, boost = false) => {
     if (watchJob) return watchJob;
-    if (boost && (!adsConfig.testAds || !energyBoostTestEnabled || target)) return Promise.resolve(false);
+    if (boost && (target || (adsConfig.testAds && !energyBoostTestEnabled))) return Promise.resolve(false);
+    const allowanceUsed = () => boost ? snapshot.boostUsed : snapshot.dailyUsed;
+    const limit = boost ? energyBoostDailyLimit : 4;
     let attempted = false;
     let shown = false;
     watchJob = (async () => {
@@ -415,7 +432,9 @@ export const energyAds = {
         return false;
       if (
         !adsConfig.testAds &&
-        JSON.stringify(liveIntent?.target) !== JSON.stringify(target)
+        liveIntent &&
+        (liveIntent.boost !== boost || liveIntent.target?.cityID !== target?.cityID ||
+          liveIntent.target?.producerID !== target?.producerID)
       ) {
         cancelLiveIntent();
         controller.reset();
@@ -450,8 +469,8 @@ export const energyAds = {
           return false;
         }
       }
-      await energyAds.load(target);
-      if (!adsConfig.testAds && snapshot.dailyUsed >= 4) return false;
+      await energyAds.load(target, boost);
+      if (!adsConfig.testAds && allowanceUsed() >= limit) return false;
       if (snapshot.phase !== "ready")
         await new Promise<void>((resolve, reject) => {
           const stop = () => {
@@ -491,7 +510,8 @@ export const energyAds = {
         if (attempted && !shown) {
           cancelLiveIntent();
           controller.reset();
-          if (!snapshot.error && snapshot.dailyUsed < 4) publish({ error: "ad" });
+          if (!snapshot.error && allowanceUsed() < limit) publish({ error: "ad" });
+          else if (!adsConfig.testAds && allowanceUsed() >= limit) void energyAds.refreshUsage();
         }
         publish({ requesting: false });
       });
@@ -508,12 +528,13 @@ export const energyAds = {
       !adsConfig.testAds &&
       (!liveIntent ||
         accountStore.get().user?.id !== liveIntent.ownerID ||
-        snapshot.dailyUsed >= 4)
+        liveIntent.boost !== boost ||
+        (boost ? snapshot.boostUsed >= energyBoostDailyLimit : snapshot.dailyUsed >= 4))
     )
       return false;
     const day = new Date().toISOString().slice(0, 10);
     const save = gameStore.get().save;
-    if (boost) return adsConfig.testAds && energyBoostTestEnabled &&
+    if (boost && adsConfig.testAds) return energyBoostTestEnabled &&
       energyBoostUsed(save, Date.now()) < energyBoostDailyLimit && controller.show();
     const rewards = save.testAdRewards;
     if (testModeEnabled && rewards?.day === day && rewards.receipts.length >= 4)

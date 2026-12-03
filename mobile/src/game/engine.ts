@@ -663,7 +663,7 @@ export type Action =
   | { type: "producer-refill"; id: string }
   | ({ receipt: string; producerID?: string; cityID?: string } & (
       | { type: "test-ad-reward"; boost?: boolean }
-      | { type: "verified-ad-reward" }
+      | { type: "verified-ad-reward"; boostDay?: string }
     ))
   | { type: "test-energy-fill" }
   | { type: "test-gold-add" }
@@ -753,6 +753,20 @@ function energyElapsed(s: Save, now: number) {
     ? Math.max(0, Math.min(now, boost.endsAt) - Math.max(s.energyAt, boost.startedAt))
     : 0;
   return Math.max(0, now - s.energyAt) + 2 * overlap;
+}
+function grantEnergyBoost(s: Save, receipt: string, day: string, now: number) {
+  const previous = s.energyBoost;
+  const active = previous && previous.endsAt > now;
+  // Keep the fraction already earned if a previous boost just ended.
+  if (previous && !active) s.energyAt = now - energyElapsed(s, now);
+  const newestDay = previous && previous.day > day ? previous.day : day;
+  const receipts = previous?.day === newestDay ? previous.receipts : [];
+  s.energyBoost = {
+    startedAt: active ? previous.startedAt : now,
+    endsAt: (active ? previous.endsAt : now) + energyBoostDurationMs,
+    day: newestDay,
+    receipts: day === newestDay && receipts.length < energyBoostDailyLimit ? [...receipts, receipt] : receipts,
+  };
 }
 export function energyDeadline(s: Save, units: number) {
   let remaining = units * energyIntervalMs;
@@ -1385,6 +1399,7 @@ export function transition(
       const steps = s.season.guide?.[id];
       if (steps?.[action.step] === "seen") return blocked("");
       s.season = { ...s.season, guide: { ...s.season.guide, [id]: { ...steps, [action.step]: "seen" } } };
+      if (action.step === "affordable") delete s.season.firstBoxGuidePending;
       return done("none", "");
     }
     case "open-season-box": {
@@ -1506,7 +1521,9 @@ export function transition(
         return blocked(message("Geçersiz reklam ödülü.", "Invalid ad reward."));
       const transaction = "ad:" + action.receipt;
       if (s.transactions!.includes(transaction)) return done("none", "");
-      if (action.producerID) {
+      if (action.boostDay) {
+        grantEnergyBoost(s, action.receipt, action.boostDay, now);
+      } else if (action.producerID) {
         const target = action.cityID ? s.cities[action.cityID] : null;
         if (!target?.owned.includes(action.producerID))
           return blocked(message("Üretici bulunamadı.", "Producer not found."));
@@ -1524,20 +1541,10 @@ export function transition(
       const day = new Date(now).toISOString().slice(0, 10);
       if (action.boost) {
         if (!energyBoostTestEnabled) return blocked("");
-        const previous = s.energyBoost;
-        const receipts = previous?.day === day ? previous.receipts : [];
-        if (previous?.receipts.includes(action.receipt)) return done("none", "");
+        const receipts = s.energyBoost?.day === day ? s.energyBoost.receipts : [];
+        if (s.energyBoost?.receipts.includes(action.receipt)) return done("none", "");
         if (receipts.length >= energyBoostDailyLimit) return blocked("");
-        const active = previous && previous.endsAt > now;
-        // Keep the fraction already earned if a previous boost just ended.
-        if (previous && !active)
-          s.energyAt = now - energyElapsed(s, now);
-        s.energyBoost = {
-          startedAt: active ? previous.startedAt : now,
-          endsAt: (active ? previous.endsAt : now) + energyBoostDurationMs,
-          day,
-          receipts: [...receipts, action.receipt],
-        };
+        grantEnergyBoost(s, action.receipt, day, now);
         return done("reward", message("3× Enerji Boost etkin.", "3× Energy Boost activated."));
       }
       const receipts =

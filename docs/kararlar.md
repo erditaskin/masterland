@@ -928,3 +928,15 @@ Sıralama kupası bilgi düğmesinin solunda daha büyük görünür ve oyuncunu
 Kupa alanı dört basamaklı sıra numarasını başında işaret olmadan gösterir. Hesap ekranı, bulut eşitlemesi tamamlandığında cihaz ve bulut kayıt durumunu birlikte belirtir.
 
 Kayıtlı oyuncu girişinde aynı hesaba ait iki kayıt veya doğrulanmış bir misafirden hesap geçişi, kalıcı ilerleme ölçütleriyle karşılaştırılır. İlerleme açık biçimde ileri olan kayıttan alınır. Ayrışan kayıtlar ve başka bir kayıtlı hesaba bağlı yerel ilerleme için açık seçim gerekir. Kayıtlı kullanıcı çıkışı, son yerel kayıt bulutta doğrulandıktan sonra bu cihazdaki aktif oyunu sıfırlar. Eşitleme başarısızsa çıkış ve sıfırlama yapılmaz. Misafir ilerlemesi cihazda kalır.
+
+Seçilen sıralama avatarı, sol üst hesap düğmesinde ahşap yuvasına dairesel kırpılarak gösterilir. Genel seviye kalkanı ve hesap girişi aynı düğmede kalır.
+
+İkincil sayfaların ahşap alt menüsünde Tahta, Şehir, Şehirler ve Yılbaşı Panayırı dört eşit düğmedir. Düğmeler büyük ikonlarla gösterilir ve ekran okuyucu etiketleri korunur. Yılbaşı Panayırı karlı tezgâh ikonunu kullanır.
+
+Panayır rehberi ilk bilette ve ilk kutuya yetecek 4 bilete ulaşıldığında ayrı ayrı birer kez gösterilir. Görüldü durumu oyuncunun sezon kaydında tutulur.
+
+## 2 Aralık 2026 — Üretim reklamı ve Panayır düğmesi
+
+3× enerji dolum reklamı üretim derlemesinde sunucu tarafından doğrulanır. UTC gününde iki hak tanınır. Her doğrulanmış izleme iki saat ekler ve +25 enerji reklamının mevcut kotasını tüketmez.
+
+İkincil sayfaların alt menüsünde Christmas Market düğmesi, üretici grubu portreleri gibi tek bir resim kullanır. Karlı çamların önünde, hediyelik kutuların sergilendiği açık tezgâhlı küçük bir kermes evi görünür. Çatısı alçak ve yuvarlak, cephesi ise bayraklar ve ışıklarla süslüdür. Tezgâh düğmenin kenarlarına kadar büyütülür. Kar, arka plandaki çamlarda ve zeminde görünür. Düğme ölçüleri ve alt menünün ortak ahşap gövdesi korunur.

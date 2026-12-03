@@ -2446,3 +2446,149 @@ final class ChristmasMarketSeasonTests: XCTestCase {
         add(archiveShot)
     }
 }
+
+final class ProductionProfileAcceptance: XCTestCase {
+    func testGuestCanOpenProfileEditorFromAccount() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.launch()
+        let profile = app.buttons["profile-menu"]
+        XCTAssertTrue(profile.waitForExistence(timeout: 30))
+        profile.tap()
+        let edit = app.buttons["accountEditRankingProfile"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 15))
+        edit.tap()
+        XCTAssertTrue(app.textFields["rankingUsername"].waitForExistence(timeout: 25))
+    }
+}
+
+final class ProductionRewardAcceptance: XCTestCase {
+    func testSeparateEnergyAndBoostRewards() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+        app.launch()
+        let stamina = app.buttons["stamina"]
+        XCTAssertTrue(stamina.waitForExistence(timeout: 30))
+        if Int(stamina.label) == 100 {
+            let start = app.buttons["tutorialStart"]
+            if start.isHittable { start.tap() }
+            let producer = [app.buttons["frostpine-producer-1"], app.buttons["producer1"]]
+                .first(where: \.isHittable)
+            guard let producer else { throw XCTSkip("Spend energy below 100 before testing.") }
+            producer.tap()
+        }
+        if app.buttons["dismissReward"].isHittable { app.buttons["dismissReward"].tap() }
+        guard (Int(stamina.label) ?? 100) < 100 else { throw XCTSkip("Spend energy below 100 before testing.") }
+        stamina.tap()
+        let regular = app.buttons["watchEnergyAd"]
+        let boost = app.buttons["watchEnergyBoost"]
+        var regularQuota: XCUIElement { app.staticTexts.matching(NSPredicate(
+            format: "label MATCHES %@", ".*[0-4]/4.*"
+        )).firstMatch }
+        var boostQuota: XCUIElement { app.staticTexts.matching(NSPredicate(
+            format: "label MATCHES %@", ".*[0-2]/2.*"
+        )).firstMatch }
+        XCTAssertTrue(boost.waitForExistence(timeout: 15))
+        XCTAssertTrue(regularQuota.exists)
+        XCTAssertTrue(boostQuota.exists)
+        let regularBefore = regularQuota.label
+        let boostBefore = boostQuota.label
+        func quota(_ label: String, limit: Int) -> Int? {
+            guard let range = label.range(of: "[0-9]+/\(limit)", options: .regularExpression)
+            else { return nil }
+            return label[range].split(separator: "/").first.flatMap { Int($0) }
+        }
+        let regularRemaining = try XCTUnwrap(quota(regularBefore, limit: 4))
+        let boostCount = try XCTUnwrap(quota(boostBefore, limit: 2))
+        func boostMinutes(_ label: String) -> Int {
+            guard let range = label.range(of: "[0-9]+(?= (min|dk))", options: .regularExpression)
+            else { return 0 }
+            return Int(label[range]) ?? 0
+        }
+
+        func watchTestAd(_ button: XCUIElement) throws {
+            if !button.isHittable { app.swipeUp() }
+            XCTAssertTrue(button.isHittable && button.isEnabled)
+            button.tap()
+            let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            let declineTracking = springboard.buttons.matching(NSPredicate(
+                format: "label IN %@", ["Ask App Not to Track", "Uygulamadan Takip Etmemesini İste"]
+            )).firstMatch
+            if declineTracking.waitForExistence(timeout: 8) { declineTracking.tap() }
+            #if !targetEnvironment(simulator)
+            let testBadge = app.staticTexts.matching(NSPredicate(
+                format: "label MATCHES[c] %@", ".*(test ad|test mode|test reklam).*"
+            )).firstMatch
+            guard testBadge.waitForExistence(timeout: 35) else {
+                throw XCTSkip("Google test inventory was not identified on this device.")
+            }
+            #endif
+            let endClose = app.buttons["Close"].firstMatch
+            let videoClose = app.buttons["Close Advertisement"].firstMatch
+            let earned = app.staticTexts["Reward granted"].firstMatch
+            func canCloseAd() -> Bool {
+                endClose.exists && endClose.isEnabled && endClose.isHittable
+                    && endClose.frame.midY < app.frame.height / 3
+            }
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                earned.exists || canCloseAd() ||
+                    (videoClose.exists && videoClose.isEnabled && videoClose.isHittable)
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 120), .completed)
+            let deadline = Date().addingTimeInterval(35)
+            while Date() < deadline {
+                if canCloseAd() {
+                    endClose.tap()
+                } else if videoClose.exists && videoClose.isEnabled && videoClose.isHittable {
+                    videoClose.tap()
+                } else if earned.exists {
+                    earned.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
+                        .withOffset(CGVector(dx: 18, dy: 0)).tap()
+                } else if button.exists && button.isHittable {
+                    return
+                }
+                RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+            }
+            XCTFail("Google ad did not return to the energy screen.")
+        }
+
+        let beforeEnergy = try XCTUnwrap(Int(stamina.label))
+        try watchTestAd(regular)
+        let regularChanged = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            let updated = regularQuota
+            return updated.exists && quota(updated.label, limit: 4) == regularRemaining - 1
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [regularChanged], timeout: 60), .completed)
+        let regularAfter = regularQuota.label
+        XCTAssertEqual(quota(boostQuota.label, limit: 2), boostCount)
+        app.buttons["closePage"].tap()
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(Int(stamina.label)), beforeEnergy + 25)
+        stamina.tap()
+        let regularProof = XCTAttachment(screenshot: app.screenshot())
+        regularProof.name = "verified-25-energy-and-separate-boost-allowance"
+        regularProof.lifetime = .keepAlways
+        add(regularProof)
+
+        XCTAssertTrue(boost.isEnabled)
+        let beforeBoostMinutes = boostMinutes(boostQuota.label)
+        try watchTestAd(boost)
+        let active = app.staticTexts.matching(NSPredicate(
+            format: "label BEGINSWITH %@", "3× Boost"
+        )).firstMatch
+        XCTAssertTrue(active.waitForExistence(timeout: 60))
+        let expectedBoost = beforeBoostMinutes + 120
+        let increased = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard boostQuota.exists else { return false }
+            let remaining = boostMinutes(boostQuota.label)
+            return ((expectedBoost - 3)...expectedBoost).contains(remaining)
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [increased], timeout: 60), .completed)
+        XCTAssertEqual(quota(boostQuota.label, limit: 2),
+            beforeBoostMinutes > 0 ? boostCount + 1 : 3 - boostCount)
+        XCTAssertEqual(regularQuota.label, regularAfter)
+        let proof = XCTAttachment(screenshot: app.screenshot())
+        proof.name = "verified-boost-and-separate-energy-allowances"
+        proof.lifetime = .keepAlways
+        add(proof)
+    }
+}

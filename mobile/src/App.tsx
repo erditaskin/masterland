@@ -1,6 +1,6 @@
 import NetInfo from "@react-native-community/netinfo";
 import { SeasonGuideCard } from "./ui/SeasonPage";
-import { activeSeason } from "./game/season";
+import { nextSeasonGuide } from "./game/season";
 import { TicketRewardIcon } from "./ui/RewardAmounts";
 import { warmUpIntervalMs } from "./game/orders/warmUp";
 import { FrostpineBoardSnow } from "./ui/FrostpineBoardSnow";
@@ -563,6 +563,7 @@ function Game({
     "achievement",
   ].includes(presentation);
   const guideStep = save.onboarding;
+  const seasonGuide = nextSeasonGuide(save.season);
   const guide = useMemo(() => resolveBoardGuide(
     review && !tutorialPractice ? { ...save, onboarding: "done" } : save,
     activeOrders, selected, Date.now(),
@@ -873,12 +874,12 @@ function Game({
         />
       )}
       {!review && !page && !powerMenu && !touching && !save.rewardQueue?.length &&
-        (!guideStep || guideStep === "done") && save.season?.guide?.[activeSeason.id]?.["first-ticket"] === "pending" && (
+        (!guideStep || guideStep === "done") && seasonGuide && (
         <View style={{ position: "absolute", left: 12, right: 12, bottom: insets.bottom + 70 }}>
-          <SeasonGuideCard tr={language === "tr"}
-            dismiss={() => dispatch({ type: "season-guide-seen", step: "first-ticket" })}
+          <SeasonGuideCard tr={language === "tr"} step={seasonGuide}
+            dismiss={() => dispatch({ type: "season-guide-seen", step: seasonGuide })}
             visit={() => {
-              dispatch({ type: "season-guide-seen", step: "first-ticket" });
+              dispatch({ type: "season-guide-seen", step: seasonGuide });
               open({ kind: "season" });
             }} />
         </View>

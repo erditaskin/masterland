@@ -652,3 +652,27 @@ Enerji ekranı, isteğe bağlı reklam ödüllerini elmas seçeneğinin önüne 
 ## 1 Aralık 2026 — Sıralama API yayını
 
 Masterland API 8c997ff7d1cf046081372e21675be60a6b2988c8 canlıya alındı. Dağıtım öncesi PostgreSQL yedeği ve arşiv kataloğu doğrulandı. 0007 ve 0008 migration'ları ayrı operatör adımında uygulandı. API rolüne yalnız sıralama numarası sequence'i için gereken USAGE yetkisi verildi. Canlı sağlık yanıtı yeni release kimliğini döndürdü. Kimliksiz sıralama isteği 401 döndürdü. Önceki API imajı rollback için saklandı.
+
+### 2 Aralık 2026 — Hesap düğmesinde profil avatarı
+
+Profil düzenleyicisinden kaydedilen avatar sol üstteki hesap düğmesine yansır. Düğme mevcut ahşap halkayı ve genel seviye kalkanını kullanır.
+
+### 2 Aralık 2026 — Üretim reklamı ve karlı Panayır düğmesi
+
+3× dolum, Google imza doğrulamasından geçen cihaz bağlı enerji reklamı intent'leriyle çalışır. Sunucu iki günlük boost hakkını mevcut dört enerji/üretici hakkından ayrı sayar. Mobil cihaz aynı ödül kimliğini bir kez işler ve 3× dolum süresine iki saat ekler. API sürümü `energy-boost-e18239eda814468b` canlıda etkinleştirildi. Önceki sürüm geri dönüş için korundu ve şema geçişi gerekmedi.
+
+İlk Panayır tasarımı ayrı bir karlı manzaranın üstüne tezgâh ikonunu yerleştiriyordu. Kullanıcı bu tasarımı reddetti ve üretici grubu portrelerine yakın bir görünüm istedi. Beyaz zeminli ikinci görsel de reddedildi. Son tasarımda düğmeyi buzlu çerçeve sarar. Üst ve alt kenarlarda buz sarkıtları, panayır tezgâhının arkasında karlı çamlar bulunur.
+
+Son Panayır görseli iPhone 16 Pro Release simülatöründe ikincil menüde kontrol edildi. Üretim ayarlı ayrı simülatörde bir 120 dakikalık 3× reklam ödülü Google imzasıyla canlı kayıt defterine işlendi ve cihaz teslimi onaylandı. Ödül ekranı 1/2 boost kullanımı ve 4/4 kalan +25 hakkı gösterdi. Fiziksel iPhone kilitli kaldığı için iki reklamın fiziksel cihaz kabulü ve +25 akışının yeni sürümde uçtan uca kontrolü tamamlanmadı. Apple’a paket yüklenmedi.
+
+2 Aralık 2026 — Panayır ikonunun buzlu çerçevesi ve sarkıtları, yumuşak kar yığınlarıyla değiştirildi. Görselin odağı, açık tezgâhında renkli hediye kutuları olan küçük bir pazar evine taşındı.
+
+2 Aralık 2026 — Panayır düğmesindeki üçgen çatı, kermes evine daha yakın alçak ve yuvarlak bir çatıyla değiştirildi. Açık hediye tezgâhına renkli bayraklar ve sıra ışıklar eklendi.
+
+2 Aralık 2026 — Küçük ölçekte okunurluğu artırmak için Panayır tezgâhı düğmenin kenarlarına kadar büyütüldü. Beyaz kar çerçevesi ve çatıdaki kar yığını kaldırıldı. Karlı çam arka planı korundu.
+
+2 Aralık 2026 — 1.0.6 (23) üretim ayarlı Release adayında profil avatarı, dört düğmeli alt menü, Panayır bilet rehberi ve sunucuda doğrulanan 3× enerji reklamı paketlendi. 261 mobil ve 42 API testi geçti. Bağlı iPhone 13 Pro'da sürüm ve derleme numarası kurulumdan sonra doğrulandı. Telefon kilitli olduğundan uygulama açılışı ve cihazdaki kabul kullanıcı testine kaldı. App Store yüklemesi yapılmadı.
+
+2 Aralık 2026 — 1.0.6 (23) üretim ayarlı iPhone 16 Pro simülatöründe +25 ve 3× reklamları aynı test hesabında uçtan uca geçti. Canlı Google doğrulaması ve kalıcı teslim onayı iki tür için de görüldü. +25 günlük hakkı bir azalttı ve boost kotasını değiştirmedi. 3× iki saatlik süre verdi ve +25 kotasını değiştirmedi. Xcode sonucu `/tmp/masterland-106-reward-endcard.xcresult`. App Store yüklemesi yapılmadı.
+
+3 Aralık 2026 — Masterland 1.0.6 (23) imzalı App Store arşivi yüklendi. Türkçe ve İngilizce sürüm notları ile App Review test adımları güncellendi. App Store Connect, 23 numaralı derlemeyi seçili ve sürümü Waiting for Review durumunda gösterdi. Onay sonrası otomatik yayın seçili. Yükleme başarılıydı. Xcode, React, ReactNativeDependencies ve Hermes çerçeveleri için dSYM yükleme uyarısı verdi.

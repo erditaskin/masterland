@@ -76,23 +76,27 @@ function MarketButton({ text, onPress, testID }: {
   );
 }
 
-export function SeasonGuideCard({ tr, dismiss, visit }: {
-  tr: boolean; dismiss: () => void; visit: () => void;
+export function SeasonGuideCard({ tr, step, dismiss, visit }: {
+  tr: boolean; step: "first-ticket" | "affordable"; dismiss: () => void; visit: () => void;
 }) {
-  const message = tr
-    ? "İlk panayır biletin hayırlı olsun! Gel, kutulara bakalım."
-    : "You earned your first market ticket! Come see the boxes.";
-  return <View style={styles.guide} testID="season-guide-first-ticket">
+  const message = step === "first-ticket"
+    ? tr
+      ? "İlk Yılbaşı Panayırı biletini kazandın! Hadi gel, açabileceğin kutulara bakalım."
+      : "You earned your first Christmas Market ticket! Come see which boxes you can open."
+    : tr
+      ? "4 biletin oldu! Hadi gel, açabileceğin kutulara bakalım."
+      : "You’ve earned 4 Christmas Market tickets! Come see which boxes you can open.";
+  return <View style={styles.guide} testID={`season-guide-${step}`}>
     <View style={styles.guidePortrait}><Image accessible={false}
       source={require("../../assets/art/tutorial/belenyaka-guide.png")} style={styles.guidePortraitArt} resizeMode="contain" /></View>
     <View style={styles.guideBubble}>
       <View pointerEvents="none" style={styles.guideTail} />
       <View style={styles.marketCopy}>
         <Label size={13}>{message}</Label>
-        <AppButton text={tr ? "Panayırı gör" : "Visit the market"} onPress={visit} style={{ marginVertical: 0 }} />
+        <AppButton text={tr ? "Panayırı gör" : "Visit the market"} onPress={visit} style={styles.guideVisit} />
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={tr ? "Mesajı kapat" : "Dismiss message"} onPress={dismiss}
-        testID="close-season-guide-first-ticket" style={styles.guideClose}>
+        testID={`close-season-guide-${step}`} style={styles.guideClose}>
         <Label title size={15}>×</Label>
       </Pressable>
     </View>
@@ -483,7 +487,7 @@ const styles = StyleSheet.create({
   featureLabel: { position: "absolute", right: 0, top: "22%", width: "53%",
     paddingHorizontal: 6, paddingTop: 5, paddingBottom: 3, borderRadius: 6,
     borderColor: "#a46d37", borderWidth: 2, backgroundColor: "#f4dca8" },
-  marketCopy: { flex: 1, minWidth: 0, gap: 3, zIndex: 2 },
+  marketCopy: { gap: 8, zIndex: 2 },
   nameTag: { borderRadius: 8, borderColor: "#b37a3e", borderWidth: 1,
     backgroundColor: "#efd6a3", paddingHorizontal: 3, paddingVertical: 2, alignSelf: "stretch", marginHorizontal: 5 },
   shelfName: { textAlign: "center", alignSelf: "stretch" },
@@ -513,14 +517,17 @@ const styles = StyleSheet.create({
   archiveEmpty: { paddingVertical: 5, textAlign: "center", fontStyle: "italic" },
   returnButton: { alignSelf: "center", width: "54%", marginTop: 2 },
   guide: { flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: 9, paddingVertical: 5 },
-  guideBubble: { flex: 1, flexDirection: "row", alignItems: "center", minHeight: 49,
-    backgroundColor: "#fff5e1", borderColor: "#ba874b", borderWidth: 1, borderRadius: 10, paddingLeft: 10 },
+  guideBubble: { flex: 1, minWidth: 0, minHeight: 88,
+    backgroundColor: "#fff5e1", borderColor: "#ba874b", borderWidth: 1, borderRadius: 10,
+    paddingVertical: 12, paddingLeft: 12, paddingRight: 32 },
   guideTail: { position: "absolute", left: -6, width: 11, height: 11, top: "43%", backgroundColor: "#fff5e1",
     borderLeftWidth: 1, borderBottomWidth: 1, borderColor: "#ba874b", transform: [{ rotate: "45deg" }] },
   guidePortrait: { width: 59, height: 59, borderRadius: 30, borderWidth: 2, borderColor: "#c78d39",
     backgroundColor: "#366747", overflow: "hidden" },
   guidePortraitArt: { position: "absolute", width: 103, height: 98, left: -9, top: 2 },
-  guideClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  guideClose: { position: "absolute", top: 2, right: 2, width: 30, height: 30,
+    alignItems: "center", justifyContent: "center", zIndex: 3 },
+  guideVisit: { alignSelf: "flex-start", minHeight: 34, marginVertical: 0, paddingVertical: 4, paddingHorizontal: 10 },
   walletButton: { position: "absolute", left: "61.5%", right: "5%", top: 2 },
   marketButton: { height: 44, paddingHorizontal: 15, justifyContent: "center" },
   marketButtonFace: { position: "absolute", top: 5, bottom: 5, left: 0, right: 0 },

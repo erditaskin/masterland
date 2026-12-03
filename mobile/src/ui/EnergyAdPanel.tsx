@@ -44,13 +44,16 @@ export function EnergyAdPanel({
   useSyncExternalStore(languageStore.subscribe, languageStore.get);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    if (!page || !energyBoostTestEnabled) return;
+    if (!page) return;
     const timer = setInterval(() => setNow(Date.now()), 15_000);
     return () => clearInterval(timer);
   }, [page]);
   const { offer, remaining } = useEnergyOffer(save);
   const purchase = onBuy ? { balance: save.gems, offer, remaining, onPress: () => onBuy(offer.id) } : undefined;
-  const day = new Date().toISOString().slice(0, 10);
+  const day = new Date(now).toISOString().slice(0, 10);
+  useEffect(() => {
+    void energyAds.refreshUsage();
+  }, [day, ad.needsAccount]);
   const used = !testModeEnabled
     ? ad.dailyUsed
     : save.testAdRewards?.day === day
@@ -86,8 +89,8 @@ export function EnergyAdPanel({
   const previewOnly = adsConfig.testAds && !testModeEnabled;
   const showing = ad.phase === "showing" || ad.phase === "earned";
   const preparing = ad.requesting || ad.phase === "loading" || ad.consentBusy;
-  const boostNow = Math.max(now, Date.now());
-  const boostUsed = energyBoostUsed(save, boostNow);
+  const boostNow = Math.max(now, save.energyBoost?.startedAt ?? 0);
+  const boostUsed = adsConfig.testAds ? energyBoostUsed(save, boostNow) : ad.boostUsed;
   const boostMinutes = Math.max(0, Math.ceil(((save.energyBoost?.endsAt ?? 0) - boostNow) / 60_000));
   if (page)
     return (
@@ -126,7 +129,7 @@ export function EnergyAdPanel({
         }}
         onCancel={onCancel}
         purchase={purchase}
-        boost={adsConfig.testAds && energyBoostTestEnabled ? {
+        boost={(adsConfig.testAds ? energyBoostTestEnabled : adsConfig.productionRewardsEnabled) ? {
           active: boostMinutes > 0,
           status: boostMinutes
             ? tx(`Kalan süre: ${boostMinutes} dk · ${boostUsed}/2 kullanıldı`, `${boostMinutes} min left · ${boostUsed}/2 used`)

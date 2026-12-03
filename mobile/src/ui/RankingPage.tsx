@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentRef } from "react";
 import { Image, ImageBackground, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { accountStore } from "../account/auth";
@@ -10,22 +9,11 @@ import { rankingBreakdown } from "../game/ranking";
 import { AppButton, Label } from "./Controls";
 import { DesignSpace } from "./DesignSpace";
 import { MaterialFrame, MaterialPlaque } from "./DesignMaterial";
+import { avatars, localRankingProfile, type Profile } from "./profileAvatars";
 import { fonts } from "./theme";
 
 const buttonArt = require("../../assets/art/season/ticket-button.png");
 const oak = require("../../assets/art/season/panel-oak.png");
-const avatars = [
-  require("../../assets/art/ranking/avatar-1.webp"),
-  require("../../assets/art/ranking/avatar-2.webp"),
-  require("../../assets/art/ranking/avatar-3.webp"),
-  require("../../assets/art/ranking/avatar-4.webp"),
-  require("../../assets/art/ranking/avatar-5.webp"),
-  require("../../assets/art/ranking/avatar-6.webp"),
-  require("../../assets/art/ranking/avatar-7.webp"),
-  require("../../assets/art/ranking/avatar-8.webp"),
-  require("../../assets/art/ranking/avatar-9.webp"),
-];
-const storageKey = "@masterland/ranking/profile-preview";
 const pageSize = 50;
 const parchment = "#ffedc7";
 const gold = "#c59145";
@@ -33,7 +21,6 @@ const cream = "#fff0c5";
 const teal = "#11534e";
 const format = (value: number, language: string) => value.toLocaleString(language === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: 2 });
 
-type Profile = { name: string; avatar: number };
 type Score = ReturnType<typeof rankingBreakdown>;
 type Player = Profile & { id: number; rank: number; score: Score };
 type Screen = "ranking" | "ranking-mine" | "ranking-profile" | "ranking-edit";
@@ -79,7 +66,7 @@ export function RankingPage({ save, language, preview, initial, onCloseEditor }:
   const [loading, setLoading] = useState(false);
   const requestVersion = useRef(0);
   const current = remote?.owner === owner ? remote?.data : undefined;
-  const [profile, setProfile] = useState<Profile>({ name: "", avatar: 3 });
+  const profile = useSyncExternalStore(localRankingProfile.subscribe, localRankingProfile.get);
   const [page, setPage] = useState(screen === "ranking-mine" ? 2 : 0);
   const [selected, setSelected] = useState<number | null>(screen === "ranking-profile" || screen === "ranking-edit" ? 128 : null);
   const [editing, setEditing] = useState(screen === "ranking-edit");
@@ -94,20 +81,13 @@ export function RankingPage({ save, language, preview, initial, onCloseEditor }:
   const self: Player = current?.me ?? {
     id: sample ? 128 : 1,
     rank: sample ? 128 : 1,
-    name: profile.name || defaultName,
-    avatar: profile.avatar,
+    name: profile?.name || defaultName,
+    avatar: profile?.avatar ?? 3,
     score: sample ? { normal: 8200, support: 600, levels: 2400, towns: 1280, total: 12480 } : rankingBreakdown(save, level(save)),
   };
   useEffect(() => {
-    let active = true;
-    void AsyncStorage.getItem(storageKey).then((raw) => {
-      if (!active || !raw) return;
-      const stored = JSON.parse(raw) as Profile;
-      if (typeof stored.name === "string" && Number.isInteger(stored.avatar) && stored.avatar >= 0 && stored.avatar < avatars.length)
-        setProfile(stored);
-    }).catch(() => {});
-    return () => { active = false; };
-  }, []);
+    if (!onlineRanking) void localRankingProfile.load().catch(() => {});
+  }, [onlineRanking]);
   const totalPlayers = current?.count ?? (sample ? 150 : 1);
   const fetchPage = async (accountID: string, target = 0, near = false) => {
     const request = ++requestVersion.current;
@@ -197,8 +177,7 @@ export function RankingPage({ save, language, preview, initial, onCloseEditor }:
         });
         void fetchPage(owner, page);
       } else {
-        await AsyncStorage.setItem(storageKey, JSON.stringify(next));
-        setProfile(next);
+        await localRankingProfile.save(next);
       }
       Keyboard.dismiss();
       if (onCloseEditor) onCloseEditor();

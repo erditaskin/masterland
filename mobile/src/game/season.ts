@@ -27,6 +27,7 @@ export type SeasonProgress = {
   balances: Record<string, number>;
   sequence: number;
   pending?: SeasonOpening;
+  firstBoxGuidePending?: true;
   guide?: Record<string, Partial<Record<SeasonGuideStep, "pending" | "seen">>>;
 };
 
@@ -35,11 +36,22 @@ export function earnSeasonTickets(season: SeasonProgress, amount: number): Seaso
   const balance = season.balances[id] ?? 0;
   const current = season.guide?.[id];
   const first = amount > 0 && balance === 0 && !current?.["first-ticket"];
+  const affordable = amount > 0 && balance + amount >= seasonBoxes[0].cost && !current?.affordable && !season.firstBoxGuidePending;
   return {
     ...season,
     balances: { ...season.balances, [id]: balance + amount },
     ...(first ? { guide: { ...season.guide, [id]: { ...current, "first-ticket": "pending" as const } } } : {}),
+    ...(affordable ? { firstBoxGuidePending: true as const } : {}),
   };
+}
+
+export function nextSeasonGuide(season?: SeasonProgress): "first-ticket" | "affordable" | null {
+  const steps = season?.guide?.[activeSeason.id];
+  if (steps?.["first-ticket"] === "pending") return "first-ticket";
+  if (steps?.affordable !== "seen" &&
+      (season?.firstBoxGuidePending || (season?.balances[activeSeason.id] ?? 0) >= seasonBoxes[0].cost))
+    return "affordable";
+  return null;
 }
 
 // The sequence belongs to the persisted purchase. Replaying the same save cannot reroll the reveal.
@@ -85,6 +97,7 @@ export function validSeason(season: SeasonProgress) {
     !Object.values(season.guide).every((steps) => steps && typeof steps === "object" && !Array.isArray(steps) &&
       Object.entries(steps).every(([step, value]) =>
         ["first-ticket", "welcome", "affordable"].includes(step) && (value === "seen" || (step === "first-ticket" && value === "pending")))))) return false;
+  if (season.firstBoxGuidePending !== undefined && season.firstBoxGuidePending !== true) return false;
   const opening = season.pending;
   if (opening === undefined) return true;
   return !!opening && opening.sequence > 0 && opening.sequence === season.sequence &&

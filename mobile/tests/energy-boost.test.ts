@@ -68,3 +68,31 @@ test("boost rewards require local QA and have a separate daily allowance", () =>
   assert.equal(reset.kind, "reward");
   assert.deepEqual(reset.state.energyBoost?.receipts, [receipt(7)]);
 });
+
+test("verified boosts extend the same 3× window once per receipt without crediting energy", () => {
+  const save = fresh(now);
+  save.stamina = 50;
+  const day = new Date(now).toISOString().slice(0, 10);
+  const firstAction = {
+    type: "verified-ad-reward" as const,
+    receipt: "00000000-0000-4000-8000-000000000001",
+    boostDay: day,
+  };
+  const first = transition(save, firstAction, now).state;
+  assert.equal(first.stamina, 50);
+  assert.equal(first.energyBoost?.endsAt, now + energyBoostDurationMs);
+  assert.equal(nextEnergySeconds(first, now), 40);
+  const duplicate = transition(first, firstAction, now);
+  assert.equal(duplicate.kind, "none");
+  assert.deepEqual(duplicate.state.energyBoost, first.energyBoost);
+  const second = transition(first, {
+    ...firstAction, receipt: "00000000-0000-4000-8000-000000000002",
+  }, now + 1_000).state;
+  assert.equal(second.energyBoost?.endsAt, now + 2 * energyBoostDurationMs);
+  const regular = transition(second, {
+    type: "verified-ad-reward", receipt: "00000000-0000-4000-8000-000000000003",
+  }, now + 1_000).state;
+  assert.equal(regular.stamina, 75);
+  assert.deepEqual(regular.energyBoost, second.energyBoost);
+  assert.ok(validateSave(JSON.parse(JSON.stringify(regular))));
+});
