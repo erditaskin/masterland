@@ -1,7 +1,7 @@
 import { fulfilledRequirementColor, fulfilledRequirementBorder } from "../game/orderProgress";
 import { BOARD_ROWS, SAVED_BOARD_ROWS } from "../game/grid";
 import { displayText } from "../i18n/display";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Image,
   View,
@@ -238,7 +238,7 @@ function SelectionCorners({
   );
 }
 
-function OrderHighlight({
+const OrderHighlight = memo(function OrderHighlight({
   index,
   ready,
   readyPulse,
@@ -325,7 +325,7 @@ function OrderHighlight({
       ))}
     </Animated.View>
   );
-}
+});
 
 const BoardGrid = memo(function BoardGrid({
   board,
@@ -564,17 +564,8 @@ export const Board = memo(function Board({
     returnToSource();
   };
 
-  return (
-    <View
-      testID="mergeBoard"
-      style={{
-        width: cellWidth * columns + 2 * frameInset,
-        height: cellHeight * BOARD_ROWS + 2 * frameInset,
-        padding: frameInset,
-        backgroundColor: "transparent",
-      }}
-    >
-      {paintedGrid ? (
+  const backdrop = useMemo(
+    () => paintedBoard ? (
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <DesignSpace scale={1}>
             {(() => {
@@ -607,7 +598,50 @@ export const Board = memo(function Board({
             />
           </DesignSpace>
         </View>
-      )}
+      ),
+    [paintedBoard, cellWidth, cellHeight, columns, frameInset, theme.paper],
+  );
+  const border = useMemo(
+    () => !paintedGrid && (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <DesignSpace scale={frameScale}>
+            <MaterialFrame
+              rect={[
+                0,
+                0,
+                (cellWidth * columns + 2 * frameInset) / frameScale,
+                (cellHeight * BOARD_ROWS + 2 * frameInset) / frameScale,
+              ]}
+              paper={false}
+              purpose="board"
+            />
+          </DesignSpace>
+        </View>
+      ),
+    [paintedGrid, frameScale, cellWidth, cellHeight, columns, frameInset],
+  );
+  const cellPositions = useMemo(
+    () => Array.from({ length: board.length }, (_, index) => ({
+      position: "absolute" as const,
+      left: (index % columns) * cellWidth,
+      top: Math.floor(index / columns) * cellHeight,
+      width: cellWidth,
+      height: cellHeight,
+    })),
+    [board.length, columns, cellWidth, cellHeight],
+  );
+
+  return (
+    <View
+      testID="mergeBoard"
+      style={{
+        width: cellWidth * columns + 2 * frameInset,
+        height: cellHeight * BOARD_ROWS + 2 * frameInset,
+        padding: frameInset,
+        backgroundColor: "transparent",
+      }}
+    >
+      {backdrop}
       <View
         style={{
           width: cellWidth * columns,
@@ -665,13 +699,7 @@ export const Board = memo(function Board({
               onTouchStart={(event) => trackTouchStart(i, event)}
               onAccessibilityTap={() => onTap(i)}
               onAccessibilityEscape={() => onSelect(-1)}
-              style={{
-                position: "absolute",
-                left: (i % columns) * cellWidth,
-                top: Math.floor(i / columns) * cellHeight,
-                width: cellWidth,
-                height: cellHeight,
-              }}
+              style={cellPositions[i]}
             />
           ))}
         </View>
@@ -686,22 +714,7 @@ export const Board = memo(function Board({
           />
         )}
       </View>
-      {!paintedGrid && (
-        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <DesignSpace scale={frameScale}>
-            <MaterialFrame
-              rect={[
-                0,
-                0,
-                (cellWidth * columns + 2 * frameInset) / frameScale,
-                (cellHeight * BOARD_ROWS + 2 * frameInset) / frameScale,
-              ]}
-              paper={false}
-              purpose="board"
-            />
-          </DesignSpace>
-        </View>
-      )}
+      {border}
     </View>
   );
 });

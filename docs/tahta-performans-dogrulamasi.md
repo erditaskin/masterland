@@ -33,3 +33,12 @@ Aynı iPhone ve aynı Karbasan sunum kaydında parıltı açık ve kapalı üçe
 - Animasyonu doğrudan metin bileşenine taşıyan aday. Açık medyan %44,93, kapalı medyan %35,41.
 
 İki aday da tekrarlanabilir CPU kazancı göstermedi ve geri alındı. Parıltının kullanım maliyeti bu QA koşulunda ölçüldü. Bu ölçüm ısınma veya pil etkisini doğrulamaz. Canlı sürüme değişiklik yapılmadı.
+
+## 7 Aralık 2026 — Tahta çizim önbelleği
+
+Karbasan QA tahtası her koşuda aynı başlangıç kaydından açıldı. iPhone 13 Pro'da Device Hub üzerinden aynı üreticiye 30 dokunuş uygulandı. Mevcut üretim rastgeleliği korundu, bu yüzden ürünlerin hücre konumları koşudan koşuya değişebilir. Profil CPU örnek ağırlığını gösterir. Üretim dışındaki etkileşimler ölçüm penceresinin dışındadır.
+
+- Referans iki ölçüm. CPU 10,395 s ve 8,157 s. Dokunuş pencereleri 10,76 s ve 10,56 s.
+- Aday iki ölçüm. CPU 4,621 s ve 4,598 s. Dokunuş pencereleri 10,49 s ve 10,49 s.
+
+Aday, tahta arka planını ve çerçevesini geometri veya tema değişene kadar, dokunma alanı koordinatlarını geometri değişene kadar yeniden kullanır. Görev vurgusu yalnız ilgili hücrenin girdileri değiştiğinde yeniden çizilir. Fiziksel QA kontrolünde referans ve adayın birer koşusunda enerji 180'den 150'ye düştü. Yerel çalışma alanında TypeScript kontrolü ve 286 test geçti. Kayıt yazımı, ısınma ve pil tüketimi bu sunum ölçümünün dışındadır.
