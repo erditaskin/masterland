@@ -4,6 +4,7 @@ export const cityThresholds = [0, 200, 650, 1400, 2600, 4400, 7000, 10500, 15000
 const baseXp = [0, 100, 140, 190, 250, 330, 430, 560, 720, 900, 1100];
 const generalAnchors = [[1, 0], [8, 10500], [15, 41000], [24, 95000], [33, 175000], [42, 290000]] as const;
 const mix = [[100, 0], [55, 100], [40, 85], [35, 85], [30, 80], [25, 75], [25, 70], [20, 70], [20, 65], [20, 65]] as const;
+const cityOrderRewardMultiplier: Readonly<Record<string, number>> = { city17: 1.11, city7: 1.12, city8: 1.13, city9: 1.14 };
 
 export interface ArcOrder extends Order {
   stage: number;
@@ -65,23 +66,26 @@ export function standardOrderReward(items: { product: Product; quantity: number 
 
 function makeOrder(arc: CityArc, cityID: string, items: { product: Product; quantity: number }[], purpose: ArcOrder["purpose"], producerID?: string, fixedXp?: number): ArcOrder {
   const reward = standardOrderReward(items);
-  const xp = fixedXp ?? reward.xp;
+  const multiplier = cityOrderRewardMultiplier[cityID] ?? 1;
+  const xp = Math.round((fixedXp ?? reward.xp) * multiplier);
+  const gold = fixedXp === undefined ? reward.gold : Math.ceil(fixedXp * 46 / 100);
   return {
     id: `${cityID}-arc-${++arc.sequence}`, stage: arc.stage, purpose, producerID,
     requirements: items.map(({ product, quantity }) => ({ item_id: product.id, quantity })),
-    xp: purpose === "support" ? 0 : xp, gold: fixedXp === undefined ? reward.gold : Math.ceil(fixedXp * 46 / 100), titles: [],
+    xp: purpose === "support" ? 0 : xp, gold: Math.round(gold * multiplier), titles: [],
   };
 }
 
 const distance = (tier: number, min: number, max: number) => Math.max(0, min - tier, tier - max);
 
 export function settleArc(arc: CityArc, cityID: string, producers: Producer[], xp: number, gold: number) {
+  const openingItem = producers[0]?.products[0]?.id;
   // Repair the old quantity-only side cards without changing progression cards.
   const protectedSets = new Set(arc.cards.filter((card) => card.purpose !== "support").map((card) => itemSet(card.requirements)));
   arc.cards = arc.cards.filter((card) => {
     if (card.purpose !== "support") return true;
     const key = itemSet(card.requirements);
-    if (protectedSets.has(key)) return false;
+    if (key === openingItem || protectedSets.has(key)) return false;
     protectedSets.add(key);
     return true;
   });
@@ -148,11 +152,15 @@ export function settleArc(arc: CityArc, cityID: string, producers: Producer[], x
   combinations(0, []);
   const supportProducts = producers.filter((producer) => arc.entered.includes(producer.id))
     .flatMap((producer) => producer.products)
-    .filter((product) => product.tier <= 10)
+    .filter((product) => product.tier <= 10 && product.id !== openingItem)
     .sort((a, b) => distance(a.tier, min, max) - distance(b.tier, min, max) || a.tier - b.tier);
-  const recentProducts = new Set(arc.history.flatMap((entry) =>
-    entry.split(",").map((part) => part.slice(0, part.lastIndexOf(":")))));
+  const lastDelivery = new Map<string, number>();
+  arc.history.forEach((entry, index) => {
+    for (const part of entry.split(",")) lastDelivery.set(part.slice(0, part.lastIndexOf(":")), index);
+  });
 
+  const lastOrderItems = arc.history.at(-1)?.split(",")
+    .map((part) => part.slice(0, part.lastIndexOf(":"))).sort().join(",");
   const diversityDue = needVariety && xp >= cityThresholds[arc.stage]!;
   const mergeItem = producers[0]?.products[1]?.id;
   while (arc.cards.length < 5) {
@@ -162,16 +170,20 @@ export function settleArc(arc: CityArc, cityID: string, producers: Producer[], x
       !arc.cards.some((card) => card.purpose === "variety" && card.stage === arc.stage));
     const eligible = candidates.filter((candidate) =>
       !active.has(candidate.set) && (candidate.top || arc.lowerCards < 2) &&
-      (!wantsVariety || candidate.variety));
+      (!wantsVariety || candidate.variety) && (!pending || candidate.set !== lastOrderItems));
     if (!eligible.length) {
       // Side orders can use neighboring tiers when the progression pool
       // cannot offer five different products. They never grant XP.
-      const support = supportProducts.filter((product) => !active.has(product.id));
+      const support = supportProducts.filter((product) => !active.has(product.id) && product.id !== lastOrderItems);
       const nearest = support[0];
-      const nearby = nearest && distance(nearest.tier, min, max);
+      if (!nearest) break;
+      const nearby = distance(nearest.tier, min, max);
+      // Keep the nearby tier preference. When it runs out, rotate by oldest
+      // delivery so a short product pool can still refill the rail.
       const choice = support.find((product) =>
-        nearby !== undefined && distance(product.tier, min, max) <= nearby + 1 && !recentProducts.has(product.id)) ?? nearest;
-      if (!choice) break;
+        distance(product.tier, min, max) <= nearby + 1 && !lastDelivery.has(product.id)) ??
+        support.reduce((oldest, product) =>
+          (lastDelivery.get(product.id) ?? -1) < (lastDelivery.get(oldest.id) ?? -1) ? product : oldest, nearest);
       arc.cards.push(makeOrder(arc, cityID, [{ product: choice, quantity: 1 }], "support"));
       active.add(choice.id);
       continue;

@@ -22,6 +22,7 @@ export interface AccountViewModel {
   languageError: boolean;
   blocked: boolean;
   accountDeleted?: boolean;
+  purchaseSignIn?: boolean;
   accountBusy: boolean;
   connectionEnabled: boolean;
   facebookEnabled: boolean;
@@ -61,7 +62,7 @@ export function AccountView({
   const [xpStart, xpEnd] = levelRange(save);
   const headerHeight = actions.editRankingProfile ? 595 : 420;
   const visibleProviders = (model.appleAvailable ? 1 : 0) + 1 + (model.facebookVisible ? 1 : 0);
-  const providerTop = 900;
+  const providerTop = model.purchaseSignIn ? 1030 : 900;
   const providerStride = 180;
   const continueTop = providerTop + visibleProviders * providerStride + 8;
   const settingsY = model.registered ? (actions.purchases ? 1460 : 1300) : continueTop + 155;
@@ -176,6 +177,15 @@ export function AccountView({
           >
             {status}
           </DesignText>
+          {model.purchaseSignIn && (
+            <>
+              <PaperCard designRect={[90, 881, 1026, 119]} />
+              <DesignText rect={[130, 897, 946, 86]} size={39} fit bold align="center"
+                testID="purchaseSignInMessage">
+                {tx("Elmas satın almak için hesabınla oturum aç.", "Sign in to your account to buy gems.")}
+              </DesignText>
+            </>
+          )}
           {providers.filter(([id, , enabled]) =>
             (id !== "facebook" || model.facebookVisible) && (id !== "apple" || enabled),
           ).map(([id, label, enabled], index) => (

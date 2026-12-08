@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import Animated, {
   cancelAnimation,
+  Easing,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -38,7 +39,9 @@ function PieceImage({
 }) {
   const artwork = boardItemArtwork(item);
   const cellSize = Math.min(width, height);
-  const size = Math.min(cellSize, cellSize * 0.79 + 5);
+  let size = Math.min(cellSize, cellSize * 0.79 + 5);
+  if (item.startsWith("city17-item-3-")) size = cellSize * 0.98;
+  else if (item.startsWith("city17-item-") || item.startsWith("city7-item-") || item.startsWith("city8-item-") || item.startsWith("city9-item-")) size = Math.min(cellSize, size + cellSize * 0.05);
   return (
     <DesignSpace scale={1}>
       <DesignImage
@@ -103,6 +106,7 @@ const Piece = memo(
     reduced,
     ready,
     readyPulse,
+    animateReadyIcons,
   }: {
     tile: Tile;
     index: number;
@@ -114,10 +118,13 @@ const Piece = memo(
     reduced: boolean;
     ready: boolean;
     readyPulse: SharedValue<number>;
+    animateReadyIcons: boolean;
   }) {
     const opacity = useSharedValue(reduced ? 1 : 0.72);
     useEffect(() => {
-      opacity.set(withTiming(1, { duration: reduced ? 0 : 110 }));
+      if (reduced) opacity.set(1);
+      else opacity.set(withTiming(1, { duration: 150, easing: Easing.out(Easing.cubic) }));
+      return () => cancelAnimation(opacity);
     }, [opacity, reduced]);
     const style = useAnimatedStyle(() => ({
       opacity: dragID.get() === tile.id ? 0 : opacity.get(),
@@ -140,7 +147,7 @@ const Piece = memo(
         <Animated.View style={style}>
           <ReadyIcon
             pulse={readyPulse}
-            active={ready && !reduced}
+            active={ready && animateReadyIcons && !reduced}
             dragID={dragID}
             tileID={tile.id}
             testID={`ready-icon-cell-${index}`}
@@ -171,6 +178,7 @@ const Piece = memo(
     a.reduced === b.reduced &&
     a.ready === b.ready &&
     a.readyPulse === b.readyPulse &&
+    a.animateReadyIcons === b.animateReadyIcons &&
     a.dragID === b.dragID,
 );
 function SelectionCorners({
@@ -191,8 +199,8 @@ function SelectionCorners({
     scale.set(
       withRepeat(
         withSequence(
-          withTiming(0.89, { duration: 550 }),
-          withTiming(1, { duration: 550 }),
+          withTiming(0.89, { duration: 550, easing: Easing.inOut(Easing.sin) }),
+          withTiming(1, { duration: 550, easing: Easing.inOut(Easing.sin) }),
         ),
         2,
       ),
@@ -421,6 +429,7 @@ export const Board = memo(function Board({
   readyOrderItems,
   partialOrderItems,
   readyPulse,
+  animateReadyIcons = true,
   columns,
   cellWidth,
   cellHeight,
@@ -436,6 +445,7 @@ export const Board = memo(function Board({
   readyOrderItems: ReadonlySet<string>;
   partialOrderItems: ReadonlySet<string>;
   readyPulse: SharedValue<number>;
+  animateReadyIcons?: boolean;
   language?: string;
   columns: number;
   cellWidth: number;
@@ -573,12 +583,16 @@ export const Board = memo(function Board({
               if (!source?.width || !source.height) return null;
               const { width, height } = source;
               const edge = Math.round(height * 0.022);
-              const upper = Math.round(edge + (height - 2 * edge) * BOARD_ROWS / SAVED_BOARD_ROWS);
+              const sourceRow = (height - 2 * edge) / SAVED_BOARD_ROWS;
+              // Keep the original last row attached to its rounded bottom corners.
+              const upper = Math.round(edge + sourceRow * (BOARD_ROWS - 1));
+              const lower = Math.round(height - edge - sourceRow);
               const boardWidth = cellWidth * columns + 2 * frameInset;
-              const bodyHeight = cellHeight * BOARD_ROWS + frameInset;
+              const seam = cellHeight * (BOARD_ROWS - 1) + frameInset;
               return <>
-                <DesignImage source={paintedBoard} crop={[0, 0, width, upper]} rect={[0, 0, boardWidth, bodyHeight]} />
-                <DesignImage source={paintedBoard} crop={[0, height - edge, width, edge]} rect={[0, bodyHeight, boardWidth, frameInset]} />
+                <DesignImage source={paintedBoard} crop={[0, 0, width, upper]} rect={[0, 0, boardWidth, seam]} />
+                <DesignImage source={paintedBoard} crop={[0, lower, width, height - lower]}
+                  rect={[0, seam, boardWidth, cellHeight + frameInset]} />
               </>;
             })()}
           </DesignSpace>
@@ -666,6 +680,7 @@ export const Board = memo(function Board({
               key={t.id}
               ready={readyOrderItems.has(t.item)}
               readyPulse={readyPulse}
+              animateReadyIcons={animateReadyIcons}
               tile={t}
               index={i}
               columns={columns}

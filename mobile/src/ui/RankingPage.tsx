@@ -1,8 +1,9 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentRef } from "react";
 import { ActivityIndicator, Image, ImageBackground, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { accountStore } from "../account/auth";
-import { rankingBackendEnabled } from "../account/client";
-import { readRankings, saveRankingProfile, type Rankings } from "../account/rankingRepository";
+import { accountConfig, rankingBackendEnabled } from "../account/client";
+import { readRankings, reportRankingUsername, saveRankingProfile, type Rankings } from "../account/rankingRepository";
 import { AccountAPIError } from "../account/sessionClient";
 import { level, type Save } from "../game/engine";
 import { rankingBreakdown } from "../game/ranking";
@@ -11,8 +12,10 @@ import { DesignSpace } from "./DesignSpace";
 import { MaterialFrame, MaterialPlaque } from "./DesignMaterial";
 import { avatars, localRankingProfile, type Profile } from "./profileAvatars";
 import { fonts } from "./theme";
+import { ParchmentNotice } from "./ParchmentNotice";
 
 const buttonArt = require("../../assets/art/season/ticket-button.png");
+const pagerArt = require("../../assets/art/ranking/pager-wood.png");
 const oak = require("../../assets/art/season/panel-oak.png");
 const pageSize = 50;
 const parchment = "#ffedc7";
@@ -22,20 +25,23 @@ const teal = "#11534e";
 const format = (value: number, language: string) => value.toLocaleString(language === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: 2 });
 
 type Score = ReturnType<typeof rankingBreakdown>;
-type Player = Profile & { id: number; rank: number; score: Score };
+type Player = Profile & { id: number; nameRevision?: number; reportedByMe?: boolean; rank: number; score: Score };
 type Screen = "ranking" | "ranking-mine" | "ranking-profile" | "ranking-edit";
 
 function Avatar({ avatar, size }: { avatar: number; size: number }) {
   return <Image accessible={false} source={avatars[avatar]} style={{ width: size, height: size, borderRadius: size * .16 }} />;
 }
 
-function OakButton({ text, onPress, testID, disabled }: {
-  text: string; onPress: () => void; testID?: string; disabled?: boolean;
+function OakButton({ text, onPress, testID, disabled, accessibilityLabel, pager = false }: {
+  text: string; onPress: () => void; testID?: string; disabled?: boolean; accessibilityLabel?: string; pager?: boolean;
 }) {
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ disabled }}
-    disabled={disabled} onPress={onPress} style={({ pressed }) => ({ opacity: disabled ? .55 : pressed ? .8 : 1 })}>
-    <ImageBackground source={buttonArt} resizeMode="stretch" style={styles.oakButton}>
-      <Label title size={13} color={cream}>{text}</Label>
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? text}
+    accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
+    hitSlop={pager ? 6 : undefined}
+    style={({ pressed }) => ({ opacity: disabled ? (pager ? .65 : .55) : pressed ? .8 : 1 })}>
+    <ImageBackground source={pager ? pagerArt : buttonArt} resizeMode="stretch"
+      style={pager ? styles.pagerButton : styles.oakButton}>
+      <Label title size={pager ? 19 : 13} color={cream}>{text}</Label>
     </ImageBackground>
   </Pressable>;
 }
@@ -73,6 +79,43 @@ export function RankingPage({ save, language, preview, initial, onCloseEditor }:
   const [draft, setDraft] = useState<Profile>({ name: screen === "ranking-edit" ? t("Oyuncu128", "Player128") : "", avatar: 3 });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [report, setReport] = useState<{ key: string; status: "pending" | "error" }>();
+  const [receipts, setReceipts] = useState<{ scope: string; keys: Set<string> }>();
+  const [reportNotice, setReportNotice] = useState<{ scope: string; kind: "sent" | "previous" }>();
+  const reportScope = sample ? "preview" : owner ? `masterland.ranking-report.${accountConfig.environment}.${owner}.` : undefined;
+  useEffect(() => {
+    if (!reportScope || sample) return;
+    let active = true;
+    void AsyncStorage.getAllKeys().then((keys) => {
+      if (!active) return;
+      setReceipts((current) => ({ scope: reportScope, keys: new Set([
+        ...keys.filter((key) => key.startsWith(reportScope)),
+        ...(current?.scope === reportScope ? current.keys : []),
+      ]) }));
+    }, () => undefined);
+    return () => { active = false; };
+  }, [reportScope, sample]);
+  const reportKey = (player: Player) => `${reportScope}${player.id}:${player.nameRevision ?? 0}`;
+  const reported = (player: Player) => player.reportedByMe === true ||
+    (receipts?.scope === reportScope && receipts?.keys.has(reportKey(player)));
+  async function sendReport(player: Player) {
+    if (!reportScope || (!owner && !sample) || report?.status === "pending" || reported(player)) return;
+    const key = reportKey(player);
+    setReport({ key, status: "pending" });
+    try {
+      if (owner) {
+        await reportRankingUsername(owner, player);
+        void AsyncStorage.setItem(key, "1").catch(() => undefined);
+        if (accountStore.get().user?.id !== owner) { setReport(undefined); return; }
+      }
+      setReceipts((current) => ({ scope: reportScope, keys: new Set([...(current?.scope === reportScope ? current.keys : []), key]) }));
+      setReport(undefined);
+      setReportNotice({ scope: reportScope, kind: "sent" });
+    } catch {
+      setReport({ key, status: "error" });
+    }
+  }
+  const shownReport = reportNotice?.scope === reportScope ? reportNotice?.kind : undefined;
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const jump = useRef(screen === "ranking-mine");
   const [listHeight, setListHeight] = useState(0);
@@ -243,21 +286,33 @@ export function RankingPage({ save, language, preview, initial, onCloseEditor }:
         }}>
         {visiblePlayers.map((entry) => {
           const own = entry.id === self.id;
-          return <Pressable key={entry.id} testID={`rankingPlayer-${entry.rank}`} accessibilityRole="button"
-            onPress={() => setSelected(entry.id)} style={[styles.row, { height: rowHeight }, own && styles.ownRow]}>
+          return <View key={entry.id} style={[styles.row, { height: rowHeight }, own && styles.ownRow]}>
+            <Pressable testID={`rankingPlayer-${entry.rank}`} accessibilityRole="button"
+              onPress={() => setSelected(entry.id)} style={styles.rowMain}>
             <View style={[styles.rank, entry.rank <= 3 && { backgroundColor: ["#f4c75e", "#e0e2dd", "#dfad78"][entry.rank - 1] }]}>
               <Label title size={13}>{entry.rank}</Label>
             </View>
             <Avatar avatar={entry.avatar} size={rowHeight - 6} />
-            <Label title size={13} numberOfLines={1} style={styles.name}>{entry.name}{own ? t(" · Sen", " · You") : ""}</Label>
-            <Label title size={13}>{number(entry.score.total)}</Label>
-          </Pressable>;
+            <Label title size={13} numberOfLines={1} style={{ flexShrink: 1 }}>{entry.name}{own ? t(" · Sen", " · You") : ""}</Label>
+            </Pressable>
+            {!own && reported(entry) && reportScope && <Pressable accessibilityRole="button"
+              accessibilityLabel={t("Bu kullanıcının adını bildirdiniz", "You reported this username")}
+              testID={`ranking-reported-${entry.id}`} onPress={() => setReportNotice({ scope: reportScope, kind: "previous" })}
+              style={styles.reportButton}>
+              <View style={styles.reportMark}>
+                <Label title size={12} color="#763b19" style={styles.reportGlyph}>!</Label>
+              </View>
+            </Pressable>}
+            <View style={styles.score}><Label title size={13}>{number(entry.score.total)}</Label></View>
+          </View>;
         })}
       </ScrollView>
       <View style={styles.paging}>
-        <AppButton text="‹" disabled={loading || page === 0} onPress={() => go(page - 1)} />
+        <OakButton pager text="‹" accessibilityLabel={t("Önceki sayfa", "Previous page")} testID="ranking-previous"
+          disabled={loading || page === 0} onPress={() => go(page - 1)} />
         <Label title>{pageStart}–{pageEnd}</Label>
-        <AppButton text="›" disabled={loading || page + 1 >= pageCount} onPress={() => go(page + 1)} />
+        <OakButton pager text="›" accessibilityLabel={t("Sonraki sayfa", "Next page")} testID="ranking-next"
+          disabled={loading || page + 1 >= pageCount} onPress={() => go(page + 1)} />
         {page > 0 && <OakButton text={t("En üste dön", "Back to top")} onPress={() => go(0)} />}
       </View>
       {networkError && <Label size={11} color="#8c2c21">{t("Bağlantı yok · Son alınan sıralama", "Offline · Last loaded rankings")}</Label>}
@@ -271,8 +326,13 @@ export function RankingPage({ save, language, preview, initial, onCloseEditor }:
           onPress={() => go(Math.floor((self.rank - 1) / pageSize), true)} />
       </View>
       </>}
-      {active && <Modal visible transparent animationType="none" onRequestClose={closeProfile}>
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.overlay} accessibilityViewIsModal>
+      {(active || shownReport) && <Modal visible transparent animationType="none" onRequestClose={shownReport ? () => setReportNotice(undefined) : closeProfile}>
+        {shownReport ? <ParchmentNotice language={language} onClose={() => setReportNotice(undefined)}
+          title={shownReport === "sent" ? t("Bildiriminiz alındı", "Report received") : t("Kullanıcı adı bildirildi", "Username reported")}
+          body={shownReport === "sent"
+            ? t("Bildiriminiz alındı. Ekibimiz kullanıcı adını kısa sürede inceleyecek.", "We received your report. Our team will review the username shortly.")
+            : t("Bu kullanıcının kullanıcı adını bildirdiniz.", "You reported this player’s username.")} />
+        : active && <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.overlay} accessibilityViewIsModal>
         <View style={{ width: panelWidth, height: panelHeight, maxHeight: "92%" }}>
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <DesignSpace scale={panelScale}>
@@ -323,11 +383,19 @@ export function RankingPage({ save, language, preview, initial, onCloseEditor }:
                   <Label title>{number(Number(score))}</Label>
                 </View>)}
               </View>
+              {(sample || owner && active.nameRevision !== undefined) && active.id !== self.id && <View style={styles.modalAction}>
+                {reported(active)
+                  ? <OakButton text={t("Bildirim durumu", "Report status")} onPress={() => reportScope && setReportNotice({ scope: reportScope, kind: "previous" })} />
+                  : <OakButton text={t("Kullanıcı adını bildir", "Report username")} disabled={report?.status === "pending"}
+                      onPress={() => void sendReport(active)} />}
+                {report?.key === reportKey(active) && report.status === "error" &&
+                  <Label>{t("Bildirim gönderilemedi. Listeyi yenileyip tekrar dene.", "Could not send the report. Refresh and try again.")}</Label>}
+              </View>}
               {active.id === self.id && <View style={styles.modalAction}><OakButton text={t("Profili düzenle", "Edit profile")} onPress={openEdit} /></View>}
             </>}
           </ScrollView>
         </View>
-      </KeyboardAvoidingView></Modal>}
+      </KeyboardAvoidingView>}</Modal>}
     </View>
   );
 }
@@ -337,6 +405,11 @@ const styles = StyleSheet.create({
   container: { flex: 1, paddingHorizontal: 6, paddingBottom: 8, paddingTop: 4 },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 10, paddingBottom: 4, borderBottomWidth: 1, borderColor: gold },
   row: { backgroundColor: parchment, borderBottomWidth: 1, borderColor: "#e1ba78", borderRadius: 7, flexDirection: "row", alignItems: "center", paddingHorizontal: 6, gap: 7 },
+  rowMain: { flexDirection: "row", alignItems: "center", gap: 7, flexShrink: 1, alignSelf: "stretch" },
+  score: { flex: 1, alignItems: "flex-end", minWidth: 62 },
+  reportButton: { width: 25, alignSelf: "stretch", justifyContent: "center", alignItems: "center" },
+  reportMark: { minWidth: 17, height: 18, paddingVertical: StyleSheet.hairlineWidth, borderRadius: 9, backgroundColor: "#f1cb85", alignItems: "center" },
+  reportGlyph: { lineHeight: 18 - 2 * StyleSheet.hairlineWidth, includeFontPadding: false },
   ownRow: { backgroundColor: "#dce9a8", borderWidth: 1, borderColor: "#63813b" },
   rank: { width: 28, height: 24, alignItems: "center", justifyContent: "center", borderRadius: 12 },
   name: { flex: 1, minWidth: 0 },
@@ -352,6 +425,7 @@ const styles = StyleSheet.create({
   editorBody: { marginTop: 6 },
   modalContents: { padding: 4, alignItems: "stretch", gap: 8 },
   oakButton: { minHeight: 42, paddingHorizontal: 18, paddingVertical: 6, alignItems: "center", justifyContent: "center" },
+  pagerButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   inputWell: { overflow: "hidden", borderRadius: 14, borderWidth: 2, borderColor: gold, padding: 4, backgroundColor: "#6b3518" },
   input: { borderWidth: 1, borderColor: "#c79251", borderRadius: 8, backgroundColor: parchment, fontSize: 17, fontFamily: fonts.body, color: "#573418", minHeight: 44, paddingHorizontal: 11, paddingVertical: 7, textAlignVertical: "center" },
   avatarGrid: { alignSelf: "center", flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },

@@ -1,3 +1,7 @@
+import { treasurebayItems } from "./treasurebayItems";
+import { undercityItems } from "./undercityItems";
+import { stargateItems } from "./stargateItems";
+import { manespringItems } from "./manespringItems";
 import frostpineBounds from "../../assets/art/frostpine/bounds.json";
 import ironBounds from "../../assets/art/demirdere/item-bounds.json";
 import silkBounds from "../../assets/art/ipekyolu/item-bounds.json";
@@ -117,6 +121,11 @@ export function itemArtwork(id: string): {
   source: ImageSourcePropType;
   crop: readonly [number, number, number, number];
 } {
+  const individualArtwork = manespringItems[id] ?? stargateItems[id] ?? undercityItems[id] ?? treasurebayItems[id];
+  if (individualArtwork) {
+    const { width, height } = dimensions(individualArtwork);
+    return { source: individualArtwork, crop: [0, 0, width, height] };
+  }
   const frostpine = (frostpineBounds as Record<string, number[]>)[id];
   if (frostpine) {
     const [sheet, x, y, width, height] = frostpine;

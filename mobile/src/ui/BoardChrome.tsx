@@ -80,7 +80,7 @@ export function ProducerArt({
         <DesignImage
           source={source}
           rect={rect}
-          fit={!shelfSize}
+          fit={(["city17", "city7", "city8", "city9"].includes(producer.cityID)) && shelfSize ? "cover" : !shelfSize}
           testID={shelfSize ? "detail-producer-face" : undefined}
           radius={shelfSize ? 20 : 15}
         />
@@ -178,6 +178,7 @@ function ProductionTile({
         <DesignImage
           source={face}
           rect={producerFaceRect(rect, standard)}
+          fit={["city17", "city7", "city8", "city9"].includes(p.cityID) ? "cover" : undefined}
           testID={`shelf-face-${p.id}`}
           radius={20}
         />
@@ -331,6 +332,8 @@ export const BoardChrome = memo(function BoardChrome({
   language,
   width,
   height,
+  boardLeft,
+  boardWidth,
   top = 0,
   producerOffset = 0,
   save,
@@ -341,10 +344,13 @@ export const BoardChrome = memo(function BoardChrome({
   onPowerOpen,
   onDeliver,
   reduced,
+  hideProducerSparks = false,
 }: {
   language: string;
   width: number;
   height: number;
+  boardLeft: number;
+  boardWidth: number;
   top?: number;
   producerOffset?: number;
   save: Save;
@@ -355,6 +361,7 @@ export const BoardChrome = memo(function BoardChrome({
   onPowerOpen: (anchor: PowerAnchor) => void;
   onDeliver: (id: string) => void;
   reduced: boolean;
+  hideProducerSparks?: boolean;
 }) {
   const orderScroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const readyIDs = useMemo(
@@ -380,7 +387,7 @@ export const BoardChrome = memo(function BoardChrome({
   });
   const anyReady = readyProducers.some((ready, index) =>
     ready && (currentCity.batches[cityList[index]!.id]?.readyAt ?? 0) <= now);
-  const activityClock = useProducerActivityClock(anyReady, reduced);
+  const activityClock = useProducerActivityClock(anyReady && !hideProducerSparks, reduced);
   const theme = useCityTheme();
   const r = (box: readonly number[]) => approvedDesignRect(box, width, height);
   const standardArt = standardArtForCity(theme.id);
@@ -404,7 +411,11 @@ export const BoardChrome = memo(function BoardChrome({
   const orderRail = standardArt
     ? b(belenyakaLayout.orders)
     : r(approvedLayout.orders);
-  const headerFrame = standardArt ? b(belenyakaLayout.upperPanel) : orderRail;
+  const boardAlignedHeader = ["city7", "city8", "city9"].includes(save.cityID);
+  const panel = standardArt ? b(belenyakaLayout.upperPanel) : orderRail;
+  const headerFrame: DesignRect = boardAlignedHeader
+    ? [boardLeft / scale, panel[1], boardWidth / scale, panel[3]]
+    : panel;
   const buttonTemplate = standardArt ? b(belenyakaLayout.filter) : r(approvedLayout.order_filter);
   const headingTemplate = standardArt ? b(belenyakaLayout.heading) : r(approvedLayout.city_heading);
   const [frameX, , frameWidth] = headerFrame;
@@ -417,9 +428,10 @@ export const BoardChrome = memo(function BoardChrome({
   const cityBadgeRect: DesignRect = [frameX + frameWidth - inset - buttonWidth, buttonY, buttonWidth, buttonHeight];
   const collectionLabel = language === "en" ? "Collection" : "Koleksiyon";
   const orderGap = standardArt ? 8 : 18;
+  const alignedCardWidth = (orderRail[2] - 2 * orderGap) / 3;
   const seamOverlap = 2 / (PixelRatio.get() * scale);
   const orderUnit = (orderRail[2] - 2 * orderGap) / 3.75;
-  const cardWidth = (order: Order) => standardArt
+  const cardWidth = (order: Order) => boardAlignedHeader ? alignedCardWidth : standardArt
     ? orderUnit * (1 + 0.25 * Math.max(0, order.requirements.length - 1))
     : (orderRail[2] - 36) / 3 + Math.max(0, order.requirements.length - 1) * 120;
   useEffect(() => {
@@ -445,7 +457,7 @@ export const BoardChrome = memo(function BoardChrome({
           activityClock={activityClock}
           slot={i}
           reduced={reduced}
-          canProduce={readyProducers[i] ?? false}
+          canProduce={!hideProducerSparks && (readyProducers[i] ?? false)}
           face={standardArt ? standardArt.producers[i] : undefined}
           rect={[
             tileInset + i * (tileWidth + tileGap),
@@ -481,12 +493,16 @@ export const BoardChrome = memo(function BoardChrome({
         )}
         {standardArt ? (
           <>
-            <DesignImage source={standardArt.heading} rect={heading} />
+            <DesignImage source={standardArt.heading} rect={heading} fit={boardAlignedHeader} />
             <DesignText
               rect={heading}
-              size={62}
+              size={boardAlignedHeader ? 44 : save.cityID === "city17" ? 54 : 62}
               bold
-              color="#fff0d5"
+              color={
+                ["city8", "city9"].includes(save.cityID) ? "#ffffff"
+                  : save.cityID === "city17" || save.cityID === "city7" ? "#000000"
+                    : "#fff0d5"
+              }
               align="center"
               fit
             >
@@ -558,6 +574,8 @@ export const BoardChrome = memo(function BoardChrome({
             testID="orderRail"
             horizontal
             showsHorizontalScrollIndicator={false}
+            snapToInterval={boardAlignedHeader ? (alignedCardWidth + orderGap) * scale : undefined}
+            decelerationRate={boardAlignedHeader ? "fast" : undefined}
             contentContainerStyle={{ gap: orderGap * scale }}
           >
             {progress.map(({ order, ready, requirements, lockedProducer }) => {

@@ -44,6 +44,7 @@ export function createCloudSyncController(deps: {
     busy: false,
   };
   let epoch = 0;
+  let preferDatabaseOnRefresh = false;
   let uploaded: { owner: string; payload: string } | null = null;
   let work: Promise<void> | null = null;
   const listeners = new Set<() => void>();
@@ -83,10 +84,11 @@ export function createCloudSyncController(deps: {
       const journal = bound ? await deps.queue(owner).read() : null;
       if (!valid(token)) return;
       const local = deps.local();
-      const energyMerge = journal && remote.revision > journal.baseRevision
+      const registered = deps.isRegistered?.(owner) === true;
+      const energyMerge = !registered && journal && remote.revision > journal.baseRevision
         ? mergeHigherCloudEnergy(local, remote.payload)
         : null;
-      if (energyMerge || (canUseProgress &&
+      if (registered || energyMerge || (canUseProgress &&
           cloudHasMoreProgress(local, remote.payload))) {
         await deps.adopt(energyMerge ? { ...remote, payload: energyMerge } : remote);
         if (!valid(token)) return;
@@ -98,13 +100,9 @@ export function createCloudSyncController(deps: {
         return;
       }
     }
-    const local = deps.local();
-    if (allowUpload && canUseProgress && deps.isRegistered?.(owner) &&
-        ((!remote && !(local.appStoreCreditTotal ?? 0)) ||
-          (remote?.user_id === owner &&
-           (local.appStoreCreditTotal ?? 0) === (remote.payload.appStoreCreditTotal ?? 0) &&
-           cloudHasMoreProgress(remote.payload, local)))) {
-      await useDevice(owner, token, remote?.revision ?? 0);
+    if (allowUpload && !remote && canUseProgress && deps.isRegistered?.(owner) &&
+        !(deps.local().appStoreCreditTotal ?? 0)) {
+      await useDevice(owner, token, 0);
       return;
     }
     publish({ phase: "choice", remote });
@@ -147,6 +145,16 @@ export function createCloudSyncController(deps: {
     const binding = await deps.binding();
     if (!valid(token)) return;
     const box = deps.queue(owner);
+    if (preferDatabaseOnRefresh) {
+      const remote = await deps.fetch(owner);
+      if (!valid(token)) return;
+      if (remote) {
+        await resolveComparison(token, remote);
+        if (valid(token)) preferDatabaseOnRefresh = false;
+        return;
+      }
+      preferDatabaseOnRefresh = false;
+    }
     if (binding === owner) {
       const journal = await box.read();
       if (!valid(token)) return;
@@ -186,8 +194,9 @@ export function createCloudSyncController(deps: {
         listeners.delete(listener);
       };
     },
-    async connect(ownerID: string | null) {
+    async connect(ownerID: string | null, preferCloud = false) {
       ++epoch;
+      preferDatabaseOnRefresh = preferCloud;
       uploaded = null;
       publish({
         phase: ownerID ? "checking" : "signed-out",
@@ -208,7 +217,7 @@ export function createCloudSyncController(deps: {
         uploaded.payload === JSON.stringify(save);
     },
     sync: () => {
-      if (snapshot.phase === "choice" || snapshot.phase === "signed-out")
+      if (preferDatabaseOnRefresh || snapshot.phase === "choice" || snapshot.phase === "signed-out")
         return Promise.resolve();
       return run(async (owner, token) => {
         if ((await deps.binding()) !== owner || !valid(token)) return;
@@ -236,7 +245,6 @@ export function createCloudSyncController(deps: {
         if (!valid(token) || snapshot.phase !== "synced") return;
         const journal = await box.read();
         if (!valid(token)) return;
-        const before = JSON.stringify(deps.local());
         const remote = await deps.settlePurchase!(
           owner,
           transactionID,
@@ -247,13 +255,11 @@ export function createCloudSyncController(deps: {
           await resolveComparison(token, await deps.fetch(owner));
           return;
         }
-        credited = true;
-        if (JSON.stringify(deps.local()) !== before) {
-          publish({ phase: "choice", remote });
-          return;
-        }
+        if (remote.user_id !== owner || remote.revision < journal.baseRevision)
+          throw Error("Invalid purchase save");
         await deps.adopt(remote);
         if (!valid(token)) return;
+        credited = true;
         uploaded = { owner, payload: JSON.stringify(deps.local()) };
         publish({ phase: "synced", remote: null });
       });
@@ -322,8 +328,9 @@ export function createCloudSyncController(deps: {
         const box = deps.queue(owner);
         if (
           choice === "device" &&
-          (remote?.payload.appStoreCreditTotal ?? 0) !==
-            (deps.local().appStoreCreditTotal ?? 0)
+          ((remote && deps.isRegistered?.(owner)) ||
+            (remote?.payload.appStoreCreditTotal ?? 0) !==
+              (deps.local().appStoreCreditTotal ?? 0))
         )
           return;
         if (choice === "cloud") {

@@ -2,9 +2,10 @@ import { useEnergyOffer } from "./useEnergyOffer";
 import { energyBoostTestEnabled, testModeEnabled } from "../game/testMode";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Alert, View } from "react-native";
+import { useAppConfig } from "../account/appConfig";
 import { energyAds, adsConfig, type RewardedAdFailure } from "../ads/service";
 import { accountText as tx, languageStore } from "../i18n/locale";
-import { energyBoostDailyLimit, energyBoostUsed, type Save } from "../game/engine";
+import { energyCap, energyBoostDailyLimit, energyBoostUsed, type Save } from "../game/engine";
 import { AppButton, Divider, Label } from "./Controls";
 import { EnergyGiftView } from "./EnergyGiftView";
 function adFailureMessage(error: RewardedAdFailure) {
@@ -40,6 +41,7 @@ export function EnergyAdPanel({
   onCancel?: () => void;
   onBuy?: (id: string) => void;
 }) {
+  const { rewardedAdsEnabled } = useAppConfig();
   const ad = useSyncExternalStore(energyAds.subscribe, energyAds.get);
   useSyncExternalStore(languageStore.subscribe, languageStore.get);
   const [now, setNow] = useState(Date.now);
@@ -61,11 +63,11 @@ export function EnergyAdPanel({
       : 0;
   useEffect(() => {
     // Live intents reserve shared quota; prepare them only after an explicit watch action.
-    if (!adsConfig.testAds) return;
+    if (!rewardedAdsEnabled || !adsConfig.testAds) return;
     if (ad.canRequestAds && !ad.consentBusy && used < 4) void energyAds.load();
-  }, [ad.canRequestAds, ad.consentBusy, used, producerID]);
+  }, [ad.canRequestAds, ad.consentBusy, used, producerID, rewardedAdsEnabled]);
   if (
-    !ad.enabled ||
+    !rewardedAdsEnabled || !ad.enabled ||
     (producerID && !adsConfig.testAds && !adsConfig.producerRewardedUnit)
   )
     return page ? (
@@ -136,15 +138,15 @@ export function EnergyAdPanel({
             : tx(`Günlük hak: ${energyBoostDailyLimit - boostUsed}/2`, `Daily ads left: ${energyBoostDailyLimit - boostUsed}/2`),
           text: showing ? tx("Reklam gösteriliyor…", "Showing ad…") :
             preparing ? tx("Hazırlanıyor…", "Preparing…") :
-            save.stamina >= 100 ? tx("Enerji dolu", "Energy full") :
+            save.stamina >= energyCap(save) ? tx("Enerji dolu", "Energy full") :
             boostUsed >= energyBoostDailyLimit ? tx("Bugünkü haklar bitti", "Daily limit reached") :
             boostMinutes ? tx("Reklam izle · +2 saat", "Watch ad · +2 hours") :
             tx("Reklam izle · 2 saat", "Watch ad · 2 hours"),
-          disabled: boostUsed >= energyBoostDailyLimit || save.stamina >= 100 || preparing || showing || ad.rewardPending,
+          disabled: boostUsed >= energyBoostDailyLimit || save.stamina >= energyCap(save) || preparing || showing || ad.rewardPending,
           onWatch: () => { void energyAds.watch(undefined, true); },
           onInfo: () => Alert.alert(tx("3× Enerji Boost", "3× Energy Boost"), tx(
-            "Enerjin 2 saat boyunca üç kat hızlı dolar. 1 dakika yerine 20 saniyede 1 enerji kazanırsın. İkinci reklam hızı artırmadan süreye 2 saat ekler. Oyun kapalıyken de işler ve enerji 100’de durur.",
-            "Energy refills three times faster for 2 hours. You gain 1 energy every 20 seconds instead of every minute. The second ad adds 2 hours at the same speed. It works while the game is closed and refills up to 100.",
+            "Enerjin 2 saat boyunca üç kat hızlı dolar. 1 dakika yerine 20 saniyede 1 enerji kazanırsın. İkinci reklam hızı artırmadan süreye 2 saat ekler. Oyun kapalıyken de işler ve enerji dolum tavanında durur.",
+            "Energy refills three times faster for 2 hours. You gain 1 energy every 20 seconds instead of every minute. The second ad adds 2 hours at the same speed. It works while the game is closed and refills to your town energy cap.",
           )),
         } : undefined}
       />

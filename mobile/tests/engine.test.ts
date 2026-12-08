@@ -159,10 +159,11 @@ test("offline energy caps and backwards clock cannot grant energy", () => {
   assert.equal(advance(s, now - 1).stamina, 98);
   assert.equal(advance(s, now + 59_999).stamina, 98);
   assert.equal(advance(s, now + 60_000).stamina, 99);
-  assert.equal(advance(s, now + 9999999).stamina, 100);
+  assert.equal(advance(s, now + 9999999).stamina, 120);
 });
 test("idle full energy returns same state", () => {
   const s = fresh(now, "city1");
+  s.stamina = 120;
   assert.equal(advance(s, now + 1000000), s);
 });
 test("delivery settles rewards once before presentation", () => {
@@ -383,21 +384,21 @@ test("ready orders precede incomplete ones without changing requirements or rewa
   );
 });
 
-test("legacy capacity never raises passive refill above 100", () => {
+test("legacy capacity never raises passive refill above the town cap", () => {
   const s = fresh(now, "city1");
   s.staminaCapacity = 150;
-  s.stamina = 100;
+  s.stamina = 120;
   s.energyAt = now;
-  assert.equal(advance(s, now + 119999).stamina, 100);
-  assert.equal(advance(s, now + 120000).stamina, 100);
-  assert.equal(advance(s, now + 240000).stamina, 100);
-  assert.equal(advance(s, now + 12000000).stamina, 100);
+  assert.equal(advance(s, now + 119999).stamina, 120);
+  assert.equal(advance(s, now + 120000).stamina, 120);
+  assert.equal(advance(s, now + 240000).stamina, 120);
+  assert.equal(advance(s, now + 12000000).stamina, 120);
   assert(validateSave({ ...s, stamina: 150 }));
   assert(validateSave({ ...s, stamina: 151 }));
 });
-test("all boost tiers use 1,2,4,8 energy and revert at the strict 100 boundary", () => {
+test("all boost tiers use 1,2,4,8 energy and revert at the town cap boundary", () => {
   for (const mode of [1, 2, 3, 4])
-    for (const energy of [99, 100, 101, 125]) {
+    for (const energy of [119, 120, 121, 145]) {
       const s = fresh(now, "city1");
       s.staminaCapacity = 150;
       s.stamina = energy;
@@ -405,7 +406,7 @@ test("all boost tiers use 1,2,4,8 energy and revert at the strict 100 boundary",
       s.discoveries = p.products.map((i) => i.id);
       city(s).powers = { [p.id]: mode };
       const result = run(s, { type: "produce", id: p.id }),
-        effective = energy > 100 ? mode : 1;
+        effective = energy > 120 ? mode : 1;
       assert.equal(result.kind, "produce");
       assert.equal(result.state.stamina, energy - 2 ** (effective - 1));
       assert.equal(
@@ -415,29 +416,29 @@ test("all boost tiers use 1,2,4,8 energy and revert at the strict 100 boundary",
       assert.equal(productionPlan(result.state, p).selected, mode);
     }
 });
-test("a boost crossing below 100 falls back without changing the selected power", () => {
+test("a boost crossing below the town cap falls back without changing the selected power", () => {
   const s = fresh(now, "city1");
   s.staminaCapacity = 125;
-  s.stamina = 103;
+  s.stamina = 123;
   city(s).opened = p.products.map((i) => i.id);
   s.discoveries = p.products.map((i) => i.id);
   city(s).powers = { [p.id]: 4 };
   const a = run(s, { type: "produce", id: p.id });
-  assert.equal(a.state.stamina, 95);
+  assert.equal(a.state.stamina, 115);
   const b = run(a.state, { type: "produce", id: p.id });
-  assert.equal(b.state.stamina, 94);
+  assert.equal(b.state.stamina, 114);
   assert.equal(count(b.state, p.products[0]!.id), 1);
   assert.equal(city(b.state).powers?.[p.id], 4);
 });
 test("locked output mode cannot be selected or silently consume energy", () => {
   const s = fresh(now, "city1");
   s.staminaCapacity = 125;
-  s.stamina = 120;
+  s.stamina = 140;
   assert.equal(run(s, { type: "power", id: p.id, mode: 3 }).kind, "blocked");
   city(s).powers = { [p.id]: 3 };
   const r = run(s, { type: "produce", id: p.id });
   assert.equal(r.kind, "blocked");
-  assert.equal(r.state.stamina, 120);
+  assert.equal(r.state.stamina, 140);
 });
 test("achievement reward is once-only and adds uncapped energy without capacity", () => {
   const s = fresh(now, "city1");
@@ -447,7 +448,7 @@ test("achievement reward is once-only and adds uncapped energy without capacity"
   assert.equal(achievementState(s, a), "ready");
   const r = run(s, { type: "claim-achievement", id: a.id });
   assert.equal(r.kind, "reward");
-  assert.equal(energyCap(r.state), 100);
+  assert.equal(energyCap(r.state), 120);
   assert.equal(r.state.stamina, 123);
   assert.equal(r.state.xp, 5);
   const again = run(r.state, { type: "claim-achievement", id: a.id });
@@ -463,13 +464,13 @@ test("gem energy purchase is atomic and cannot regenerate purchased overflow", (
   s.gems = 3;
   s.energyAt = now - 9999999;
   const r = run(s, { type: "energy-capacity" });
-  assert.equal(energyCap(r.state), 100);
-  assert.equal(r.state.stamina, 125);
+  assert.equal(energyCap(r.state), 120);
+  assert.equal(r.state.stamina, 145);
   assert.equal(r.state.gems, 0);
   assert.equal(r.state.xp, 0);
   const spent = run(r.state, { type: "produce", id: p.id });
-  assert.equal(advance(spent.state, now + 119999).stamina, 124);
-  assert.equal(advance(spent.state, now + 120000).stamina, 124);
+  assert.equal(advance(spent.state, now + 119999).stamina, 144);
+  assert.equal(advance(spent.state, now + 120000).stamina, 144);
   assert.equal(run(s, { type: "energy-capacity" }).state.gems, 0);
 });
 test("older schema2 records retain default capacity and power with no reset", () => {
@@ -478,7 +479,7 @@ test("older schema2 records retain default capacity and power with no reset", ()
   delete s.claimedAchievements;
   delete city(s).powers;
   assert(validateSave(s));
-  assert.equal(energyCap(s), 100);
+  assert.equal(energyCap(s), 120);
   assert.equal(productionPlan(s, p).effective, 1);
   assert(!validateSave({ ...s, staminaCapacity: 99 }));
   city(s).powers = { [p.id]: 5 };

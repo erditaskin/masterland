@@ -1,5 +1,6 @@
 import { Pressable, View } from "react-native";
 import {
+  energyCap,
   productionPlan,
   productionLock,
   productionMastery,
@@ -122,7 +123,7 @@ export function PowerMenu({
               const pending = mastery.slice(0, mode - 1).find((rule) => !rule.unlocked);
               return pending?.missing.length
                 ? tx(`Ürün seviyeleri: ${pending.missing.join(", ")}`, `Item levels: ${pending.missing.join(", ")}`)
-                : tx("Ustalık veya 100+ enerji", "Mastery or >100 energy");
+                : tx(`Ustalık veya ${energyCap(save)} üstü enerji`, `Mastery or >${energyCap(save)} energy`);
             })()
             : locked === "energy" ? tx("Enerji yetersiz", "Not enough energy") : null;
           return (

@@ -1,0 +1,11 @@
+Masterland 1.0.11 (36)
+
+Misafir olarak oynanabilir. Yeraltı ve Saklıkoy ilerledikçe açılır. Alt menüdeki kale simgesinden şehir listesine ulaşabilirsiniz.
+
+Bu sürümde açılışta ferman gösterilebilir. “Şehirlere git” şehir listesini açar. Ferman kapatılınca cihazda okundu olarak işaretlenir. Etkin öğretici fermanın gösterimini geciktirebilir.
+
+Kullanıcı adı bildirmek için Sıralama’yı açın, başka bir oyuncunun adına dokunun ve bildirme eylemini seçin. Onay fermanı görünür ve bildirilen ad sıralamada ünlemle işaretlenir. Moderatör bildirimi inceleyip adı sıfırlayabilir. İlgili oyuncu uygulamada kişiye özel bir mesaj alır.
+
+Mevcut tüketilebilir elmas paketini sınamak için oyunda bir hesap bağlayın. Market > Elmas al yolunu açıp Apple Sandbox satın alma akışını kullanın. Sonuç oyun içinde görünür. Tamamlanan alım elmasları hesaba ekler. İptalde bakiye korunur.
+
+Enerji dolum tavanı Karbasan’da 100, Yeşildere’de 120 ve Şekerpınar’da 140. İleri şehir aşamalarında mevcut enerji ve tahtayla yapılabilen kısa bir Isınma görevi gösterilebilir. Açılış görevleri korunur.

@@ -1,0 +1,11 @@
+Masterland 1.0.11 (36)
+
+You can play as a guest. The new towns, Undercity and Treasurebay, are unlocked as you progress. Open the town list from the castle button in the footer.
+
+This release may show a parchment announcement at launch. “Go to cities” opens the town list. Dismissing the announcement marks it as read on the device. An active tutorial can delay its presentation.
+
+To report a username, open the leaderboard, tap another player’s name, and choose the report action. A confirmation appears and an exclamation mark identifies the reported name on the leaderboard. A moderator can review the report and reset the name. The affected player receives a private notice in the app.
+
+To test an existing consumable gem pack, connect an account in the game, then open Market > Buy gems and use Apple’s Sandbox purchase flow. The app shows the result. A completed purchase adds gems to the account. Canceling keeps the balance.
+
+The shared passive energy cap is 100 in Frostpine, 120 after unlocking Meadowbrook, and 140 after unlocking Baker’s Market. At later town stages, a short Warm-up order may appear if it can be completed with available energy and board pieces. Opening orders remain part of town progression.

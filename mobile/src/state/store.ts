@@ -1,3 +1,4 @@
+import { isAppleSandboxRelease } from "../game/appleRelease";
 import { activeSeason } from "../game/season";
 import * as Crypto from "expo-crypto";
 import { presentationFixture } from "../game/presentationFixture";
@@ -41,6 +42,7 @@ import {
   type Save,
 } from "../game/engine";
 const namespace = resolveSaveNamespace({
+  appleSandboxRelease: isAppleSandboxRelease(),
   rankingLocal: localRankingBackend,
   channel: process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL,
   testMode: process.env.EXPO_PUBLIC_TEST_MODE,

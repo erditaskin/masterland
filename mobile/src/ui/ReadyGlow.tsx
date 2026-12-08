@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import Animated, {
   cancelAnimation,
+  Easing,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -9,8 +10,17 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 
+const boardPulseEasing = Easing.inOut(Easing.sin);
+const defaultPulseEasing = Easing.inOut(Easing.quad);
+
 /** One UI-thread clock serves ready backgrounds and the subtle icon scale. */
-export function useReadyPulse(enabled: boolean, reduced: boolean, revision: number, repeats = 3) {
+export function useReadyPulse(
+  enabled: boolean,
+  reduced: boolean,
+  trigger: number | string,
+  repeats = 3,
+  smooth = false,
+) {
   const pulse = useSharedValue(0);
   useEffect(() => {
     cancelAnimation(pulse);
@@ -19,15 +29,15 @@ export function useReadyPulse(enabled: boolean, reduced: boolean, revision: numb
       pulse.set(
         withRepeat(
           withSequence(
-            withTiming(1, { duration: 550 }),
-            withTiming(0, { duration: 1850 }),
+            withTiming(1, { duration: 550, easing: smooth ? boardPulseEasing : defaultPulseEasing }),
+            withTiming(0, { duration: 1850, easing: smooth ? boardPulseEasing : defaultPulseEasing }),
           ),
           repeats,
           false,
         ),
       );
     return () => cancelAnimation(pulse);
-  }, [enabled, reduced, revision, pulse, repeats]);
+  }, [enabled, reduced, trigger, pulse, repeats, smooth]);
   return pulse;
 }
 export function ReadyGlow({
@@ -63,31 +73,27 @@ export function ReadyGlow({
   );
 }
 
-/** Animate artwork only; cell geometry, selection frame and input targets never scale. */
-export function ReadyIcon({
-  pulse,
-  active,
-  children,
-  dragID,
-  tileID,
-  testID,
-}: {
+type ReadyIconProps = {
   pulse: SharedValue<number>;
   active: boolean;
   children: ReactNode;
   dragID?: SharedValue<string>;
   tileID?: string;
   testID?: string;
-}) {
+};
+
+/** Animate artwork only; cell geometry, selection frame and input targets never scale. */
+export function ReadyIcon({ pulse, active, children, dragID, tileID, testID }: ReadyIconProps) {
+  // Keep the artwork mounted when an order changes readiness. Idle icons
+  // have no shared animation or drag value in their worklet inputs.
+  const activePulse = active ? pulse : undefined;
+  const activeDragID = active ? dragID : undefined;
   const style = useAnimatedStyle(() => ({
-    transform: [
-      {
-        scale:
-          active && (!dragID || dragID.get() !== tileID)
-            ? 1 + 0.05 * pulse.get()
-            : 1,
-      },
-    ],
+    transform: [{
+      scale: activePulse && (!activeDragID || activeDragID.get() !== tileID)
+        ? 1 + 0.05 * activePulse.get()
+        : 1,
+    }],
   }));
   return (
     <Animated.View

@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
   type PropsWithChildren,
 } from "react";
-import { AppState, Platform } from "react-native";
+import { ActivityIndicator, Alert, AppState, Platform, StyleSheet, View } from "react-native";
 import {
   ErrorCode,
   finishTransaction,
@@ -17,19 +17,26 @@ import {
   type Purchase,
 } from "expo-iap";
 import { gemPacks } from "../game/engine";
+import { contentText, languageStore } from "../i18n/locale";
+import { Label } from "../ui/Controls";
+import { colors } from "../ui/theme";
+import { appleReleaseEnvironment, isAppleSandboxRelease } from "../game/appleRelease";
 import { productionRelease, testFlightBeta } from "../game/testMode";
+import { appConfig, useAppConfig } from "./appConfig";
 import { accountStore } from "./auth";
 import { accountClient, accountConfig } from "./client";
 import { cloudSync, cloudSyncEnabled } from "./cloudSync";
 import { verifyApplePurchase } from "./purchaseRepository";
+import { purchaseFeedback, type PurchaseFailure, type PurchaseStatus } from "./purchaseFeedback";
 
 const environment =
-  productionRelease && accountConfig.environment === "production"
-    ? "Production"
-    : testFlightBeta &&
-        process.env.EXPO_PUBLIC_CONTROLLED_ACCEPTANCE === "true" &&
-        accountConfig.environment === "test"
-      ? "Sandbox"
+  accountConfig.environment === "test" &&
+  (isAppleSandboxRelease() ||
+    (testFlightBeta && process.env.EXPO_PUBLIC_CONTROLLED_ACCEPTANCE === "true"))
+    ? "Sandbox"
+    : productionRelease && accountConfig.environment === "production" &&
+      appleReleaseEnvironment() === "production"
+      ? "Production"
       : null;
 const enabled =
   Platform.OS === "ios" &&
@@ -37,19 +44,27 @@ const enabled =
   environment !== null &&
   process.env.EXPO_PUBLIC_APP_STORE_PURCHASES_ENABLED === "true";
 const skus: string[] = gemPacks.map(({ sku }) => sku);
-type Status =
-  | "idle"
-  | "waiting"
-  | "credited"
-  | "cancelled"
-  | "unavailable"
-  | "pending"
-  | "deferred";
+function purchaseFailure(code: unknown): PurchaseFailure {
+  switch (code) {
+    case ErrorCode.NetworkError:
+    case ErrorCode.ConnectionClosed:
+    case ErrorCode.ServiceDisconnected:
+    case ErrorCode.ServiceTimeout:
+      return "connection";
+    case ErrorCode.ItemUnavailable:
+    case ErrorCode.SkuNotFound:
+      return "product";
+    default:
+      return "store";
+  }
+}
+
 type Store = {
   prices: ReadonlyMap<string, string>;
   owner: string | null;
   ready: boolean;
-  status: Status;
+  status: PurchaseStatus;
+  failure: PurchaseFailure | null;
   buy: (sku: string) => Promise<void>;
   recover: () => Promise<void>;
 };
@@ -74,10 +89,39 @@ async function serverEnabled() {
 }
 
 function StoreConnection({ children }: PropsWithChildren) {
+  const language = useSyncExternalStore(languageStore.subscribe, languageStore.get);
+  const { gemStoreEnabled } = useAppConfig();
   const owner = useSyncExternalStore(accountStore.subscribe, currentOwner);
   const cloud = useSyncExternalStore(cloudSync.subscribe, cloudSync.get);
   const [available, setAvailable] = useState(false);
-  const [status, setStatus] = useState<Status>("idle");
+  const [status, setStatus] = useState<PurchaseStatus>("idle");
+  const [failure, setFailure] = useState<PurchaseFailure | null>(null);
+  const purchaseBlocking = status === "waiting";
+  const [appActive, setAppActive] = useState(AppState.currentState === "active");
+  const noticeOwner = useRef<string | null>(null);
+  useEffect(() => {
+    if (!appActive || !owner || owner !== noticeOwner.current) return;
+    const title = status === "credited" ? "gem_purchase_notice_success"
+      : status === "cancelled" ? "gem_purchase_notice_cancelled"
+      : status === "unavailable" && failure ? "gem_purchase_notice_failed"
+      : null;
+    if (!title) return;
+
+    noticeOwner.current = null;
+    const detail = status === "credited"
+      ? contentText("gem_purchase_notice_gems_added", language)
+      : status === "unavailable" ? purchaseFeedback(status, failure, language) : undefined;
+    Alert.alert(contentText(title, language), detail, [
+      { text: contentText("gem_purchase_notice_close", language) },
+    ]);
+  }, [appActive, failure, language, owner, status]);
+  useEffect(() => {
+    if (!purchaseBlocking) return;
+    const timeout = setTimeout(() => {
+      setStatus((current) => current === "waiting" ? "pending" : current);
+    }, 60_000);
+    return () => clearTimeout(timeout);
+  }, [purchaseBlocking]);
   const requestInFlight = useRef(false);
   const handler = useRef<string | null>(null);
   const ready =
@@ -122,14 +166,17 @@ function StoreConnection({ children }: PropsWithChildren) {
     onPurchaseSuccess: (purchase) => {
       void credit(purchase);
     },
-    onPurchaseError: ({ code }) =>
+    onPurchaseError: ({ code }) => {
+      if (code !== ErrorCode.UserCancelled && code !== ErrorCode.DeferredPayment)
+        setFailure(purchaseFailure(code));
       setStatus(
         code === ErrorCode.UserCancelled
           ? "cancelled"
           : code === ErrorCode.DeferredPayment
             ? "deferred"
             : "unavailable",
-      ),
+      );
+    },
     onError: () => setStatus("unavailable"),
   });
   const recover = useCallback(async () => {
@@ -155,6 +202,7 @@ function StoreConnection({ children }: PropsWithChildren) {
     };
     refresh();
     const listener = AppState.addEventListener("change", (state) => {
+      setAppActive(state === "active");
       if (state !== "active") return;
       refresh();
       void recover();
@@ -183,6 +231,7 @@ function StoreConnection({ children }: PropsWithChildren) {
   );
   const buy = async (sku: string) => {
     if (
+      !appConfig.get().gemStoreEnabled ||
       !owner ||
       !ready ||
       !available ||
@@ -194,10 +243,13 @@ function StoreConnection({ children }: PropsWithChildren) {
     )
       return;
     requestInFlight.current = true;
+    noticeOwner.current = owner;
+    setFailure(null);
     setStatus("waiting");
     try {
       if (!(await serverEnabled())) {
         setAvailable(false);
+        setFailure("store");
         setStatus("unavailable");
         return;
       }
@@ -214,6 +266,8 @@ function StoreConnection({ children }: PropsWithChildren) {
         error && typeof error === "object" && "code" in error
           ? error.code
           : null;
+      if (code !== ErrorCode.UserCancelled && code !== ErrorCode.DeferredPayment)
+        setFailure((current) => current ?? purchaseFailure(code));
       setStatus((previous) =>
         code === ErrorCode.UserCancelled
           ? "cancelled"
@@ -230,18 +284,69 @@ function StoreConnection({ children }: PropsWithChildren) {
   return (
     <StoreContext.Provider
       value={{
-        prices: available ? prices : new Map(),
+        prices: available && gemStoreEnabled ? prices : new Map(),
         owner,
         ready,
         status,
+        failure,
         buy,
         recover,
       }}
     >
-      {children}
+      <View
+        style={styles.content}
+        pointerEvents={purchaseBlocking ? "none" : "auto"}
+        accessibilityElementsHidden={purchaseBlocking}
+        importantForAccessibility={purchaseBlocking ? "no-hide-descendants" : "auto"}
+      >
+        {children}
+      </View>
+      {purchaseBlocking && (
+        <View
+          style={styles.overlay}
+          accessibilityViewIsModal
+          accessibilityLiveRegion="polite"
+          testID="purchase-blocking-overlay"
+        >
+          <View style={styles.message} accessible accessibilityRole="progressbar"
+            accessibilityLabel={contentText("gem_purchase_progress_title")}>
+            <ActivityIndicator color={colors.ink} size="large" />
+            <Label title size={21} style={styles.centered}>
+              {contentText("gem_purchase_progress_title")}
+            </Label>
+            <Label size={15} style={styles.centered}>
+              {contentText("gem_purchase_progress_detail")}
+            </Label>
+          </View>
+        </View>
+      )}
     </StoreContext.Provider>
   );
 }
+
+const styles = StyleSheet.create({
+  content: { flex: 1 },
+  overlay: {
+    ...StyleSheet.absoluteFill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#160d0ab8",
+    padding: 24,
+    zIndex: 1000,
+  },
+  message: {
+    backgroundColor: colors.paper,
+    borderColor: colors.ink,
+    borderWidth: 2,
+    borderRadius: 18,
+    paddingHorizontal: 22,
+    paddingVertical: 26,
+    alignItems: "center",
+    gap: 12,
+    maxWidth: 360,
+  },
+  centered: { textAlign: "center" },
+});
 
 export function StorePurchases({ children }: PropsWithChildren) {
   return enabled ? (

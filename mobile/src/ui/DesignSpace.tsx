@@ -170,7 +170,7 @@ export const DesignImage = memo(function DesignImage({
   source: ImageSourcePropType;
   rect: DesignRect;
   crop?: DesignRect;
-  fit?: boolean;
+  fit?: boolean | "cover";
   testID?: string;
   radius?: number;
 }) {
@@ -180,7 +180,7 @@ export const DesignImage = memo(function DesignImage({
   if (!meta?.width || !meta.height) throw Error("Eksik görsel boyutu.");
   const [sx, sy, sw, sh] = crop ?? [0, 0, meta.width, meta.height];
   const [, , w, h] = rect;
-  const factor = Math.min(w / sw, h / sh);
+  const factor = fit === "cover" ? Math.max(w / sw, h / sh) : Math.min(w / sw, h / sh);
   const dw = fit ? sw * factor : w,
     dh = fit ? sh * factor : h;
   return (

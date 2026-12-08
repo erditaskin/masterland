@@ -1,3 +1,5 @@
+import { isDeviceVitalsQA, startDeviceVitals } from "./state/deviceVitals";
+import { startBoardProfile } from "./state/boardProfile";
 import NetInfo from "@react-native-community/netinfo";
 import { SeasonGuideCard } from "./ui/SeasonPage";
 import { nextSeasonGuide } from "./game/season";
@@ -16,6 +18,8 @@ import { CityBackdrop, WalletHUD, GameNavigation, CityNavigation } from "./ui/Ga
 import { presentationReview, visualReviewCity } from "./ui/visualReview";
 import { CityThemeProvider } from "./ui/CityThemeProvider";
 import { useCloudSyncPrompt } from "./ui/useCloudSyncPrompt";
+import { LaunchMessageModal, type LaunchTarget } from "./ui/LaunchMessageModal";
+import { appConfig } from "./account/appConfig";
 import { StorePurchases, useStorePurchases } from "./account/StorePurchases";
 import { startCloudSync } from "./account/cloudSync";
 import { IdleHint } from "./ui/IdleHint";
@@ -25,7 +29,7 @@ import { accountStore } from "./account/auth";
 import { adsConfig, energyAds } from "./ads/service";
 import { I18nText as Text } from "./ui/I18nText";
 import { languageStore } from "./i18n/locale";
-import { loadLanguage } from "./i18n/preferences";
+import { loadLanguage, setLanguage } from "./i18n/preferences";
 import { RewardCelebration } from "./ui/RewardCelebration";
 import {
   testModeEnabled,
@@ -91,11 +95,13 @@ import {
 } from "./game/engine";
 function boardPresentation(view: string | null): string | null {
   if (!view) return null;
-  return ["board-two", "board-mixed", "badinca", "yalikoru", "demirdere", "ipekyolu"].includes(view)
+  if (view.startsWith("reveal-")) return view;
+  return ["board-two", "board-mixed", "badinca", "yalikoru", "demirdere", "ipekyolu", "manespring", "stargate", "undercity", "treasurebay"].includes(view)
     ? view
     : "board";
 }
 function presentationPage(view: string): Page | null {
+  if (view.startsWith("reveal-")) return null;
   if (view === "ranking-board") return null;
   if (view.startsWith("ranking")) return { kind: "ranking" };
   if (
@@ -105,7 +111,11 @@ function presentationPage(view: string): Page | null {
     view === "badinca" ||
     view === "yalikoru" ||
     view === "demirdere" ||
-    view === "ipekyolu"
+    view === "ipekyolu" ||
+    view === "manespring" ||
+    view === "stargate" ||
+    view === "undercity" ||
+    view === "treasurebay"
   )
     return null;
   if (view === "item") return { kind: "info", index: 7 };
@@ -150,6 +160,7 @@ function Game({
   useEffect(() => startCloudSync(), []);
   useCloudSyncPrompt();
   const [presentation, setPresentation] = useState<string | null>(null);
+  const [vitalsRecording, setVitalsRecording] = useState(false);
   const language = useSyncExternalStore(
     languageStore.subscribe,
     languageStore.get,
@@ -159,6 +170,22 @@ function Game({
   }, []);
   const snapshot = useSyncExternalStore(gameStore.subscribe, gameStore.get),
     { save, ready, error, result, revision, review, tutorialPractice } = snapshot;
+  useEffect(() => {
+    if (!testModeEnabled || process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL !== "local" || !ready || !review) return;
+    if (presentation === "reveal-create-profile-quiet") return startBoardProfile("quiet");
+    if (presentation === "reveal-create-profile-animation") return startBoardProfile("animation");
+    if (presentation === "reveal-create-profile-disk") return startBoardProfile("disk");
+    if (presentation === "reveal-create-profile-no-snow") return startBoardProfile("no-snow");
+    if (presentation === "reveal-create-profile-no-sparks") return startBoardProfile("no-sparks");
+    if (presentation === "reveal-create-profile-no-grow") return startBoardProfile("no-grow");
+  }, [presentation, ready, review, save.cityID]);
+  useEffect(() => {
+    setVitalsRecording(false);
+    if (
+      testModeEnabled && process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL === "local" &&
+      ready && review && presentation === "reveal-create" && save.cityID === "city6"
+    ) return startDeviceVitals(() => setVitalsRecording(true));
+  }, [presentation, ready, review, save.cityID]);
   const notificationSettings = useSyncExternalStore(reminders.subscribe, reminders.get);
   useEffect(() => reminders.start(), []);
   useEffect(() => {
@@ -180,8 +207,13 @@ function Game({
     if (localRankingBackend) ensureOnlineGuest();
     return () => { disposed = true; unsubscribe(); };
   }, [ready, review]);
-  const { width, height } = useWindowDimensions(),
-    insets = useSafeAreaInsets();
+  const { width, height: windowHeight } = useWindowDimensions();
+  const safeInsets = useSafeAreaInsets();
+  const reelsCapture = testModeEnabled && process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL === "local"
+    && process.env.EXPO_PUBLIC_REELS_CAPTURE === "true" && presentation?.startsWith("reveal-") === true;
+  const height = reelsCapture ? Math.min(windowHeight, width * 16 / 9) : windowHeight;
+  const captureTop = reelsCapture ? (windowHeight - height) / 2 : 0;
+  const insets = reelsCapture ? { ...safeInsets, top: 20, bottom: 12 } : safeInsets;
   const [page, setPage] = useState<Page | null>(null),
     [selected, setSelected] = useState<number | null>(null),
     [guideTarget, setGuideTarget] = useState<{ id: string }>(),
@@ -218,6 +250,11 @@ function Game({
       setSelected(null);
       setPresentation(boardPresentation);
     }, [uiSound]);
+  const navigateLaunchMessage = useCallback((target: LaunchTarget) => {
+    if (target === "ranking-profile") open({ kind: "profile", id: "account-edit" });
+    else if (target === "atlas") open({ kind: "cities", id: "atlas" });
+    else open({ kind: target });
+  }, [open]);
   const store = useStorePurchases();
   const resumeSKU = page?.kind === "profile" ? page.purchaseSKU : undefined;
   const purchaseReady = store?.ready;
@@ -240,10 +277,10 @@ function Game({
   const showPowerMenu = useCallback(
     (anchor: PowerAnchor) => {
       uiSound();
-      setPowerMenu(anchor);
+      setPowerMenu({ ...anchor, y: anchor.y - captureTop });
       if (!gameStore.get().save.powerHintSeen) gameStore.dispatch({ type: "power-hint-seen" });
     },
-    [uiSound],
+    [uiSound, captureTop],
   );
   useEffect(() => {
     let mounted = true;
@@ -265,7 +302,13 @@ function Game({
   useEffect(() => {
     if (accountConfig.enabled && !localRankingBackend)
       gameStore.configureGeneration({ fetch: fetchProgressGeneration, confirm: setProgressGeneration });
-    void Linking.getInitialURL().then((incoming) => {
+    let receivedURL = false;
+    void Linking.getInitialURL().then(async (incoming) => {
+      if (
+        !incoming && testModeEnabled && process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL === "local" &&
+        await isDeviceVitalsQA()
+      ) incoming = "masterland-reveal://presentation-review/reveal-create";
+      if (receivedURL) return;
       const url = incoming ? incoming.split(/[?#]/)[0] : null;
       onPreviewTheme(
         visualReviewCity(
@@ -281,6 +324,7 @@ function Game({
       );
       setPresentation(presentation);
       if (presentation) {
+        if (presentation.startsWith("reveal-") || presentation === "undercity" || presentation === "treasurebay") void setLanguage(incoming?.endsWith("?lang=en") ? "en" : "tr").catch(() => undefined);
         setSelected(null);
         setPage(presentationPage(presentation));
         return gameStore.load(
@@ -317,6 +361,7 @@ function Game({
       return gameStore.load(mode, arcCity?.[1]);
     });
     const sub = Linking.addEventListener("url", ({ url: incoming }) => {
+      receivedURL = true;
       const url = incoming.split(/[?#]/)[0]!;
       const rankingRoute = localRankingBackend ? /^masterland:\/\/ranking-local(?:\/(mine|profile|edit|edit-keyboard|account|account-edit))?$/.exec(url) : null;
       if (rankingRoute) {
@@ -338,6 +383,7 @@ function Game({
       );
       setPresentation(presentation);
       if (presentation) {
+        if (presentation.startsWith("reveal-") || presentation === "undercity" || presentation === "treasurebay") void setLanguage(incoming?.endsWith("?lang=en") ? "en" : "tr").catch(() => undefined);
         onPreviewTheme(null);
         setSelected(null);
         setPage(presentationPage(presentation));
@@ -396,6 +442,7 @@ function Game({
   }, []);
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (store?.status === "waiting") return true;
       if (page) {
         close();
         return true;
@@ -403,7 +450,7 @@ function Game({
       return false;
     });
     return () => sub.remove();
-  }, [page, close]);
+  }, [page, close, store?.status]);
   useEffect(() => {
     if (!ready) return;
     const c = city(save),
@@ -524,14 +571,11 @@ function Game({
     [dispatch, open],
   );
   const top = Math.max(insets.top, 20);
-  const layout = fitReferenceBoard(
-    width,
-    height,
-    top,
-    insets.bottom,
-    PixelRatio.get(),
-    themeCityID,
-    boardColumns(save.cityID),
+  const pixelRatio = PixelRatio.get();
+  const columns = boardColumns(save.cityID);
+  const layout = useMemo(
+    () => fitReferenceBoard(width, height, top, insets.bottom, pixelRatio, themeCityID, columns),
+    [width, height, top, insets.bottom, pixelRatio, themeCityID, columns],
   );
   const { frameInset, boardTop } = layout,
     cellWidth = layout.cellWidth,
@@ -629,13 +673,19 @@ function Game({
       cellHeight,
     ]);
   }
+  const boardPulseTrigger = useMemo(
+    () => JSON.stringify(activeProgress.filter(({ ready }) => ready).map(({ order }) => order.id).sort()),
+    [activeProgress],
+  );
   const readyPulse = useReadyPulse(
     !page && readyOrderItems.size > 0,
     reduced || save.reducedMotion,
-    revision,
+    boardPulseTrigger,
+    3,
+    true,
   );
   if (
-    !ready ||
+    (!ready && (store?.status !== "waiting" || !!error)) ||
     loadedAssets < startupAssets.length ||
     assetError ||
     launchPreview
@@ -662,13 +712,19 @@ function Game({
     );
   return (
     <View
-      style={{ flex: 1 }}
+      style={reelsCapture ? { position: "absolute", top: captureTop, width, height, overflow: "hidden" } : { flex: 1 }}
       onLayout={() => requestAnimationFrame(() => SplashScreen.hide())}
     >
+      {vitalsRecording && (
+        <View pointerEvents="none" style={{ position: "absolute", zIndex: 20, top: insets.top + 2, alignSelf: "center", borderRadius: 8, paddingHorizontal: 7, backgroundColor: "#163c35" }}>
+          <Text style={{ color: "#fff5d9", fontSize: 11 }}>{language === "tr" ? "QA · Kayıt aktif" : "QA · Recording"}</Text>
+        </View>
+      )}
       {page?.kind === "season" && themeCityID !== "city6"
         ? <CityThemeProvider cityID="city6"><CityBackdrop width={width} height={height} /></CityThemeProvider>
         : <CityBackdrop width={width} height={height} />}
       {(themeCityID === "city6" || page?.kind === "season") &&
+        presentation !== "reveal-create-profile-no-snow" &&
         !(page?.kind === "season" && save.season?.pending) && !reduced && !save.reducedMotion && (
         <FrostpineSnowfall width={width} height={height} />
       )}
@@ -697,6 +753,8 @@ function Game({
           <>
             <BoardChrome
               language={language}
+              boardLeft={layout.boardLeft}
+              boardWidth={bw}
               producerOffset={layout.producerOffset}
               height={height}
               width={width}
@@ -707,6 +765,7 @@ function Game({
               open={open}
               onPowerOpen={showPowerMenu}
               onDeliver={deliverOrder}
+              hideProducerSparks={presentation === "reveal-create-sparks-off" || presentation === "reveal-create-profile-no-sparks"}
               reduced={reduced || !!save.reducedMotion}
             />
             <View
@@ -720,6 +779,7 @@ function Game({
                 readyOrderItems={readyOrderItems}
                 partialOrderItems={partialOrderItems}
                 readyPulse={readyPulse}
+                animateReadyIcons={presentation !== "reveal-create-profile-no-grow"}
                 board={activeBoard}
                 columns={boardColumns(save.cityID)}
                 language={language}
@@ -781,6 +841,7 @@ function Game({
             reduced={reduced || save.reducedMotion}
             onInteract={uiSound}
             presentationView={presentation}
+            captureHeight={reelsCapture ? height : undefined}
             onBoard={boardTab}
           />
         )
@@ -912,6 +973,9 @@ function Game({
           reduced={reduced || save.reducedMotion}
         />
       )}
+      <LaunchMessageModal enabled={ready && !review && !page && !save.rewardQueue?.length &&
+        (!guideStep || guideStep === "done") && (!store || !["waiting", "pending"].includes(store.status))}
+        language={language} navigate={navigateLaunchMessage} />
       {review && !tutorialPractice && !presentation && (
         <Text
           testID="visualReviewMarker"
@@ -945,6 +1009,13 @@ function GameTheme() {
   );
 }
 export default function App() {
+  useEffect(() => {
+    appConfig.refresh();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") appConfig.refresh();
+    });
+    return () => subscription.remove();
+  }, []);
   return (
     <GestureHandlerRootView
       onLayout={() => SplashScreen.hide()}

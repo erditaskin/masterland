@@ -1,0 +1,3246 @@
+{
+  "frostpine-onboarding": [
+    {
+      "label": "Start tutorial",
+      "result": {
+        "kind": "none",
+        "message": ""
+      },
+      "balances": {
+        "energy": 100,
+        "xp": 0,
+        "gold": 0,
+        "gems": 25,
+        "cityXp": null
+      },
+      "readyOrders": [],
+      "save": "58f02f58efe1f40d13622e1ff3d8b27e6d094ef702265ea9919f5e2920c593f4",
+      "orders": "7c03b8a04cac14477b9c8416d1c257f32fbcfc9b2fa82fb1212b33dcf4395431"
+    },
+    {
+      "label": "Produce first snow",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": null
+      },
+      "readyOrders": [],
+      "save": "de150b1f3f9de11b0416ec93be6a293d403bfb837c68702b207ff867e8de9568",
+      "orders": "f64598cdaa90a644884fa7d915ed04d74458952fc7412d90f5b23651172e86e4"
+    },
+    {
+      "label": "Produce second snow",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": null
+      },
+      "readyOrders": [],
+      "save": "fbf7f78c08150dd4a5484f8d4b83ff81bfeba043b1f76b38d4f393958c150983",
+      "orders": "f64598cdaa90a644884fa7d915ed04d74458952fc7412d90f5b23651172e86e4"
+    },
+    {
+      "label": "Merge snow",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": null
+      },
+      "readyOrders": [
+        "city6-opening"
+      ],
+      "save": "7d281da35ad21d58adcc988909ce461495ed69dc352d794b1c90414b8bbf8058",
+      "orders": "50963aa1552854d9ecd15d8bcc5fbc614969e88c338a5d023454deddffe058bc"
+    },
+    {
+      "label": "Deliver opening order",
+      "result": {
+        "kind": "reward",
+        "message": "+48 altın  ·  +24 XP"
+      },
+      "balances": {
+        "energy": 108,
+        "xp": 26,
+        "gold": 63,
+        "gems": 27,
+        "cityXp": 24
+      },
+      "readyOrders": [],
+      "save": "a1c561e076d9be7b8e445ca4c384ea5982ae04d79faa83dace65927483118916",
+      "orders": "8786bd0245bc0251dddbde1116536ff6dd5618a7e330f01179e55f16f665e9de"
+    }
+  ],
+  "city6": [
+    {
+      "label": "Pair 1: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city6-arc-1"
+      ],
+      "save": "42d4dd0628c8b17ec7ed084cb76aff66fe412089c52411c97d814eece27ac15b",
+      "orders": "924a6ca459ca54836b9de37e2eeafe1c0893188ff62dbce06d4e4bbd67cb27a6"
+    },
+    {
+      "label": "Pair 1: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city6-arc-1"
+      ],
+      "save": "4a5a671071b6a08aaa7538e9bebb814842864733eb9b520fb152f49973672ead",
+      "orders": "924a6ca459ca54836b9de37e2eeafe1c0893188ff62dbce06d4e4bbd67cb27a6"
+    },
+    {
+      "label": "Pair 1: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "a7118dab20d54a83b780b81e284b43f9f2fca610258e61e798f24139e9893130",
+      "orders": "b381078451a35fcee196b248f2ff6cd75d42fc1f0b86126505dedb41768b7d54"
+    },
+    {
+      "label": "Pair 2: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 9
+      },
+      "balances": {
+        "energy": 97,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city6-arc-1"
+      ],
+      "save": "7e825605f68f65a4bc848a2d0af4daf5d07e53fc73cabbdaba664bb65cdb4301",
+      "orders": "924a6ca459ca54836b9de37e2eeafe1c0893188ff62dbce06d4e4bbd67cb27a6"
+    },
+    {
+      "label": "Pair 2: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city6-arc-1"
+      ],
+      "save": "b8db1eeb559929192d2b024857bd1cd449d09760104543dd23c239d061d4ace3",
+      "orders": "924a6ca459ca54836b9de37e2eeafe1c0893188ff62dbce06d4e4bbd67cb27a6"
+    },
+    {
+      "label": "Pair 2: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 9,
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "247722e4f5d4e0ca3becf3e95f4b05e2f083f2866d5d53dc55c1a0dabddcb453",
+      "orders": "b381078451a35fcee196b248f2ff6cd75d42fc1f0b86126505dedb41768b7d54"
+    },
+    {
+      "label": "Pair 3: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 18
+      },
+      "balances": {
+        "energy": 95,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city6-arc-1"
+      ],
+      "save": "76928d3e73ceba5b38e5ec67f9660d0278c2501c7d615a7b37f9666153e331cf",
+      "orders": "924a6ca459ca54836b9de37e2eeafe1c0893188ff62dbce06d4e4bbd67cb27a6"
+    },
+    {
+      "label": "Pair 3: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city6-arc-1"
+      ],
+      "save": "19ec45d86caac47a48a9d4638acb810445d53481e27e7cd1d26198ee5674b232",
+      "orders": "924a6ca459ca54836b9de37e2eeafe1c0893188ff62dbce06d4e4bbd67cb27a6"
+    },
+    {
+      "label": "Pair 3: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 18,
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "deac5d0a0297271accc0fef241195a74a40a9a52618a2c93ee47b3e48bad3fa7",
+      "orders": "b381078451a35fcee196b248f2ff6cd75d42fc1f0b86126505dedb41768b7d54"
+    },
+    {
+      "label": "Pair 4: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 1
+      },
+      "balances": {
+        "energy": 93,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city6-arc-1"
+      ],
+      "save": "4ef15c6f2656455800518eb75c7f43ff33b2e1f76c6177b9cc4c82f8a79c2482",
+      "orders": "924a6ca459ca54836b9de37e2eeafe1c0893188ff62dbce06d4e4bbd67cb27a6"
+    },
+    {
+      "label": "Pair 4: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city6-arc-1"
+      ],
+      "save": "f0fcd90d7a668d2ece8ea67d55b33f857b9f6d27619f4e224ea44c9cb51e92e5",
+      "orders": "924a6ca459ca54836b9de37e2eeafe1c0893188ff62dbce06d4e4bbd67cb27a6"
+    },
+    {
+      "label": "Pair 4: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "193fc79304b99108528e14147eaa32441d8522bb3cb9b41a5f1cb86dd938994d",
+      "orders": "b381078451a35fcee196b248f2ff6cd75d42fc1f0b86126505dedb41768b7d54"
+    },
+    {
+      "label": "Move to empty cell",
+      "result": {
+        "kind": "move",
+        "message": "",
+        "from": 25,
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "02a48af9df4c798577ad873c218adc455f55cea270bf269ee730ebca28e64927",
+      "orders": "b381078451a35fcee196b248f2ff6cd75d42fc1f0b86126505dedb41768b7d54"
+    },
+    {
+      "label": "Drop on same cell",
+      "result": {
+        "kind": "blocked",
+        "message": ""
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "02a48af9df4c798577ad873c218adc455f55cea270bf269ee730ebca28e64927",
+      "orders": "b381078451a35fcee196b248f2ff6cd75d42fc1f0b86126505dedb41768b7d54"
+    },
+    {
+      "label": "Store merged item",
+      "result": {
+        "kind": "tap",
+        "message": "Depoya gönderildi."
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "14f05ea91136ea1a9c58bdae28357486ebdf659e2a99572c5efc8d5346b40aac",
+      "orders": "b381078451a35fcee196b248f2ff6cd75d42fc1f0b86126505dedb41768b7d54"
+    },
+    {
+      "label": "Restore merged item",
+      "result": {
+        "kind": "move",
+        "message": "Tahtaya alındı.",
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "02a48af9df4c798577ad873c218adc455f55cea270bf269ee730ebca28e64927",
+      "orders": "b381078451a35fcee196b248f2ff6cd75d42fc1f0b86126505dedb41768b7d54"
+    }
+  ],
+  "city1": [
+    {
+      "label": "Pair 1: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Buğday başağı",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city1-arc-1"
+      ],
+      "save": "0d464f062f845132cdec4564f93359719b4032ab9a8a7c1f30937ef6daf945c1",
+      "orders": "63f01c2afe45e406b2dc7dd0cd44163a785658456d824e3bd62f41ea0b6ccb7f"
+    },
+    {
+      "label": "Pair 1: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Buğday başağı",
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city1-arc-1"
+      ],
+      "save": "749d07d974a52963ae86d661a056ebbd46247d40a2c8592b5ba9923af1e25fdf",
+      "orders": "63f01c2afe45e406b2dc7dd0cd44163a785658456d824e3bd62f41ea0b6ccb7f"
+    },
+    {
+      "label": "Pair 1: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "b947ebfc1c1c2f04b084ca46dcae85243096b253d1e636d1f4247f42b87b1e8b",
+      "orders": "4d3feecd618356472cb13e0f7f9f4546e4e8e0f81c6c79d40fb2cdf3ea53a75f"
+    },
+    {
+      "label": "Pair 2: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Buğday başağı",
+        "to": 9
+      },
+      "balances": {
+        "energy": 97,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city1-arc-1"
+      ],
+      "save": "225209bbf1bd195a523ed91feaa81826c004ff0668b247070bd3279c7ed1f144",
+      "orders": "63f01c2afe45e406b2dc7dd0cd44163a785658456d824e3bd62f41ea0b6ccb7f"
+    },
+    {
+      "label": "Pair 2: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Buğday başağı",
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city1-arc-1"
+      ],
+      "save": "53e0c3149812131ec332825c85c72fa53ea9e53459fed5a73ddbab1a1a8de3b1",
+      "orders": "63f01c2afe45e406b2dc7dd0cd44163a785658456d824e3bd62f41ea0b6ccb7f"
+    },
+    {
+      "label": "Pair 2: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 9,
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "a81cb982238b7b23d795b10590af16ef7c6f8177c0707df1719b8fa26ec57550",
+      "orders": "4d3feecd618356472cb13e0f7f9f4546e4e8e0f81c6c79d40fb2cdf3ea53a75f"
+    },
+    {
+      "label": "Pair 3: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Buğday başağı",
+        "to": 18
+      },
+      "balances": {
+        "energy": 95,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city1-arc-1"
+      ],
+      "save": "cf499405fd46f8910c5c48a8dd52ec41ef23ab33539cab84ddda2eab64a33c87",
+      "orders": "63f01c2afe45e406b2dc7dd0cd44163a785658456d824e3bd62f41ea0b6ccb7f"
+    },
+    {
+      "label": "Pair 3: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Buğday başağı",
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city1-arc-1"
+      ],
+      "save": "3adda9643e374d9b31440bd40f8787d6759792d97246433b0d84aee11781efda",
+      "orders": "63f01c2afe45e406b2dc7dd0cd44163a785658456d824e3bd62f41ea0b6ccb7f"
+    },
+    {
+      "label": "Pair 3: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 18,
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "a99da408f0725800fe60e0f06225d6d7779943371e2e8bb513c90df4bc6f1324",
+      "orders": "4d3feecd618356472cb13e0f7f9f4546e4e8e0f81c6c79d40fb2cdf3ea53a75f"
+    },
+    {
+      "label": "Pair 4: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Buğday başağı",
+        "to": 1
+      },
+      "balances": {
+        "energy": 93,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city1-arc-1"
+      ],
+      "save": "0d33165b224ec587d8d0d17e2a2d7b9c9848a9ab108c60e55e14e5433b471256",
+      "orders": "63f01c2afe45e406b2dc7dd0cd44163a785658456d824e3bd62f41ea0b6ccb7f"
+    },
+    {
+      "label": "Pair 4: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Buğday başağı",
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city1-arc-1"
+      ],
+      "save": "01c85f953bac8d82b11af784e52ed29970cb4e677318240e0cb7f17352d4b79f",
+      "orders": "63f01c2afe45e406b2dc7dd0cd44163a785658456d824e3bd62f41ea0b6ccb7f"
+    },
+    {
+      "label": "Pair 4: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "3103584b987f497bdafeede136608554c5ea7e77bf8d1d2bd0bdb84cdd1d1ced",
+      "orders": "4d3feecd618356472cb13e0f7f9f4546e4e8e0f81c6c79d40fb2cdf3ea53a75f"
+    },
+    {
+      "label": "Move to empty cell",
+      "result": {
+        "kind": "move",
+        "message": "",
+        "from": 25,
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "33669855d405cd75df032d0badd5796804414a2f186aa7581016e12fff02a486",
+      "orders": "4d3feecd618356472cb13e0f7f9f4546e4e8e0f81c6c79d40fb2cdf3ea53a75f"
+    },
+    {
+      "label": "Drop on same cell",
+      "result": {
+        "kind": "blocked",
+        "message": ""
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "33669855d405cd75df032d0badd5796804414a2f186aa7581016e12fff02a486",
+      "orders": "4d3feecd618356472cb13e0f7f9f4546e4e8e0f81c6c79d40fb2cdf3ea53a75f"
+    },
+    {
+      "label": "Store merged item",
+      "result": {
+        "kind": "tap",
+        "message": "Depoya gönderildi."
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "bca2a6c77a5f8f46a7650cdde9c8f0d098a478ed0ca5fcfd5791efcf00c55a9b",
+      "orders": "4d3feecd618356472cb13e0f7f9f4546e4e8e0f81c6c79d40fb2cdf3ea53a75f"
+    },
+    {
+      "label": "Restore merged item",
+      "result": {
+        "kind": "move",
+        "message": "Tahtaya alındı.",
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "33669855d405cd75df032d0badd5796804414a2f186aa7581016e12fff02a486",
+      "orders": "4d3feecd618356472cb13e0f7f9f4546e4e8e0f81c6c79d40fb2cdf3ea53a75f"
+    }
+  ],
+  "city2": [
+    {
+      "label": "Pair 1: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Vanilyalı bisküvi",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city2-arc-1"
+      ],
+      "save": "c60053e384b4d1d61d7a3d94810f3be479978bba4ac5f7d28ffc6c0dd2eac4cf",
+      "orders": "31d7847e244293adbb9e6d82cfe32149b16a39d42bfc019dfdb3a519b5804ccc"
+    },
+    {
+      "label": "Pair 1: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Vanilyalı bisküvi",
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city2-arc-1"
+      ],
+      "save": "050949ddd80b384323d1d275470edcdd19e285ee3d1cfd7b3969dc963b412901",
+      "orders": "31d7847e244293adbb9e6d82cfe32149b16a39d42bfc019dfdb3a519b5804ccc"
+    },
+    {
+      "label": "Pair 1: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "51e71d705e1cb27fc8463b60265262e82b894893a8fb8dd879f20ff03611f7ad",
+      "orders": "3f3d327bb2d84f3daaeb707e1a95439a58d6283b8207f65693e8d9a7d8f282d5"
+    },
+    {
+      "label": "Pair 2: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Vanilyalı bisküvi",
+        "to": 9
+      },
+      "balances": {
+        "energy": 97,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city2-arc-1"
+      ],
+      "save": "4b5e4f2a28d398002cec40349f3cbe3acdd75ac1e60b77c3c4d5aca609e7ca67",
+      "orders": "31d7847e244293adbb9e6d82cfe32149b16a39d42bfc019dfdb3a519b5804ccc"
+    },
+    {
+      "label": "Pair 2: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Vanilyalı bisküvi",
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city2-arc-1"
+      ],
+      "save": "6b33b81a5f5f941182e666ad4666622ff616955cc2181d9684374db15ae980fd",
+      "orders": "31d7847e244293adbb9e6d82cfe32149b16a39d42bfc019dfdb3a519b5804ccc"
+    },
+    {
+      "label": "Pair 2: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 9,
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "4b7611b16c2a8c2430623239177168e5d98ffa2590254f15d8cfae36d74385bb",
+      "orders": "3f3d327bb2d84f3daaeb707e1a95439a58d6283b8207f65693e8d9a7d8f282d5"
+    },
+    {
+      "label": "Pair 3: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Vanilyalı bisküvi",
+        "to": 18
+      },
+      "balances": {
+        "energy": 95,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city2-arc-1"
+      ],
+      "save": "62b38acec121ca2ec77c07decbcd80e19fe4045e9fc37bb70a661466520ec15f",
+      "orders": "31d7847e244293adbb9e6d82cfe32149b16a39d42bfc019dfdb3a519b5804ccc"
+    },
+    {
+      "label": "Pair 3: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Vanilyalı bisküvi",
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city2-arc-1"
+      ],
+      "save": "ba76523d7635f6e3b09664633a1a6f6050ae61ec02177bc9d39851281bc0c418",
+      "orders": "31d7847e244293adbb9e6d82cfe32149b16a39d42bfc019dfdb3a519b5804ccc"
+    },
+    {
+      "label": "Pair 3: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 18,
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "c303935152393c25fe123a013ead2e0dae5ff13c81f02e9a560e98af5f4a0c9d",
+      "orders": "3f3d327bb2d84f3daaeb707e1a95439a58d6283b8207f65693e8d9a7d8f282d5"
+    },
+    {
+      "label": "Pair 4: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Vanilyalı bisküvi",
+        "to": 1
+      },
+      "balances": {
+        "energy": 93,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city2-arc-1"
+      ],
+      "save": "bf02e8d307cbeb246a5065af09ee4661d81d7a3303a3bb7857a8e824870dd428",
+      "orders": "31d7847e244293adbb9e6d82cfe32149b16a39d42bfc019dfdb3a519b5804ccc"
+    },
+    {
+      "label": "Pair 4: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Vanilyalı bisküvi",
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city2-arc-1"
+      ],
+      "save": "6f2e7fac7b1ac677e0ed0ec4174b5f6b653350460f5417637e3d8916ae8004fb",
+      "orders": "31d7847e244293adbb9e6d82cfe32149b16a39d42bfc019dfdb3a519b5804ccc"
+    },
+    {
+      "label": "Pair 4: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "a72b73316e0661e7ed20e3348ba8f6d6c3acef723003aa6eb6ad929c96bc9135",
+      "orders": "3f3d327bb2d84f3daaeb707e1a95439a58d6283b8207f65693e8d9a7d8f282d5"
+    },
+    {
+      "label": "Move to empty cell",
+      "result": {
+        "kind": "move",
+        "message": "",
+        "from": 25,
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "118eff8f0f76bcbfd62547503d6234ba18bd31788e05fcd74de8f70cd04f19c1",
+      "orders": "3f3d327bb2d84f3daaeb707e1a95439a58d6283b8207f65693e8d9a7d8f282d5"
+    },
+    {
+      "label": "Drop on same cell",
+      "result": {
+        "kind": "blocked",
+        "message": ""
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "118eff8f0f76bcbfd62547503d6234ba18bd31788e05fcd74de8f70cd04f19c1",
+      "orders": "3f3d327bb2d84f3daaeb707e1a95439a58d6283b8207f65693e8d9a7d8f282d5"
+    },
+    {
+      "label": "Store merged item",
+      "result": {
+        "kind": "tap",
+        "message": "Depoya gönderildi."
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "f3aa62cb71703f137b1616640040d6d20fc9dcd10e41a50aae801810ef012415",
+      "orders": "3f3d327bb2d84f3daaeb707e1a95439a58d6283b8207f65693e8d9a7d8f282d5"
+    },
+    {
+      "label": "Restore merged item",
+      "result": {
+        "kind": "move",
+        "message": "Tahtaya alındı.",
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "118eff8f0f76bcbfd62547503d6234ba18bd31788e05fcd74de8f70cd04f19c1",
+      "orders": "3f3d327bb2d84f3daaeb707e1a95439a58d6283b8207f65693e8d9a7d8f282d5"
+    }
+  ],
+  "city3": [
+    {
+      "label": "Pair 1: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Küçük balık",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city3-arc-1"
+      ],
+      "save": "219859356894620e9eb537b29fb340c546fd0185912a75031bb429184e53b20f",
+      "orders": "d0556e79a1a012fd2ca0c50c912004d70f44ef1854ab974ee2af601f07738a87"
+    },
+    {
+      "label": "Pair 1: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Küçük balık",
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city3-arc-1"
+      ],
+      "save": "ea016cdb493ab20112a6ea95ad3b80a36ebed227a330314fd0a4759ebb6b4d4d",
+      "orders": "d0556e79a1a012fd2ca0c50c912004d70f44ef1854ab974ee2af601f07738a87"
+    },
+    {
+      "label": "Pair 1: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "1f1a3f899abab4b9f873bb1440195a6729e0ef8cc1d7baf332f9de1a4b9d70f0",
+      "orders": "a4a4297cfc5a5be74c0a54cc6c1cc21bd57b291da2404b19fa2844fcf8a613db"
+    },
+    {
+      "label": "Pair 2: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Küçük balık",
+        "to": 9
+      },
+      "balances": {
+        "energy": 97,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city3-arc-1"
+      ],
+      "save": "9c0b03a2cd74668594266b1dde2b96d5d931cde0a16a7a4b3aa6b5a98c33f0cf",
+      "orders": "d0556e79a1a012fd2ca0c50c912004d70f44ef1854ab974ee2af601f07738a87"
+    },
+    {
+      "label": "Pair 2: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Küçük balık",
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city3-arc-1"
+      ],
+      "save": "ae78217a6a77102fbb291c87429b6dde472b7dae8643c3fcaf14684c6efe7c45",
+      "orders": "d0556e79a1a012fd2ca0c50c912004d70f44ef1854ab974ee2af601f07738a87"
+    },
+    {
+      "label": "Pair 2: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 9,
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "230410192025ce1544db0c78c6dda5f38f925764f07167784cb1d9fd526a0331",
+      "orders": "a4a4297cfc5a5be74c0a54cc6c1cc21bd57b291da2404b19fa2844fcf8a613db"
+    },
+    {
+      "label": "Pair 3: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Küçük balık",
+        "to": 18
+      },
+      "balances": {
+        "energy": 95,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city3-arc-1"
+      ],
+      "save": "e2d43232c8d805b8b7d091357131132961b654e1792bd9a0c7787b4cc6390f62",
+      "orders": "d0556e79a1a012fd2ca0c50c912004d70f44ef1854ab974ee2af601f07738a87"
+    },
+    {
+      "label": "Pair 3: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Küçük balık",
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city3-arc-1"
+      ],
+      "save": "957e55ac61eae2df8703047d359c88dc52dc6f11e22e5b118417611c80861bb9",
+      "orders": "d0556e79a1a012fd2ca0c50c912004d70f44ef1854ab974ee2af601f07738a87"
+    },
+    {
+      "label": "Pair 3: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 18,
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "27606e6155a7aa1d95aeca15a53cf900ec6d594736a461aab1a2597648e0635c",
+      "orders": "a4a4297cfc5a5be74c0a54cc6c1cc21bd57b291da2404b19fa2844fcf8a613db"
+    },
+    {
+      "label": "Pair 4: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Küçük balık",
+        "to": 1
+      },
+      "balances": {
+        "energy": 93,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city3-arc-1"
+      ],
+      "save": "017a84c325033dc0c45adaf240bac514811de2f7ed03266a0b329fff74f91e3c",
+      "orders": "d0556e79a1a012fd2ca0c50c912004d70f44ef1854ab974ee2af601f07738a87"
+    },
+    {
+      "label": "Pair 4: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Küçük balık",
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city3-arc-1"
+      ],
+      "save": "c74f890f79540c4d29949dc75e53f460208ef4076ae595cc97b362283d86d59f",
+      "orders": "d0556e79a1a012fd2ca0c50c912004d70f44ef1854ab974ee2af601f07738a87"
+    },
+    {
+      "label": "Pair 4: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "162add2892e5c2356ba819b56ee8e1a2de82d7f5ef32f6342d2e0e7d1161b13f",
+      "orders": "a4a4297cfc5a5be74c0a54cc6c1cc21bd57b291da2404b19fa2844fcf8a613db"
+    },
+    {
+      "label": "Move to empty cell",
+      "result": {
+        "kind": "move",
+        "message": "",
+        "from": 25,
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "601df10f6e0391ffdc8b05220a7a8584df08be526ca526936f36d3f51900b068",
+      "orders": "a4a4297cfc5a5be74c0a54cc6c1cc21bd57b291da2404b19fa2844fcf8a613db"
+    },
+    {
+      "label": "Drop on same cell",
+      "result": {
+        "kind": "blocked",
+        "message": ""
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "601df10f6e0391ffdc8b05220a7a8584df08be526ca526936f36d3f51900b068",
+      "orders": "a4a4297cfc5a5be74c0a54cc6c1cc21bd57b291da2404b19fa2844fcf8a613db"
+    },
+    {
+      "label": "Store merged item",
+      "result": {
+        "kind": "tap",
+        "message": "Depoya gönderildi."
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "dc0de4a7ae1dafa123a67dd4da8c2688fbd6c977fd3b5b16808a4c51916c0fd0",
+      "orders": "a4a4297cfc5a5be74c0a54cc6c1cc21bd57b291da2404b19fa2844fcf8a613db"
+    },
+    {
+      "label": "Restore merged item",
+      "result": {
+        "kind": "move",
+        "message": "Tahtaya alındı.",
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "601df10f6e0391ffdc8b05220a7a8584df08be526ca526936f36d3f51900b068",
+      "orders": "a4a4297cfc5a5be74c0a54cc6c1cc21bd57b291da2404b19fa2844fcf8a613db"
+    }
+  ],
+  "city4": [
+    {
+      "label": "Pair 1: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakır parçası",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city4-arc-1"
+      ],
+      "save": "04dd273aabb7e05358182e82fe4fe9409346556fd832939eecb8bdb9d9d2bbc5",
+      "orders": "586ab9f76b2a5309f82f7473bf55bc6c976d9fe8ab1c433fd28a3ea1acb6eb5d"
+    },
+    {
+      "label": "Pair 1: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakır parçası",
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city4-arc-1"
+      ],
+      "save": "7b8b442cacad97232411a673897f96bbad23b5d529e3d7b9911f74fc8470e741",
+      "orders": "586ab9f76b2a5309f82f7473bf55bc6c976d9fe8ab1c433fd28a3ea1acb6eb5d"
+    },
+    {
+      "label": "Pair 1: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "4a850d0854b64974b21f195868bc3ca77afe329345b945018ec609ffe2b7daa5",
+      "orders": "c54347ec63c6d2e1f06b94e333bddea9a68d3a5d4cc9c227c60dc9e34ff9e4dd"
+    },
+    {
+      "label": "Pair 2: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakır parçası",
+        "to": 9
+      },
+      "balances": {
+        "energy": 97,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city4-arc-1"
+      ],
+      "save": "7b261f3cda36e7f080394e12c7084e53529e819837495642d2137ca65c77bac4",
+      "orders": "586ab9f76b2a5309f82f7473bf55bc6c976d9fe8ab1c433fd28a3ea1acb6eb5d"
+    },
+    {
+      "label": "Pair 2: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakır parçası",
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city4-arc-1"
+      ],
+      "save": "e0824885a64bbd85b308f0857ffa20e2109b214b6d621e24728ec45fbaf6dacc",
+      "orders": "586ab9f76b2a5309f82f7473bf55bc6c976d9fe8ab1c433fd28a3ea1acb6eb5d"
+    },
+    {
+      "label": "Pair 2: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 9,
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "8afe0b13e49a4157a6d8193174ff6219e5ede3dc16d45051ca7408e8828d2dab",
+      "orders": "c54347ec63c6d2e1f06b94e333bddea9a68d3a5d4cc9c227c60dc9e34ff9e4dd"
+    },
+    {
+      "label": "Pair 3: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakır parçası",
+        "to": 18
+      },
+      "balances": {
+        "energy": 95,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city4-arc-1"
+      ],
+      "save": "3c8fe1c41a763608a0ae569574b3b38a5b0db9c80fc3208a139f84b5d59c8c95",
+      "orders": "586ab9f76b2a5309f82f7473bf55bc6c976d9fe8ab1c433fd28a3ea1acb6eb5d"
+    },
+    {
+      "label": "Pair 3: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakır parçası",
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city4-arc-1"
+      ],
+      "save": "2a5e37de886e5290e272af5949130e0b2edcd0adb34c7bbc9784c8044544c9f2",
+      "orders": "586ab9f76b2a5309f82f7473bf55bc6c976d9fe8ab1c433fd28a3ea1acb6eb5d"
+    },
+    {
+      "label": "Pair 3: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 18,
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "7c30d58afba822d1cf076d302152e0fd715384c7b736c5098db6f6f6c8c8d66f",
+      "orders": "c54347ec63c6d2e1f06b94e333bddea9a68d3a5d4cc9c227c60dc9e34ff9e4dd"
+    },
+    {
+      "label": "Pair 4: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakır parçası",
+        "to": 1
+      },
+      "balances": {
+        "energy": 93,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city4-arc-1"
+      ],
+      "save": "5c53d40ceea8dc97766713ec19838332b4f8c9d8448ab864cf59c20b0f286e47",
+      "orders": "586ab9f76b2a5309f82f7473bf55bc6c976d9fe8ab1c433fd28a3ea1acb6eb5d"
+    },
+    {
+      "label": "Pair 4: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakır parçası",
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city4-arc-1"
+      ],
+      "save": "7eeb3c154a958c999bfbfe41fbef52336cd1f9d65f48994879ac8ad7dad31f36",
+      "orders": "586ab9f76b2a5309f82f7473bf55bc6c976d9fe8ab1c433fd28a3ea1acb6eb5d"
+    },
+    {
+      "label": "Pair 4: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "9c28a020812934283086053d7c9585df7fffce1fcff33b48d34cd1c9f79aaf0f",
+      "orders": "c54347ec63c6d2e1f06b94e333bddea9a68d3a5d4cc9c227c60dc9e34ff9e4dd"
+    },
+    {
+      "label": "Move to empty cell",
+      "result": {
+        "kind": "move",
+        "message": "",
+        "from": 25,
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "8c2b3751f79d20a190b6ee8bcfefd2b5d37a5668a7e744a87bee2d34a78a676c",
+      "orders": "c54347ec63c6d2e1f06b94e333bddea9a68d3a5d4cc9c227c60dc9e34ff9e4dd"
+    },
+    {
+      "label": "Drop on same cell",
+      "result": {
+        "kind": "blocked",
+        "message": ""
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "8c2b3751f79d20a190b6ee8bcfefd2b5d37a5668a7e744a87bee2d34a78a676c",
+      "orders": "c54347ec63c6d2e1f06b94e333bddea9a68d3a5d4cc9c227c60dc9e34ff9e4dd"
+    },
+    {
+      "label": "Store merged item",
+      "result": {
+        "kind": "tap",
+        "message": "Depoya gönderildi."
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "d30f906753f736f4f60f3630817d697d7f0f1d01deff698293b1b0ec0e81faee",
+      "orders": "c54347ec63c6d2e1f06b94e333bddea9a68d3a5d4cc9c227c60dc9e34ff9e4dd"
+    },
+    {
+      "label": "Restore merged item",
+      "result": {
+        "kind": "move",
+        "message": "Tahtaya alındı.",
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "8c2b3751f79d20a190b6ee8bcfefd2b5d37a5668a7e744a87bee2d34a78a676c",
+      "orders": "c54347ec63c6d2e1f06b94e333bddea9a68d3a5d4cc9c227c60dc9e34ff9e4dd"
+    }
+  ],
+  "city5": [
+    {
+      "label": "Pair 1: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Pamuk",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city5-arc-1"
+      ],
+      "save": "9ed7240eeaa9b6fa22c4ccbe18313b01fb2a6c4b928de9b28d5e93cf1d1ae7a0",
+      "orders": "d46ec41ac7871eb86df501df0bec556dda9838fa039a83d4fe301d03f93edb09"
+    },
+    {
+      "label": "Pair 1: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Pamuk",
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city5-arc-1"
+      ],
+      "save": "f02f7d3d63e631f239e8116ec260684627ccbab42149730d0a56d37fea0cb8b9",
+      "orders": "d46ec41ac7871eb86df501df0bec556dda9838fa039a83d4fe301d03f93edb09"
+    },
+    {
+      "label": "Pair 1: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "a8b95190e3a60f5e268e8f973b5c42b6f1ca154ef2ed6e00b24804aaa75f470d",
+      "orders": "9ee3905f87573a7d38bdaa191a0395b34555cb2fd5247877b336ea1c48c6faff"
+    },
+    {
+      "label": "Pair 2: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Pamuk",
+        "to": 9
+      },
+      "balances": {
+        "energy": 97,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city5-arc-1"
+      ],
+      "save": "12f1b52bd9057b973d9f4d5afd17f1f6a690657fe84d592869f6038ac7fcb488",
+      "orders": "d46ec41ac7871eb86df501df0bec556dda9838fa039a83d4fe301d03f93edb09"
+    },
+    {
+      "label": "Pair 2: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Pamuk",
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city5-arc-1"
+      ],
+      "save": "2644c59e04e7d96da3c037380435874ba7ff30d2793457d41cab2d750ac98c0b",
+      "orders": "d46ec41ac7871eb86df501df0bec556dda9838fa039a83d4fe301d03f93edb09"
+    },
+    {
+      "label": "Pair 2: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 9,
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "41a4288d75159d5c767fbb2da97063187f4e8631fbcd5ec5015e298ec630ef96",
+      "orders": "9ee3905f87573a7d38bdaa191a0395b34555cb2fd5247877b336ea1c48c6faff"
+    },
+    {
+      "label": "Pair 3: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Pamuk",
+        "to": 18
+      },
+      "balances": {
+        "energy": 95,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city5-arc-1"
+      ],
+      "save": "4f97e3220c82ffeee643c50cb05fcfa3831350d7343b3b88581431eda545ed4d",
+      "orders": "d46ec41ac7871eb86df501df0bec556dda9838fa039a83d4fe301d03f93edb09"
+    },
+    {
+      "label": "Pair 3: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Pamuk",
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city5-arc-1"
+      ],
+      "save": "7018379a3e3b3786ef116350dac538a1d343a551fc98bca2935ce51908a3bb82",
+      "orders": "d46ec41ac7871eb86df501df0bec556dda9838fa039a83d4fe301d03f93edb09"
+    },
+    {
+      "label": "Pair 3: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 18,
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "90d7c6b1dfda56ba1b22bea4d00b37dc1111c103274506b273bbf437fada890d",
+      "orders": "9ee3905f87573a7d38bdaa191a0395b34555cb2fd5247877b336ea1c48c6faff"
+    },
+    {
+      "label": "Pair 4: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Pamuk",
+        "to": 1
+      },
+      "balances": {
+        "energy": 93,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city5-arc-1"
+      ],
+      "save": "e950f6da7d500acbd0a89f8c6d0848dc4ae605123bdeb8677393e56489c8a075",
+      "orders": "d46ec41ac7871eb86df501df0bec556dda9838fa039a83d4fe301d03f93edb09"
+    },
+    {
+      "label": "Pair 4: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Pamuk",
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city5-arc-1"
+      ],
+      "save": "0e9b95073012d015a52e19076f22ef87cb43ab03af5bb900fad02fbe06bc1eab",
+      "orders": "d46ec41ac7871eb86df501df0bec556dda9838fa039a83d4fe301d03f93edb09"
+    },
+    {
+      "label": "Pair 4: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "ef0bd8c53c453c60dc023de1a004101d6de2e01d04d7339eb035b1241252d27e",
+      "orders": "9ee3905f87573a7d38bdaa191a0395b34555cb2fd5247877b336ea1c48c6faff"
+    },
+    {
+      "label": "Move to empty cell",
+      "result": {
+        "kind": "move",
+        "message": "",
+        "from": 25,
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "10f3bf1de10fc80591079b1c3645934a88ff203987be43f6dcb61c5dfd02df07",
+      "orders": "9ee3905f87573a7d38bdaa191a0395b34555cb2fd5247877b336ea1c48c6faff"
+    },
+    {
+      "label": "Drop on same cell",
+      "result": {
+        "kind": "blocked",
+        "message": ""
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "10f3bf1de10fc80591079b1c3645934a88ff203987be43f6dcb61c5dfd02df07",
+      "orders": "9ee3905f87573a7d38bdaa191a0395b34555cb2fd5247877b336ea1c48c6faff"
+    },
+    {
+      "label": "Store merged item",
+      "result": {
+        "kind": "tap",
+        "message": "Depoya gönderildi."
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "0304c4377f2d8cacedbc3901d581c487c6f2d5fa360700d866f4d895ff227aea",
+      "orders": "9ee3905f87573a7d38bdaa191a0395b34555cb2fd5247877b336ea1c48c6faff"
+    },
+    {
+      "label": "Restore merged item",
+      "result": {
+        "kind": "move",
+        "message": "Tahtaya alındı.",
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "10f3bf1de10fc80591079b1c3645934a88ff203987be43f6dcb61c5dfd02df07",
+      "orders": "9ee3905f87573a7d38bdaa191a0395b34555cb2fd5247877b336ea1c48c6faff"
+    }
+  ],
+  "city17": [
+    {
+      "label": "Pair 1: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakım bezi",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city17-arc-1"
+      ],
+      "save": "0693ddc9c0ccb57b3a42f10bce7ef8204d4f098e5cfcb2b3ca962be4643d3dda",
+      "orders": "8fe2d300a56efaeb8be8a4b2d93557b9cb9cc0d476a6d44ff55fa35b8edc9b1f"
+    },
+    {
+      "label": "Pair 1: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakım bezi",
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city17-arc-1"
+      ],
+      "save": "cbdfebd7a2e0db1b29e152eb9e80ea4dac9b3a028820bc68cacdeab50a4a224e",
+      "orders": "8fe2d300a56efaeb8be8a4b2d93557b9cb9cc0d476a6d44ff55fa35b8edc9b1f"
+    },
+    {
+      "label": "Pair 1: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "f24d6c0887d47ba669ee123fa55c8f17723659ff44165297673d365048cf7972",
+      "orders": "3325c2f7cedd0a0f56573e737abfccba44a68f17ddb20176284d0100a3680f1a"
+    },
+    {
+      "label": "Pair 2: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakım bezi",
+        "to": 9
+      },
+      "balances": {
+        "energy": 97,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city17-arc-1"
+      ],
+      "save": "8c2c92555be3a0bddf06846bc0ebac640ac779b57867d692b414430ebb884dfc",
+      "orders": "8fe2d300a56efaeb8be8a4b2d93557b9cb9cc0d476a6d44ff55fa35b8edc9b1f"
+    },
+    {
+      "label": "Pair 2: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakım bezi",
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city17-arc-1"
+      ],
+      "save": "f0a08ea076fa385eabd35547cd0a848a6850f9dd8cbf7ae3c1b1877f55ae1f99",
+      "orders": "8fe2d300a56efaeb8be8a4b2d93557b9cb9cc0d476a6d44ff55fa35b8edc9b1f"
+    },
+    {
+      "label": "Pair 2: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 9,
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "9b06a4ab9b2a1cc7b2470b6521d10762307b62626ddcb4bf9005fd2b4e67696e",
+      "orders": "3325c2f7cedd0a0f56573e737abfccba44a68f17ddb20176284d0100a3680f1a"
+    },
+    {
+      "label": "Pair 3: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakım bezi",
+        "to": 18
+      },
+      "balances": {
+        "energy": 95,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city17-arc-1"
+      ],
+      "save": "a0f9878328ec65c98cd782a7f7f8219eab43b3232296e96b2b569831128d4883",
+      "orders": "8fe2d300a56efaeb8be8a4b2d93557b9cb9cc0d476a6d44ff55fa35b8edc9b1f"
+    },
+    {
+      "label": "Pair 3: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakım bezi",
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city17-arc-1"
+      ],
+      "save": "a698d6ba2781d2a4ced74d4d3a357b43d0c456d26ee37f147f295b690686c96a",
+      "orders": "8fe2d300a56efaeb8be8a4b2d93557b9cb9cc0d476a6d44ff55fa35b8edc9b1f"
+    },
+    {
+      "label": "Pair 3: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 18,
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "167866239ca59d36a792486586c354f1e2b6879fabeb36791955e93b24eb7a11",
+      "orders": "3325c2f7cedd0a0f56573e737abfccba44a68f17ddb20176284d0100a3680f1a"
+    },
+    {
+      "label": "Pair 4: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakım bezi",
+        "to": 1
+      },
+      "balances": {
+        "energy": 93,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city17-arc-1"
+      ],
+      "save": "ff057e411cdf793b71a6e8119f8d96d411183f7c28f848e178873b1615ef697c",
+      "orders": "8fe2d300a56efaeb8be8a4b2d93557b9cb9cc0d476a6d44ff55fa35b8edc9b1f"
+    },
+    {
+      "label": "Pair 4: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Bakım bezi",
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city17-arc-1"
+      ],
+      "save": "d094a0641302ff042cd9cdd39e7c9836ee33fd5c325e7dbb5c5bf39850e9a001",
+      "orders": "8fe2d300a56efaeb8be8a4b2d93557b9cb9cc0d476a6d44ff55fa35b8edc9b1f"
+    },
+    {
+      "label": "Pair 4: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "e450837c6e28581758b1a25a6ece65fb5cfe2718f38b1ad96e1072bb5b1cda47",
+      "orders": "3325c2f7cedd0a0f56573e737abfccba44a68f17ddb20176284d0100a3680f1a"
+    },
+    {
+      "label": "Move to empty cell",
+      "result": {
+        "kind": "move",
+        "message": "",
+        "from": 25,
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "f9b1356da3848bdbf9b26449aa1ff6b0f12a180cf4cf77415de9eb126fac07fb",
+      "orders": "3325c2f7cedd0a0f56573e737abfccba44a68f17ddb20176284d0100a3680f1a"
+    },
+    {
+      "label": "Drop on same cell",
+      "result": {
+        "kind": "blocked",
+        "message": ""
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "f9b1356da3848bdbf9b26449aa1ff6b0f12a180cf4cf77415de9eb126fac07fb",
+      "orders": "3325c2f7cedd0a0f56573e737abfccba44a68f17ddb20176284d0100a3680f1a"
+    },
+    {
+      "label": "Store merged item",
+      "result": {
+        "kind": "tap",
+        "message": "Depoya gönderildi."
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "bf2102332c830fc204ad13dc2df96994439e661af0870e0c6eb18cd15100ee3d",
+      "orders": "3325c2f7cedd0a0f56573e737abfccba44a68f17ddb20176284d0100a3680f1a"
+    },
+    {
+      "label": "Restore merged item",
+      "result": {
+        "kind": "move",
+        "message": "Tahtaya alındı.",
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "f9b1356da3848bdbf9b26449aa1ff6b0f12a180cf4cf77415de9eb126fac07fb",
+      "orders": "3325c2f7cedd0a0f56573e737abfccba44a68f17ddb20176284d0100a3680f1a"
+    }
+  ],
+  "city7": [
+    {
+      "label": "Pair 1: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Şifalı filiz",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city7-arc-1"
+      ],
+      "save": "9fcf41300bcc9adf0dd701370c83a2a4f5b271ee03d9a80fc5174a796ad0c395",
+      "orders": "84ab581312c31096fff6b52b9cbabc58f5a1035375ee08379077ffe999811c40"
+    },
+    {
+      "label": "Pair 1: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Şifalı filiz",
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city7-arc-1"
+      ],
+      "save": "72a538a670b943f8b3a9ed1ace9258ca26fb9fb7d57eeb40e37fd9578afcdc7d",
+      "orders": "84ab581312c31096fff6b52b9cbabc58f5a1035375ee08379077ffe999811c40"
+    },
+    {
+      "label": "Pair 1: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "56b8cc642600857e266a2114a2fc39f2b6146108a1e240485e4d86d2e0f8ae1e",
+      "orders": "8ac1016b91eaaec9444720a323d7bad8685c5f22b2454163a5da88effb9675d4"
+    },
+    {
+      "label": "Pair 2: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Şifalı filiz",
+        "to": 9
+      },
+      "balances": {
+        "energy": 97,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city7-arc-1"
+      ],
+      "save": "1f737857a10e1de790cc4c9ab6e299b0358bd8126cbb55dacdf24338db928e6b",
+      "orders": "84ab581312c31096fff6b52b9cbabc58f5a1035375ee08379077ffe999811c40"
+    },
+    {
+      "label": "Pair 2: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Şifalı filiz",
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city7-arc-1"
+      ],
+      "save": "20a27fe4bd1f1991036aee32283f3e5122647cf275c642de08881104657a6aa3",
+      "orders": "84ab581312c31096fff6b52b9cbabc58f5a1035375ee08379077ffe999811c40"
+    },
+    {
+      "label": "Pair 2: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 9,
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "640033cbc77483e005f26c9371eb1ddd697ee28d6ed1cd544fa598c710871873",
+      "orders": "8ac1016b91eaaec9444720a323d7bad8685c5f22b2454163a5da88effb9675d4"
+    },
+    {
+      "label": "Pair 3: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Şifalı filiz",
+        "to": 18
+      },
+      "balances": {
+        "energy": 95,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city7-arc-1"
+      ],
+      "save": "dcb924479d85a7d48e300a64b39815e1e45064583a1405a5f26fee6b4b96285a",
+      "orders": "84ab581312c31096fff6b52b9cbabc58f5a1035375ee08379077ffe999811c40"
+    },
+    {
+      "label": "Pair 3: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Şifalı filiz",
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city7-arc-1"
+      ],
+      "save": "7d11ed18d7bc47a6eed96cd68e84e3091e3f1b12ea4aed3ce50b2597232a9cae",
+      "orders": "84ab581312c31096fff6b52b9cbabc58f5a1035375ee08379077ffe999811c40"
+    },
+    {
+      "label": "Pair 3: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 18,
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "bdad28c653fefba763a8e12fb6be3119bbe25a1eb4369647c2c6b024dc5d5f46",
+      "orders": "8ac1016b91eaaec9444720a323d7bad8685c5f22b2454163a5da88effb9675d4"
+    },
+    {
+      "label": "Pair 4: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Şifalı filiz",
+        "to": 1
+      },
+      "balances": {
+        "energy": 93,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city7-arc-1"
+      ],
+      "save": "53223c3bc82cf115323edd2a22fdbbba1372ae45434e4374db246520613ac615",
+      "orders": "84ab581312c31096fff6b52b9cbabc58f5a1035375ee08379077ffe999811c40"
+    },
+    {
+      "label": "Pair 4: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Şifalı filiz",
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city7-arc-1"
+      ],
+      "save": "f1c36bb812ecadda4706dfba84744c19240cff5f548376aad40555795c1d0861",
+      "orders": "84ab581312c31096fff6b52b9cbabc58f5a1035375ee08379077ffe999811c40"
+    },
+    {
+      "label": "Pair 4: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "052259791dea1328bd1df386e5b7b39c5316b26c3ecb4688e2ccec817c4d3f77",
+      "orders": "8ac1016b91eaaec9444720a323d7bad8685c5f22b2454163a5da88effb9675d4"
+    },
+    {
+      "label": "Move to empty cell",
+      "result": {
+        "kind": "move",
+        "message": "",
+        "from": 25,
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "35d89fc0362b266b9569cc2d6d9814c27b4229d0496122eba342f5981d02a6e5",
+      "orders": "8ac1016b91eaaec9444720a323d7bad8685c5f22b2454163a5da88effb9675d4"
+    },
+    {
+      "label": "Drop on same cell",
+      "result": {
+        "kind": "blocked",
+        "message": ""
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "35d89fc0362b266b9569cc2d6d9814c27b4229d0496122eba342f5981d02a6e5",
+      "orders": "8ac1016b91eaaec9444720a323d7bad8685c5f22b2454163a5da88effb9675d4"
+    },
+    {
+      "label": "Store merged item",
+      "result": {
+        "kind": "tap",
+        "message": "Depoya gönderildi."
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "0c01c558667f896f9ffa0a59437b5776efdc9c676dacb173e9763b45027d131d",
+      "orders": "8ac1016b91eaaec9444720a323d7bad8685c5f22b2454163a5da88effb9675d4"
+    },
+    {
+      "label": "Restore merged item",
+      "result": {
+        "kind": "move",
+        "message": "Tahtaya alındı.",
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "35d89fc0362b266b9569cc2d6d9814c27b4229d0496122eba342f5981d02a6e5",
+      "orders": "8ac1016b91eaaec9444720a323d7bad8685c5f22b2454163a5da88effb9675d4"
+    }
+  ],
+  "frostpine-cooldown": [
+    {
+      "label": "Use last batch slot",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city6-arc-1"
+      ],
+      "save": "ada0f688368fc431adcbcffd4f54cfbd080563bc25dd9c5b8456f36276f749d6",
+      "orders": "924a6ca459ca54836b9de37e2eeafe1c0893188ff62dbce06d4e4bbd67cb27a6"
+    },
+    {
+      "label": "Reject during cooldown",
+      "result": {
+        "kind": "blocked",
+        "message": "Üretici hazırlanıyor."
+      },
+      "balances": {
+        "energy": 100,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city6-arc-1"
+      ],
+      "save": "956093b09e3676c5fccb7da0acc8a8482178cdcebb688eb4cc195200b95f92a3",
+      "orders": "924a6ca459ca54836b9de37e2eeafe1c0893188ff62dbce06d4e4bbd67cb27a6"
+    },
+    {
+      "label": "Produce at cooldown boundary",
+      "result": {
+        "kind": "produce",
+        "message": "Kar topu",
+        "to": 36
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city6-arc-1"
+      ],
+      "save": "0d265f99b17bb4625f927bee1c81e3c003da7ce8d0a1cba555e4cf57e8449ed6",
+      "orders": "924a6ca459ca54836b9de37e2eeafe1c0893188ff62dbce06d4e4bbd67cb27a6"
+    }
+  ],
+  "city8": [
+    {
+      "label": "Pair 1: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Yeşil boş büyü kitabı",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city8-arc-1"
+      ],
+      "save": "80beca3e8df8e850be852315aeb10229750a56d7d44d11356110ac017289197a",
+      "orders": "0038ebdb62b1ed30bc86cd0bf52be38ce6b6a60c360aa6b3fd8f3e59501f6759"
+    },
+    {
+      "label": "Pair 1: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Yeşil boş büyü kitabı",
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city8-arc-1"
+      ],
+      "save": "e8a6d433eb7a41135b1301a5c14bf6c57d411e4e377d4e1600a4fc46a0cb974e",
+      "orders": "0038ebdb62b1ed30bc86cd0bf52be38ce6b6a60c360aa6b3fd8f3e59501f6759"
+    },
+    {
+      "label": "Pair 1: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "5c111526da4421dda524933edc75ba86d7eff7a6f2b7b40f28399a2b801c7bcd",
+      "orders": "ddd316055d85ce8e5cb1b265fc1274c743d3d2960325b7abe551caec87b297a6"
+    },
+    {
+      "label": "Pair 2: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Yeşil boş büyü kitabı",
+        "to": 9
+      },
+      "balances": {
+        "energy": 97,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city8-arc-1"
+      ],
+      "save": "e1d37ffaf472ded262b6a530f383d065795f266edbb228e2edc3c8fa3f6608b6",
+      "orders": "0038ebdb62b1ed30bc86cd0bf52be38ce6b6a60c360aa6b3fd8f3e59501f6759"
+    },
+    {
+      "label": "Pair 2: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Yeşil boş büyü kitabı",
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city8-arc-1"
+      ],
+      "save": "721f60a3e3ac19bb4a257bb575d0b05ec9a8c1f973692c3edb940e58f29386c3",
+      "orders": "0038ebdb62b1ed30bc86cd0bf52be38ce6b6a60c360aa6b3fd8f3e59501f6759"
+    },
+    {
+      "label": "Pair 2: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 9,
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "fe3025d856a8f82dc8b2287b511883e8cbf7d3a1fc92e3da56e3661aa582bc0e",
+      "orders": "ddd316055d85ce8e5cb1b265fc1274c743d3d2960325b7abe551caec87b297a6"
+    },
+    {
+      "label": "Pair 3: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Yeşil boş büyü kitabı",
+        "to": 18
+      },
+      "balances": {
+        "energy": 95,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city8-arc-1"
+      ],
+      "save": "d9fd7e4a585283c3d877287fecffb97f3b3efec8a0fc16b57e9ba3aca35abc2a",
+      "orders": "0038ebdb62b1ed30bc86cd0bf52be38ce6b6a60c360aa6b3fd8f3e59501f6759"
+    },
+    {
+      "label": "Pair 3: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Yeşil boş büyü kitabı",
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city8-arc-1"
+      ],
+      "save": "42c757d889c0c42f7f9c8b82120da8cef0c47769ed13d0dcaefbbf9689ecfb7e",
+      "orders": "0038ebdb62b1ed30bc86cd0bf52be38ce6b6a60c360aa6b3fd8f3e59501f6759"
+    },
+    {
+      "label": "Pair 3: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 18,
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "ec1a9a865147388011d1338a37e3cfe20c048a142333209ded63622b8ba4ad60",
+      "orders": "ddd316055d85ce8e5cb1b265fc1274c743d3d2960325b7abe551caec87b297a6"
+    },
+    {
+      "label": "Pair 4: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Yeşil boş büyü kitabı",
+        "to": 1
+      },
+      "balances": {
+        "energy": 93,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city8-arc-1"
+      ],
+      "save": "4eb74362bf21690783e4bba1d484adf57a2b8998b16e387e42f9b1a931944e07",
+      "orders": "0038ebdb62b1ed30bc86cd0bf52be38ce6b6a60c360aa6b3fd8f3e59501f6759"
+    },
+    {
+      "label": "Pair 4: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Yeşil boş büyü kitabı",
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city8-arc-1"
+      ],
+      "save": "955d62967316d56de5bc8c42a78a8fcb1d3e3c2540902c652deaa7a1c0140859",
+      "orders": "0038ebdb62b1ed30bc86cd0bf52be38ce6b6a60c360aa6b3fd8f3e59501f6759"
+    },
+    {
+      "label": "Pair 4: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "14dc726debf7632502b50179912923864c2eeed3215aec3dd923f8a58c692ce6",
+      "orders": "ddd316055d85ce8e5cb1b265fc1274c743d3d2960325b7abe551caec87b297a6"
+    },
+    {
+      "label": "Move to empty cell",
+      "result": {
+        "kind": "move",
+        "message": "",
+        "from": 25,
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "0fba036c96e344212bdaa6b0cbca23f63171ab8521c2bd6124b4e105d77f2339",
+      "orders": "ddd316055d85ce8e5cb1b265fc1274c743d3d2960325b7abe551caec87b297a6"
+    },
+    {
+      "label": "Drop on same cell",
+      "result": {
+        "kind": "blocked",
+        "message": ""
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "0fba036c96e344212bdaa6b0cbca23f63171ab8521c2bd6124b4e105d77f2339",
+      "orders": "ddd316055d85ce8e5cb1b265fc1274c743d3d2960325b7abe551caec87b297a6"
+    },
+    {
+      "label": "Store merged item",
+      "result": {
+        "kind": "tap",
+        "message": "Depoya gönderildi."
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "13fb97b5d8971746aa0bbc1b83d5f9f49c1f4e43b06c0f1a0a41fb71ad70caa4",
+      "orders": "ddd316055d85ce8e5cb1b265fc1274c743d3d2960325b7abe551caec87b297a6"
+    },
+    {
+      "label": "Restore merged item",
+      "result": {
+        "kind": "move",
+        "message": "Tahtaya alındı.",
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "0fba036c96e344212bdaa6b0cbca23f63171ab8521c2bd6124b4e105d77f2339",
+      "orders": "ddd316055d85ce8e5cb1b265fc1274c743d3d2960325b7abe551caec87b297a6"
+    }
+  ],
+  "city9": [
+    {
+      "label": "Pair 1: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Katranlı harita parçası",
+        "to": 1
+      },
+      "balances": {
+        "energy": 99,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city9-arc-1"
+      ],
+      "save": "0089c206d115149a5949bcb73826bfe93dbe561ad2e65def52824dec70ff8f20",
+      "orders": "fee3f250bb91cb117fab401f1583dd4336fa350117ddeaf9d3f32d8bca147699"
+    },
+    {
+      "label": "Pair 1: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Katranlı harita parçası",
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 1,
+        "gold": 5,
+        "gems": 26,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city9-arc-1"
+      ],
+      "save": "ac2d0d465dc5a497e5f09d6222b94ea5f95641ca3d1a2102d5af4f37985ca7f5",
+      "orders": "fee3f250bb91cb117fab401f1583dd4336fa350117ddeaf9d3f32d8bca147699"
+    },
+    {
+      "label": "Pair 1: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 36
+      },
+      "balances": {
+        "energy": 98,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "199e3b1377d2679eb377ed513005e2defa92df7150bb3b6facb8873be4ede02a",
+      "orders": "4b56a87c4287e19f7426cdf78fd24c05c596c79c9b87ecf02b7d4f4804695607"
+    },
+    {
+      "label": "Pair 2: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Katranlı harita parçası",
+        "to": 9
+      },
+      "balances": {
+        "energy": 97,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city9-arc-1"
+      ],
+      "save": "ed8848b0a930a03e69e0b02ff389a7d6c49d356acc054b88e0009c1b37ddabae",
+      "orders": "fee3f250bb91cb117fab401f1583dd4336fa350117ddeaf9d3f32d8bca147699"
+    },
+    {
+      "label": "Pair 2: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Katranlı harita parçası",
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city9-arc-1"
+      ],
+      "save": "6672abd4a453203b67c82d4269567bd40b3a9f560820509b12380fd3e269d50f",
+      "orders": "fee3f250bb91cb117fab401f1583dd4336fa350117ddeaf9d3f32d8bca147699"
+    },
+    {
+      "label": "Pair 2: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 9,
+        "to": 44
+      },
+      "balances": {
+        "energy": 96,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "85bfaf77f55547ed9a23ea1cdd368082276c9ea10ff680044e20c0007ee53f47",
+      "orders": "4b56a87c4287e19f7426cdf78fd24c05c596c79c9b87ecf02b7d4f4804695607"
+    },
+    {
+      "label": "Pair 3: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Katranlı harita parçası",
+        "to": 18
+      },
+      "balances": {
+        "energy": 95,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city9-arc-1"
+      ],
+      "save": "66d52f8baa8c8633afbfc1826f90b8eb7a74b653093711bf6ace24d357d97c46",
+      "orders": "fee3f250bb91cb117fab401f1583dd4336fa350117ddeaf9d3f32d8bca147699"
+    },
+    {
+      "label": "Pair 3: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Katranlı harita parçası",
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city9-arc-1"
+      ],
+      "save": "28d67c26b72705077ebab0f90b63f3895ac5a2a3127e41e31cb793bad57e770e",
+      "orders": "fee3f250bb91cb117fab401f1583dd4336fa350117ddeaf9d3f32d8bca147699"
+    },
+    {
+      "label": "Pair 3: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 18,
+        "to": 25
+      },
+      "balances": {
+        "energy": 94,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "aa7f84eb98b25cb62dc6f5807afb435d92d91f095bef11cb569f772d6e9ae6f3",
+      "orders": "4b56a87c4287e19f7426cdf78fd24c05c596c79c9b87ecf02b7d4f4804695607"
+    },
+    {
+      "label": "Pair 4: first item",
+      "result": {
+        "kind": "produce",
+        "message": "Katranlı harita parçası",
+        "to": 1
+      },
+      "balances": {
+        "energy": 93,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city9-arc-1"
+      ],
+      "save": "dc6bef6e956a28e1a92b857d05fd584007402b6ad20aec27f4b37e5f17864b5b",
+      "orders": "fee3f250bb91cb117fab401f1583dd4336fa350117ddeaf9d3f32d8bca147699"
+    },
+    {
+      "label": "Pair 4: second item",
+      "result": {
+        "kind": "produce",
+        "message": "Katranlı harita parçası",
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [
+        "city9-arc-1"
+      ],
+      "save": "f5e33e5d9f783b95412dddc9e21a08a38c6db2d1bd9da34cc2bb94a2c2490068",
+      "orders": "fee3f250bb91cb117fab401f1583dd4336fa350117ddeaf9d3f32d8bca147699"
+    },
+    {
+      "label": "Pair 4: merge",
+      "result": {
+        "kind": "merge",
+        "message": "",
+        "from": 1,
+        "to": 32
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "e3947c8d31b92a763f68a7552f47485b688e59b45c7d38fcbb749a69c7a4904c",
+      "orders": "4b56a87c4287e19f7426cdf78fd24c05c596c79c9b87ecf02b7d4f4804695607"
+    },
+    {
+      "label": "Move to empty cell",
+      "result": {
+        "kind": "move",
+        "message": "",
+        "from": 25,
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "588e07691ab186cf689096c1a73bd35b7d48d66669c12cd9f412371d294436ba",
+      "orders": "4b56a87c4287e19f7426cdf78fd24c05c596c79c9b87ecf02b7d4f4804695607"
+    },
+    {
+      "label": "Drop on same cell",
+      "result": {
+        "kind": "blocked",
+        "message": ""
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "588e07691ab186cf689096c1a73bd35b7d48d66669c12cd9f412371d294436ba",
+      "orders": "4b56a87c4287e19f7426cdf78fd24c05c596c79c9b87ecf02b7d4f4804695607"
+    },
+    {
+      "label": "Store merged item",
+      "result": {
+        "kind": "tap",
+        "message": "Depoya gönderildi."
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "33d6318ce9e96d9cabe65ad233c863a809988041024a1ea5853e749325c986e7",
+      "orders": "4b56a87c4287e19f7426cdf78fd24c05c596c79c9b87ecf02b7d4f4804695607"
+    },
+    {
+      "label": "Restore merged item",
+      "result": {
+        "kind": "move",
+        "message": "Tahtaya alındı.",
+        "to": 0
+      },
+      "balances": {
+        "energy": 92,
+        "xp": 2,
+        "gold": 15,
+        "gems": 27,
+        "cityXp": 0
+      },
+      "readyOrders": [],
+      "save": "588e07691ab186cf689096c1a73bd35b7d48d66669c12cd9f412371d294436ba",
+      "orders": "4b56a87c4287e19f7426cdf78fd24c05c596c79c9b87ecf02b7d4f4804695607"
+    }
+  ]
+}

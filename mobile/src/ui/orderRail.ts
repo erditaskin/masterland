@@ -1,4 +1,5 @@
 import { city, product, type Order, type Save } from "../game/engine";
+import { lateWarmUpStage } from "../game/orders/warmUp";
 import { orderProgress } from "../game/orderProgress";
 
 export { orderItemHighlights } from "../game/orderProgress";
@@ -56,14 +57,17 @@ export function prioritizeOrderProgress(input: Order[], save: Save) {
     (a, b) => Number(b.ready) - Number(a.ready) || b.fulfilled * a.total - a.fulfilled * b.total,
   );
   if (save.orderModelVersion === 1) {
-    const gate = city(save).arc?.cards.find((card) => card.purpose === "gate");
+    const arc = city(save).arc;
+    const gate = arc?.cards.find((card) => card.purpose === "gate");
     const tutorial = save.cityID === "city6" && save.onboarding === "deliver" && !gate
       ? city(save).arc?.cards.find((card) => card.requirements.length === 1 && card.requirements.some((line) => line.item_id === "frostpine-item-1-2" && line.quantity === 1))
       : undefined;
     const featured = ranked.findIndex(({ order }) => order.id === (gate ?? tutorial)?.id);
     if (featured > 0) ranked.unshift(ranked.splice(featured, 1)[0]!);
     if (warmUp) {
-      const front = ranked.reduce((last, { ready }, index) => ready ? index + 1 : last, 0);
+      const late = (arc?.stage ?? 0) >= lateWarmUpStage;
+      const front = ranked.reduce((last, { ready, order }, index) =>
+        ready && (!late || order.xp > 0) ? index + 1 : last, 0);
       ranked.splice(Math.max(front, featured >= 0 ? 1 : 0), 0, ...progress.slice(main.length));
     }
     return ranked;

@@ -4,7 +4,8 @@ import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
 import { Platform } from "react-native";
 import { languageStore } from "../i18n/locale";
-import { localRankingBackend, testModeEnabled } from "../game/testMode";
+import { localRankingBackend, productionRelease, testModeEnabled } from "../game/testMode";
+import { isAppleSandboxRelease } from "../game/appleRelease";
 import { resolveAccountConfig } from "./config";
 import { createSecureSessionStorage } from "./secureStorage";
 import { createAccountClient } from "./sessionClient";
@@ -12,8 +13,8 @@ import { createAccountClient } from "./sessionClient";
 const configuredAccount = resolveAccountConfig(
   {
     enabled: process.env.EXPO_PUBLIC_BACKEND_ENABLED,
-    environment: process.env.EXPO_PUBLIC_BACKEND_ENV,
-    url: process.env.EXPO_PUBLIC_API_URL,
+    environment: isAppleSandboxRelease() ? "test" : process.env.EXPO_PUBLIC_BACKEND_ENV,
+    url: isAppleSandboxRelease() ? "https://api-test.erdapi.com" : process.env.EXPO_PUBLIC_API_URL,
     googleIOSClientID: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
     googleWebClientID: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
     facebookEnabled: process.env.EXPO_PUBLIC_FACEBOOK_LOGIN_ENABLED,
@@ -25,7 +26,8 @@ export const accountConfig = localRankingBackend
   ? { ...configuredAccount, enabled: true, environment: "test" as const, url: "http://localhost:4425", appHeader: null, error: null }
   : configuredAccount;
 export const rankingBackendEnabled = accountConfig.enabled &&
-  (localRankingBackend || process.env.EXPO_PUBLIC_RANKING_ENABLED === "true");
+  (localRankingBackend || process.env.EXPO_PUBLIC_RANKING_ENABLED === "true" ||
+    (productionRelease && accountConfig.environment === "production" && process.env.EXPO_PUBLIC_RANKING_ENABLED !== "false"));
 // Unsigned simulator builds cannot use the app's Keychain entitlement.
 const storage = localRankingBackend ? AsyncStorage : createSecureSessionStorage(SecureStore, Crypto.randomUUID);
 const deviceKey = localRankingBackend ? "masterland.installation.ranking-local" : "masterland.installation.id";

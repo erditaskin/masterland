@@ -98,23 +98,8 @@ export function MaterialPlaque({
 }) {
   const theme = useCityTheme(),
     [x, y, w, h] = rect;
-  const approvedHeading = cityArt[theme.id]!.heading;
   const harborHeading =
     theme.id === "city3" ? standardArtForCity(theme.id)?.heading : undefined;
-  if (!titleSuffixColor && approvedHeading?.label === title)
-    return (
-      <DesignBox rect={rect} style={{ borderRadius: 999, overflow: "hidden" }}>
-        <Image
-          source={approvedHeading.source}
-          resizeMode="stretch"
-          fadeDuration={0}
-          accessible
-          accessibilityRole="header"
-          accessibilityLabel={title}
-          style={{ width: "100%", height: "100%" }}
-        />
-      </DesignBox>
-    );
   return (
     <>
       <DesignImage

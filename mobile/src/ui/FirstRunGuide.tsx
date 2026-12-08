@@ -171,8 +171,8 @@ export function FirstRunGuide({
                         )
                       : powerHint
                         ? tx(
-                            "Güç menüsü için ilk üreticiye basılı tut. Ustalıkla yüksek güçleri 100 enerjinin altında da kullanabilirsin.",
-                            "Hold the first producer to open its power menu. Complete city mastery to use higher modes below 100 energy.",
+                            "Güç menüsü için ilk üreticiye basılı tut. Ustalıkla yüksek güçleri dolum tavanının altında da kullanabilirsin.",
+                            "Hold the first producer to open its power menu. Complete city mastery to use higher modes below your energy refill cap.",
                           )
                         : step && step !== "done"
                           ? frostpineLesson ? frostpineLessons[frostpineLesson] : lessons[step]

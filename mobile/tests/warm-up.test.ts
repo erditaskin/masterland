@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { activateOrderModel, city, cityProducers, fresh, orders, transition, validateSave } from "../src/game/engine";
+import { prioritizeOrderRail } from "../src/ui/orderRail";
 import { planWarmUp, warmUpIntervalMs } from "../src/game/orders/warmUp";
 
 const now = 1_800_000_000_000;
@@ -114,4 +115,44 @@ test("saved rounds keep their city, survive a clock rollback and hide queued car
   assert.ok(orders(away).every((o) => !o.warmUp));
   assert.equal(transition(away, { type: "tick" }, now - 100).state.warmUp?.cards.length, 3);
   assert.equal(transition(away, { type: "tick" }, now + warmUpIntervalMs).state.warmUp?.cards.length, 0);
+});
+
+test("late Şekerpınar warm-up offers one short XP route before expensive orders", () => {
+  const save = activateOrderModel(fresh(now, "city2"), false);
+  const town = city(save);
+  const [a, b] = cityProducers(save);
+  assert.ok(a && b && town.arc);
+  const short = b.products[3]!;
+  const main = {
+    id: "long-order", purpose: "normal" as const, stage: 8,
+    requirements: [{ item_id: a.products.at(-1)!.id, quantity: 3 }],
+    gold: 460, xp: 1000, titles: [],
+  };
+  town.owned = cityProducers(save).map(({ id }) => id);
+  Object.assign(town.arc, { stage: 8, opening: 2, entered: town.owned, cards: [main] });
+  town.orderXp = 10500;
+  save.onboarding = "done";
+  save.discoveries = [short.id];
+  save.stamina = 9;
+  const opened = transition(save, { type: "produce", id: a.id }, now).state;
+  const visible = prioritizeOrderRail(orders(opened), opened);
+  const first = visible[0]!;
+  assert.equal(first.warmUp, true);
+  assert.ok(first.xp > 0 && first.xp < visible[1]!.xp);
+  assert.deepEqual(first.requirements, [{ item_id: short.id, quantity: 1 }]);
+  assert.equal(visible[1]!.id, main.id);
+  assert.equal(opened.warmUp?.cards.length, 1);
+  assert.equal(validateSave(JSON.parse(JSON.stringify(opened))), true);
+
+  const low = { ...save, stamina: 2 };
+  assert.equal(transition(low, { type: "produce", id: a.id }, now).state.warmUp, undefined);
+  town.board[0] = { id: "half-a", item: b.products[2]!.id };
+  town.board[1] = { id: "half-b", item: b.products[2]!.id };
+  const merged = transition(low, { type: "move", from: 0, to: 1 }, now).state;
+  const mergedWarmUp = prioritizeOrderRail(orders(merged), merged)[0]!;
+  assert.equal(mergedWarmUp.warmUp, true);
+  const paid = transition(merged, { type: "deliver", id: mergedWarmUp.id }, now);
+  assert.equal(paid.kind, "reward");
+  assert.equal(paid.state.xp - merged.xp, mergedWarmUp.xp);
+  assert.equal(orders(paid.state)[0]!.id, main.id);
 });

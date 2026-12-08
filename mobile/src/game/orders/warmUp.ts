@@ -2,8 +2,7 @@ import type { Order, Producer, Product, Requirement, Tile } from "../engine";
 import { standardOrderReward } from "./cityArc";
 
 export const warmUpIntervalMs = 600_000;
-const maxEnergy = 6;
-const maxMoves = 6;
+export const lateWarmUpStage = 7;
 
 export interface WarmUpRound {
   cityID: string;
@@ -51,7 +50,9 @@ export function planWarmUp({
   const byItem = new Map<string, Group>();
   for (const group of groups)
     for (const product of group.producer.products) byItem.set(product.id, group);
-  const energyLimit = Math.min(maxEnergy, energy);
+  const late = stage >= lateWarmUpStage;
+  const maxMoves = late ? 24 : 6;
+  const energyLimit = Math.min(late ? 48 : 6, energy);
 
   function cost(group: Group, lines: readonly Requirement[], source?: Source) {
     let carry = 0, merges = 0, moves = 0, pulls = 0;
@@ -113,7 +114,7 @@ export function planWarmUp({
       main.some((order) => effort(order.requirements))) return;
   const reserved = new Set(main.flatMap((order) => order.requirements.map((line) => line.item_id)));
   const known = new Set(discovered);
-  const minTier = Math.max(3, stage - 1);
+  const minTier = Math.max(3, stage - (late ? 4 : 1));
   const candidates: { order: Order; score: number; discovery: boolean; tie: number }[] = [];
   for (const [index, group] of groups.entries()) {
     let best: (typeof candidates)[number] | undefined;
@@ -145,6 +146,6 @@ export function planWarmUp({
   }
   candidates.sort((a, b) => Number(b.discovery) - Number(a.discovery) || a.score - b.score || a.tie - b.tie);
   const cards = candidates.filter((candidate, index) => !candidate.discovery || index === 0)
-    .slice(0, 5).map(({ order }) => order);
+    .slice(0, late ? 1 : 5).map(({ order }) => order);
   return cards.length ? { cityID, openedAt: now, cards } : undefined;
 }

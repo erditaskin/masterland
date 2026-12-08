@@ -25,5 +25,8 @@ module.exports = () => {
       delayAppMeasurementInit: true,
     },
   ]);
+  if (process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL === "local" && process.env.EXPO_PUBLIC_TEST_MODE === "true") {
+    plugins.push("./plugins/with-qa-vitals");
+  }
   return { ...expo, ios: { ...expo.ios, usesAppleSignIn: true }, plugins };
 };

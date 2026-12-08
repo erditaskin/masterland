@@ -33,14 +33,14 @@ test("bonus energy never regenerates; crossing threshold resets refill clock", (
   s.stamina = 125;
   s.energyAt = now - 1e9;
   assert.equal(advance(s, now).stamina, 125);
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 6; i++) {
     s = run(s, { type: "produce", id: "producer1" }).state;
   }
-  assert.equal(s.stamina, 99);
+  assert.equal(s.stamina, 119);
   assert.equal(s.energyAt, now);
-  assert.equal(advance(s, now + 59_999).stamina, 99);
-  assert.equal(advance(s, now + 60_000).stamina, 100);
-  assert.equal(advance(s, now + 99999999).stamina, 100);
+  assert.equal(advance(s, now + 59_999).stamina, 119);
+  assert.equal(advance(s, now + 60_000).stamina, 120);
+  assert.equal(advance(s, now + 99999999).stamina, 120);
 });
 test("old capacity saves preserve wallet energy items and never retroactively reward", () => {
   const s = fresh(now, "city1");
@@ -103,11 +103,11 @@ test("city access charges once at the level and gold threshold; boards and stora
   const there = run(s, { type: "travel", id: "city2" }).state;
   assert.equal(there.gold, 100);
   assert.equal(there.xp, s.xp);
-  assert.equal(there.stamina, 100);
+  assert.equal(there.stamina, 74);
   assert.equal(there.gems, s.gems + 5);
   assert.deepEqual(
     there.rewardQueue?.map(({ id, gems, energy }) => ({ id, gems, energy })),
-    [{ id: "city-visited-city2", gems: 5, energy: 26 }],
+    [{ id: "city-visited-city2", gems: 5, energy: 0 }],
   );
   assert.equal(city(there).board[0], null);
   assert(cityProducers(there).every((p) => p.cityID === "city2"));
@@ -162,10 +162,11 @@ test("locked city orders can be seen without being deliverable; energy countdown
   assert(locked);
   assert.equal(canDeliver(a, locked), false);
   assert(orders(a).some((order) => !missingOrderProducer(a, order)));
+  s.stamina = 120;
   assert.equal(energyCountdown(s, now), "");
   s.stamina = 125;
   assert.equal(energyCountdown(s, now), "");
-  s.stamina = 90;
+  s.stamina = 110;
   assert.equal(energyCountdown(s, now), "10:00");
 });
 test("production builds block test refill and StoreKit credit at domain boundary", () => {

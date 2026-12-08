@@ -1,4 +1,4 @@
-import { accountText, languageStore } from "../i18n/locale";
+import { accountText, contentText, languageStore } from "../i18n/locale";
 import {
   Fragment,
   useCallback,
@@ -17,6 +17,7 @@ import {
   type Result,
 } from "../game/engine";
 import { useStorePurchases } from "../account/StorePurchases";
+import { purchaseFeedback } from "../account/purchaseFeedback";
 import { storeKitTestEnabled } from "../game/testMode";
 import { gameStore } from "../state/store";
 import { PaperCard } from "./PagePrimitives";
@@ -171,12 +172,14 @@ export function Market({
   dispatch,
   onEnergy,
   selectedSKU,
+  initialTab = "gems",
   onSignIn,
 }: {
   save: Save;
   dispatch: (a: Action) => Result | null;
   onEnergy: () => void;
   selectedSKU?: string;
+  initialTab?: "energy" | "gems";
   onSignIn: (sku: string) => void;
 }) {
   const language = useSyncExternalStore(
@@ -185,27 +188,10 @@ export function Market({
   );
   const format = new Intl.NumberFormat(language === "tr" ? "tr-TR" : "en-US");
   const [tab, setTab] = useState<"energy" | "gems">(
-    selectedSKU ? "gems" : "energy",
+    selectedSKU ? "gems" : initialTab,
   );
   const store = useStorePurchases();
-  const messages = {
-    idle: "",
-    waiting: accountText("Apple işlemi bekleniyor…", "Waiting for Apple…"),
-    credited: accountText(
-      "Elmaslar hesabına yüklendi.",
-      "Gems added to your account.",
-    ),
-    cancelled: accountText("Satın alma iptal edildi.", "Purchase cancelled."),
-    unavailable: accountText(
-      "Mağaza şu an kullanılamıyor.",
-      "The store is currently unavailable.",
-    ),
-    deferred: accountText(
-      "Apple onayı bekleniyor.",
-      "Awaiting Apple approval.",
-    ),
-    pending: accountText("Elmas teslimi bekliyor.", "Gem delivery is pending."),
-  };
+  const statusMessage = store ? purchaseFeedback(store.status, store.failure, language) : "";
   const { offer: energy, remaining } = useEnergyOffer(save);
   const gold = exchanges.find(({ id }) => id === "gold500")!;
   return (
@@ -220,17 +206,17 @@ export function Market({
       </DesignText>
       <ActionButton
         designRect={[90, 845, 503, 112]}
-        tone={tab === "energy" ? "primary" : "secondary"}
-        text={accountText("Enerji al", "Get energy")}
-        testID="market-energy"
-        onPress={() => setTab("energy")}
-      />
-      <ActionButton
-        designRect={[613, 845, 503, 112]}
         tone={tab === "gems" ? "primary" : "secondary"}
         text={accountText("Elmas al", "Get gems")}
         testID="market-gems"
         onPress={() => setTab("gems")}
+      />
+      <ActionButton
+        designRect={[613, 845, 503, 112]}
+        tone={tab === "energy" ? "primary" : "secondary"}
+        text={accountText("Enerji ve altın", "Energy and gold")}
+        testID="market-energy"
+        onPress={() => setTab("energy")}
       />
       {tab === "energy" ? (
         <>
@@ -329,10 +315,8 @@ export function Market({
               </Fragment>
             );
           })}
-          <DesignText rect={[114, 1925, 990, 100]} size={38} align="center">
-            {store && messages[store.status]
-              ? messages[store.status]
-              : !store?.prices.size
+          <DesignText rect={[114, 1915, 990, 120]} size={36} align="center" testID="market-purchase-status">
+            {statusMessage || (!store?.prices.size
                 ? accountText(
                     "Elmas paketleri yakında.",
                     "Gem packs coming soon.",
@@ -347,15 +331,12 @@ export function Market({
                         "İlerlemen eşitleniyor…",
                         "Syncing your progress…",
                       )
-                    : ""}
+                    : "")}
           </DesignText>
           {store?.status === "pending" && (
             <ActionButton
               designRect={[140, 2040, 926, 124]}
-              text={accountText(
-                "Bekleyen işlemleri kontrol et",
-                "Check pending purchases",
-              )}
+              text={contentText("gem_purchase_check_pending", language)}
               onPress={() => {
                 void store.recover();
               }}

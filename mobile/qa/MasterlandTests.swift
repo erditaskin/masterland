@@ -1033,6 +1033,7 @@ final class MasterlandTests:XCTestCase {
 
     func testMilestoneMarketExchangesAndAchievement() {
         milestone();app.buttons["tab-market"].tap()
+        app.buttons["market-energy"].tap()
         app.buttons["exchange-energy25"].tap();energy("115");XCTAssertTrue(app.buttons["gems"].label.contains("7"))
         app.buttons["exchange-gold500"].tap();XCTAssertTrue(app.buttons["gold"].label.contains("8.500"));XCTAssertTrue(app.buttons["gems"].label.contains("2"))
         XCTAssertFalse(app.buttons["exchange-energy100"].exists)
@@ -1192,6 +1193,11 @@ final class MasterlandPresentationTests:XCTestCase {
         app.open(URL(string: "masterland://presentation-review/market")!)
         let energy = app.buttons["exchange-energy25"]
         let gold = app.buttons["exchange-gold500"]
+        let exchanges = app.buttons["market-energy"]
+        XCTAssertTrue(exchanges.waitForExistence(timeout: 20))
+        XCTAssertFalse(energy.exists)
+        XCTAssertLessThan(app.buttons["market-gems"].frame.midX, exchanges.frame.midX)
+        exchanges.tap()
         XCTAssertTrue(energy.waitForExistence(timeout: 20))
         XCTAssertTrue(gold.exists)
         let labels = ["5 elmasla satın al", "Buy for 5 gems"]
@@ -1217,6 +1223,7 @@ final class MasterlandPresentationTests:XCTestCase {
         XCTAssertTrue(app.buttons["stamina"].label.contains("74"))
         capture("city1-all-producers-owned-after-produce")
         app.buttons["tab-market"].tap()
+        app.buttons["market-energy"].tap()
         XCTAssertTrue(app.buttons["exchange-energy25"].waitForExistence(timeout:5))
         app.buttons["exchange-energy25"].tap()
         XCTAssertTrue(app.buttons["stamina"].label.contains("99"))
@@ -1612,6 +1619,7 @@ final class MasterlandPresentationTests:XCTestCase {
             let profile = app.buttons["profile-menu"]
             XCTAssertTrue(profile.waitForExistence(timeout:15))
             app.buttons["tab-market"].tap()
+            app.buttons["market-energy"].tap()
             XCTAssertTrue(app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH %@", "exchange-")).firstMatch.waitForExistence(timeout:5))
             capture(view + "-shared-market")
             app.buttons["tab-board"].tap()
@@ -2679,5 +2687,222 @@ final class ProductionRewardAcceptance: XCTestCase {
         proof.name = "verified-boost-and-separate-energy-allowances"
         proof.lifetime = .keepAlways
         add(proof)
+    }
+}
+
+final class MasterlandRevealCaptureTests: XCTestCase {
+    private let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland.reveal")
+    private var english = false
+
+    private func open(_ scene: String) {
+        continueAfterFailure = false
+        app.launchArguments = ["-AppleLanguages", english ? "(en)" : "(tr)", "-AppleLocale", english ? "en_US" : "tr_TR"]
+        app.launch()
+        let language = english ? "?lang=en" : ""
+        app.open(URL(string: "masterland-reveal://presentation-review/reveal-\(scene)\(language)")!)
+        XCTAssertTrue(app.buttons["cell-46"].waitForExistence(timeout: 20))
+        Thread.sleep(forTimeInterval: 1.1)
+        print("REVEAL_READY_\(scene) \(Date().timeIntervalSince1970)")
+    }
+
+    private func cell(_ index: Int) -> XCUIElement {
+        app.buttons["cell-\(index)"]
+    }
+
+    func testCaptureCreate() {
+        open("create")
+        let first = app.buttons["frostpine-producer-1"]
+        let second = app.buttons["frostpine-producer-2"]
+        let third = app.buttons["frostpine-producer-3"]
+        XCTAssertTrue(first.isHittable && second.isHittable && third.isHittable)
+        first.tap()
+        first.tap()
+        second.tap()
+        third.press(forDuration: 0.60)
+        let doublePower = app.buttons["power-2"]
+        XCTAssertTrue(doublePower.waitForExistence(timeout: 3))
+        print("REVEAL_CREATE_POWER_FRAME \(doublePower.frame)")
+        doublePower.tap()
+        third.tap()
+        third.tap()
+        Thread.sleep(forTimeInterval: 1.0)
+        let names = english ? ["Snowball", "Spice Mix", "Candy Cane Bundle"] : ["Kar topu", "Baharat karışımı", "Baston şeker demeti"]
+        for (name, count) in zip(names, [2, 1, 2]) {
+            let matches = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "cell-", name))
+            XCTAssertEqual(matches.count, count)
+            print("REVEAL_CREATE_PRODUCTS \(name) \(matches.allElementsBoundByIndex.map(\.frame))")
+        }
+    }
+
+    func testCaptureMerge() {
+        open("merge")
+        for (from, to) in [(19, 21), (31, 33)] {
+            let source = cell(from), target = cell(to)
+            let original = target.label
+            XCTAssertEqual(source.label, original)
+            source.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.50))
+                .press(forDuration: 0.08, thenDragTo: target.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.50)),
+                       withVelocity: XCUIGestureVelocity(rawValue: 120), thenHoldForDuration: 0.12)
+            XCTAssertNotEqual(target.label, original)
+        }
+        Thread.sleep(forTimeInterval: 1.2)
+    }
+
+    func testCaptureOrders() {
+        open("orders")
+        for index in 0..<2 {
+            let order = app.buttons["order-reveal-order-\(index)"]
+            XCTAssertTrue(order.isHittable)
+            order.tap()
+            XCTAssertTrue(order.waitForNonExistence(timeout: 4))
+            Thread.sleep(forTimeInterval: 0.55)
+        }
+        Thread.sleep(forTimeInterval: 1.2)
+    }
+
+    func testCaptureExplore() {
+        open("explore")
+        func captureTap(_ button: XCUIElement, _ name: String) {
+            XCTAssertTrue(button.isHittable)
+            print("REVEAL_EXPLORE_TAP \(name) \(button.frame) \(Date().timeIntervalSince1970)")
+            button.tap()
+        }
+        let empty = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@", "cell-", english ? "Empty cell" : "Boş hücre"))
+        let before = empty.count
+        captureTap(app.buttons["producer10"], "produce")
+        XCTAssertEqual(empty.count, before - 1)
+        Thread.sleep(forTimeInterval: 0.8)
+        captureTap(app.buttons["tab-town"], "town")
+        let cities = app.buttons["tab-cities"]
+        XCTAssertTrue(cities.waitForExistence(timeout: 8))
+        print("REVEAL_TOWN \(Date().timeIntervalSince1970)")
+        Thread.sleep(forTimeInterval: 0.65)
+        captureTap(cities, "cities")
+        let atlas = app.buttons["open-world-atlas"]
+        XCTAssertTrue(atlas.waitForExistence(timeout: 8))
+        captureTap(atlas, "atlas")
+        let zoom = app.buttons["atlas-zoom-in"]
+        XCTAssertTrue(zoom.waitForExistence(timeout: 10))
+        let map = app.descendants(matching: .any)["atlas-map"].firstMatch
+        XCTAssertTrue(map.exists)
+        print("REVEAL_ATLAS \(Date().timeIntervalSince1970)")
+        func pan(_ x: CGFloat, _ y: CGFloat, _ dx: CGFloat, _ dy: CGFloat) {
+            let source = map.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
+            let target = map.coordinate(withNormalizedOffset: CGVector(dx: x + dx, dy: y + dy))
+            source.press(forDuration: 0.04, thenDragTo: target,
+                         withVelocity: XCUIGestureVelocity(rawValue: 450), thenHoldForDuration: 0.22)
+        }
+        pan(0.78, 0.56, -0.40, 0)
+        pan(0.23, 0.56, 0.40, 0)
+        zoom.tap()
+        let sugar = app.buttons["atlas-city-city2"]
+        XCTAssertTrue(sugar.exists)
+        XCTAssertEqual(sugar.label, english ? "Baker’s Market" : "Şekerpınar")
+        for _ in 0..<3 {
+            let frame = map.frame
+            let marker = sugar.frame
+            let dx = (frame.midX - marker.midX) / frame.width
+            let dy = (frame.midY - marker.midY) / frame.height
+            if max(abs(dx), abs(dy)) < 0.07 { break }
+            pan(dx < 0 ? 0.78 : 0.22, dy < 0 ? 0.78 : 0.22,
+                max(-0.52, min(0.52, dx)), max(-0.52, min(0.52, dy)))
+        }
+        zoom.tap()
+        zoom.tap()
+        let scale = app.staticTexts["atlas-zoom-level"]
+        XCTAssertTrue(scale.waitForExistence(timeout: 5))
+        XCTAssertEqual(scale.label, "4×")
+        XCTAssertTrue(sugar.isHittable)
+        XCTAssertLessThan(abs(sugar.frame.midX - map.frame.midX), map.frame.width * 0.33)
+        print("REVEAL_FOUR_X \(Date().timeIntervalSince1970)")
+        Thread.sleep(forTimeInterval: 1.3)
+    }
+
+    func testCaptureCreateEnglish() { english = true; testCaptureCreate() }
+    func testCaptureMergeEnglish() { english = true; testCaptureMerge() }
+    func testCaptureOrdersEnglish() { english = true; testCaptureOrders() }
+    func testCaptureExploreEnglish() { english = true; testCaptureExplore() }
+}
+
+final class BoardRenderingReleaseTests: XCTestCase {
+    private let app = XCUIApplication(bundleIdentifier: "com.erditaskin.masterland")
+
+    private func checkCity(
+        route: String, title: String, producer: String, produced: String,
+        upgraded: String, highlightID: String, presetPair: (Int, Int)? = nil,
+        initialInvitations: Int = 0
+    ) throws {
+        continueAfterFailure = false
+        app.open(try XCTUnwrap(URL(string: route)))
+        let producerButton = app.buttons[producer]
+        XCTAssertTrue(producerButton.waitForExistence(timeout: 30), title)
+        XCTAssertTrue(app.staticTexts[title].exists)
+        if initialInvitations > 0 {
+            producerButton.tap()
+            let dismiss = app.buttons["dismissReward"]
+            for _ in 0..<initialInvitations {
+                XCTAssertTrue(dismiss.waitForExistence(timeout: 5), title)
+                dismiss.tap()
+            }
+            XCTAssertFalse(dismiss.exists)
+        }
+        let energy = app.buttons["stamina"]
+        let initialEnergy = try XCTUnwrap(Int(energy.label))
+        let highlight = app.descendants(matching: .any).matching(identifier: highlightID).firstMatch
+        XCTAssertTrue(highlight.waitForExistence(timeout: 5), title)
+        let cells = (0..<48).map { app.buttons["cell-\($0)"] }
+        let initialFrame = cells[0].frame
+        let initialProduced = cells.filter { $0.exists && $0.label == produced }.count
+
+        for _ in 0..<6 { producerButton.tap() }
+        XCTAssertEqual(Int(energy.label), initialEnergy - 6, title)
+        XCTAssertEqual(cells.filter { $0.exists && $0.label == produced }.count, initialProduced + 6, title)
+        XCTAssertTrue(highlight.exists, title)
+        XCTAssertEqual(cells[0].frame, initialFrame)
+        let pair: (XCUIElement, XCUIElement)
+        if let presetPair {
+            pair = (cells[presetPair.0], cells[presetPair.1])
+        } else {
+            let matches = cells.filter { $0.exists && $0.label == produced }
+            XCTAssertGreaterThanOrEqual(matches.count, 2)
+            pair = (matches[0], matches[1])
+        }
+
+        XCTAssertEqual(pair.0.label, pair.1.label)
+        pair.0.press(forDuration: 0.1, thenDragTo: pair.1)
+        XCTAssertEqual(pair.0.label, "Boş hücre", title)
+        XCTAssertEqual(pair.1.label, upgraded, title)
+        XCTAssertEqual(Int(energy.label), initialEnergy - 6, title)
+        if presetPair != nil { XCTAssertFalse(highlight.exists, title) }
+        else { XCTAssertTrue(highlight.exists, title) }
+
+        let evidence = XCTAttachment(screenshot: app.screenshot())
+        evidence.name = title + " Release tahta"
+        evidence.lifetime = .keepAlways
+        add(evidence)
+    }
+
+    func testKarbasanProductionMergeAndOrderHighlight() throws {
+        try checkCity(
+            route: "masterland-reveal://presentation-review/reveal-create",
+            title: "Karbasan", producer: "frostpine-producer-1", produced: "Kar topu",
+            upgraded: "Kardan adam gövdesi", highlightID: "partial-order-cell-2"
+        )
+    }
+
+    func testYelepinarProductionMergeAndOrderHighlight() throws {
+        try checkCity(
+            route: "masterland-manespring://presentation-review/manespring",
+            title: "Yelepınar", producer: "city17-producer-1", produced: "Bakım bezi",
+            upgraded: "Hayvan fırçası", highlightID: "ready-order-cell-0", presetPair: (0, 6), initialInvitations: 2
+        )
+    }
+
+    func testYildizkapiProductionMergeAndOrderHighlight() throws {
+        try checkCity(
+            route: "masterland-stargate://presentation-review/stargate",
+            title: "Yıldızkapı", producer: "city7-producer-1", produced: "Şifalı filiz",
+            upgraded: "Öz kesesi", highlightID: "partial-order-cell-1", presetPair: (1, 7)
+        )
     }
 }

@@ -13,6 +13,7 @@ import { Label } from "./Controls";
 
 export function AccountPanel({
   accountDeleted,
+  purchaseSignIn,
   onClose,
   save,
   dispatch,
@@ -21,6 +22,7 @@ export function AccountPanel({
   onEditRankingProfile,
 }: {
   accountDeleted?: boolean;
+  purchaseSignIn?: boolean;
   onClose: () => void;
   save: Save;
   dispatch: (action: Action) => Result | null;
@@ -106,6 +108,7 @@ export function AccountPanel({
         languageError,
         blocked: account.busy || deleting || signingOut,
         accountDeleted,
+        purchaseSignIn,
         accountBusy: account.busy || deleting || signingOut,
         cloudSaved: sync.ownerID === account.user?.id && sync.phase === "synced",
         signOutError,

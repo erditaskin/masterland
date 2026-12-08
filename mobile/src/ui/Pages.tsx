@@ -1,4 +1,6 @@
-import { accountAvailability, rankingBackendEnabled } from "../account/client";
+import { accountAvailability, accountConfig, rankingBackendEnabled } from "../account/client";
+import { accountStore } from "../account/auth";
+import { fetchCloudSave } from "../account/cloudRepository";
 import { CityThemeProvider } from "./CityThemeProvider";
 import { Alert, View } from "react-native";
 import { CurrentCityPage } from "./CurrentCityPage";
@@ -17,7 +19,7 @@ import { EnergyAdPanel } from "./EnergyAdPanel";
 import { AccountPanel } from "./AccountPanel";
 import { OrderGuide } from "./OrderGuide";
 import { Market } from "./Market";
-import { memo, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Label } from "./Controls";
 import { HowToPlay } from "./PlayGuide";
 import {
@@ -35,6 +37,7 @@ import {
 import { AchievementDetails } from "./Achievements";
 import { ProducerDetails } from "./ProducerDetails";
 import { CityAchievementsList, CityMap } from "./CityMap";
+import { WorldAtlas } from "./WorldAtlas";
 export type Page = {
   kind:
     | "ranking"
@@ -62,6 +65,7 @@ export type Page = {
   cityID?: string;
   accountDeleted?: boolean;
   purchaseSKU?: string;
+  marketTab?: "energy" | "gems";
 };
 const titles = {
   ranking: ["Sıralama", "Leaderboard"],
@@ -94,6 +98,7 @@ export const Pages = memo(function Pages({
   reduced,
   onInteract,
   presentationView,
+  captureHeight,
   onBoard,
 }: {
   language: string;
@@ -108,12 +113,15 @@ export const Pages = memo(function Pages({
   onInteract: () => void;
   onBoard: () => void;
   presentationView?: string | null;
+  captureHeight?: number;
 }) {
   const routeOffset = useRef(0);
   const cityView = useRef({ cityID: save.cityID, achievements: false });
   const [accountEditing, setAccountEditing] = useState(false);
   const [bodyHeight, setBodyHeight] = useState(0);
   const [cityHeading, setCityHeading] = useState<string | null>(null);
+  const [atlasOpen, setAtlasOpen] = useState(false);
+  const showAtlas = atlasOpen || page.kind === "cities" && page.id === "atlas";
   const w = width - 16,
     c = city(save),
     p = producers[page.index ?? 0]!;
@@ -127,6 +135,12 @@ export const Pages = memo(function Pages({
   const erdapiSaveAvailable = useSyncExternalStore(accountAvailability.subscribe, accountAvailability.get);
   const isAchievements = page.kind === "achievements" ||
     (page.kind === "cities" && (cityHeading !== null || presentationView === "achievements"));
+  const accountOwner = useSyncExternalStore(accountStore.subscribe, () => accountStore.get().user?.id);
+  useEffect(() => {
+    if (isAchievements && !presentationView && accountOwner && accountConfig.appHeader && accountAvailability.get() === null) {
+      void fetchCloudSave(accountOwner).catch(() => {});
+    }
+  }, [isAchievements, presentationView, accountOwner]);
   const achievementSuffixColor = erdapiSaveAvailable === null ? "#ffffff" :
     erdapiSaveAvailable ? "#b7dda8" : "#efaaa5";
   if (page.kind === "season")
@@ -223,6 +237,7 @@ export const Pages = memo(function Pages({
       {page.kind === "cities" && (
         <View testID="city-list-area" collapsable={false}>
           <CityMap
+            onOpenAtlas={() => setAtlasOpen(true)}
             width={w - 32}
             save={save}
             height={Math.max(1, bodyHeight)}
@@ -252,6 +267,10 @@ export const Pages = memo(function Pages({
             onInteract={onInteract}
             reduced={reduced}
           />
+          {showAtlas && <WorldAtlas language={language === "en" ? "en" : "tr"} onClose={() => {
+            setAtlasOpen(false);
+            if (page.id === "atlas") open({ kind: "cities" });
+          }} captureHeight={captureHeight} />}
         </View>
       )}
       {page.kind === "achievements" && (
@@ -279,6 +298,7 @@ export const Pages = memo(function Pages({
       {page.kind === "profile" && (
         <AccountPanel
           accountDeleted={page.accountDeleted}
+          purchaseSignIn={!!page.purchaseSKU}
           onClose={close}
           onEditRankingProfile={rankingBackendEnabled ? () => setAccountEditing(true) : undefined}
           save={save}
@@ -346,6 +366,7 @@ export const Pages = memo(function Pages({
           dispatch={dispatch}
           onEnergy={() => open({ kind: "energy" })}
           selectedSKU={page.purchaseSKU}
+          initialTab={page.marketTab}
           onSignIn={(purchaseSKU) => open({ kind: "profile", purchaseSKU })}
         />
       )}

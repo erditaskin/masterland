@@ -2,6 +2,208 @@
   "version": 31,
   "locales": {
     "tr": {
+      "city9_name_tr": "Saklıkoy",
+      "city9-cartographer_name_tr": "Haritacı",
+      "city9-captain_name_tr": "Korsan Kaptanı",
+      "city9-combo_name_tr": "Koy Efsanesi",
+      "city9-producer-1_name_tr": "Harita Tezgâhı",
+      "city9-item-1-1_name_tr": "Katranlı harita parçası",
+      "city9-item-1-2_name_tr": "Rulo kıyı krokisi",
+      "city9-item-1-3_name_tr": "Kızıl işaretli ada haritası",
+      "city9-item-1-4_name_tr": "Turkuaz rotalı deniz haritası",
+      "city9-item-1-5_name_tr": "Kaptanın rota haritası",
+      "city9-item-1-6_name_tr": "Pirinç ciltli koy atlası",
+      "city9-item-1-7_name_tr": "Döner ada haritası",
+      "city9-item-1-8_name_tr": "Efsanevi define haritası",
+      "city9-producer-2_name_tr": "Korsan Bayrak Atölyesi",
+      "city9-item-2-1_name_tr": "Siyah bayrak kumaşı",
+      "city9-item-2-2_name_tr": "Kızıl flama",
+      "city9-item-2-3_name_tr": "Çizgili bordalama bayrağı",
+      "city9-item-2-4_name_tr": "Kurukafa bayrağı",
+      "city9-item-2-5_name_tr": "Çapraz pala sancağı",
+      "city9-item-2-6_name_tr": "Turkuaz korsan sancağı",
+      "city9-item-2-7_name_tr": "Kraken sancağı",
+      "city9-item-2-8_name_tr": "Altın filo sancağı",
+      "city9-producer-3_name_tr": "Hazine Zulası",
+      "city9-item-3-1_name_tr": "Bakır doblon",
+      "city9-item-3-2_name_tr": "Gümüş doblonlar",
+      "city9-item-3-3_name_tr": "Sikke kesesi",
+      "city9-item-3-4_name_tr": "Yeşimli altın kupa",
+      "city9-item-3-5_name_tr": "Zincirli hazine kutusu",
+      "city9-item-3-6_name_tr": "Turkuaz kaptan sandığı",
+      "city9-item-3-7_name_tr": "Mücevher dolu sandık",
+      "city9-item-3-8_name_tr": "Efsanevi deniz hazinesi",
+      "city9-producer-4_name_tr": "Kaptan Tezgâhı",
+      "city9-item-4-1_name_tr": "Demir korsan kancası",
+      "city9-item-4-2_name_tr": "Pirinç dürbün",
+      "city9-item-4-3_name_tr": "Kızıl korsan şapkası",
+      "city9-item-4-4_name_tr": "Zümrüt kabzalı pala",
+      "city9-item-4-5_name_tr": "Çapraz korsan palaları",
+      "city9-item-4-6_name_tr": "Tüylü kaptan şapkası",
+      "city9-item-4-7_name_tr": "Kaptan teçhizatı",
+      "city9-item-4-8_name_tr": "Amiral korsan kıyafeti",
+      "city9-producer-5_name_tr": "Korsan Hatıraları",
+      "city9-item-5-1_name_tr": "Yırtık korsan portresi",
+      "city9-item-5-2_name_tr": "Eski aranıyor ilanı",
+      "city9-item-5-3_name_tr": "Kırmızı damgalı aranıyor ilanı",
+      "city9-item-5-4_name_tr": "Mühürlü ilan destesi",
+      "city9-item-5-5_name_tr": "Korsan arşiv dosyası",
+      "city9-item-5-6_name_tr": "Aranıyor ilan panosu",
+      "city9-item-5-7_name_tr": "Çerçeveli kaptan ilanı",
+      "city9-item-5-8_name_tr": "Korsan portre arşivi",
+      "city8_name_tr": "Yeraltı",
+      "city8-scribe_name_tr": "Büyü Yazmanı",
+      "city8-mage_name_tr": "Yeraltı Büyücüsü",
+      "city8-combo_name_tr": "Mahzen Bilgesi",
+      "city8-producer-1_name_tr": "Büyü Kitaplığı",
+      "city8-item-1-1_name_tr": "Yeşil boş büyü kitabı",
+      "city8-item-1-2_name_tr": "Turkuaz acemi büyü kitabı",
+      "city8-item-1-3_name_tr": "Mavi yıldızlı çırak kitabı",
+      "city8-item-1-4_name_tr": "Altın güneşli kalfa kitabı",
+      "city8-item-1-5_name_tr": "Kehribar mühürlü uzman kitabı",
+      "city8-item-1-6_name_tr": "Ametist usta kitabı",
+      "city8-item-1-7_name_tr": "Mor hilalli büyük usta kitabı",
+      "city8-item-1-8_name_tr": "Kızıl yakut büyü külliyatı",
+      "city8-producer-2_name_tr": "Asa Tezgâhı",
+      "city8-item-2-1_name_tr": "Çatallı asa dalı",
+      "city8-item-2-2_name_tr": "Bakır sargılı çubuk",
+      "city8-item-2-3_name_tr": "Gök yıldızı asası",
+      "city8-item-2-4_name_tr": "Kor kristali asası",
+      "city8-item-2-5_name_tr": "Yıldırım çatalı",
+      "city8-item-2-6_name_tr": "Mor hilal asası",
+      "city8-item-2-7_name_tr": "Kızıl taç asası",
+      "city8-producer-3_name_tr": "Büyü Malzemeleri Kristali",
+      "city8-item-3-1_name_tr": "Siyah inci",
+      "city8-item-3-2_name_tr": "Kan yosunu",
+      "city8-item-3-3_name_tr": "Sarımsak",
+      "city8-item-3-4_name_tr": "Ginseng",
+      "city8-item-3-5_name_tr": "Adamotu kökü",
+      "city8-item-3-6_name_tr": "İtüzümü",
+      "city8-item-3-7_name_tr": "Örümcek ipeği",
+      "city8-item-3-8_name_tr": "Kükürtlü kül",
+      "city8-producer-4_name_tr": "Yazı ve Parşömen Atölyesi",
+      "city8-item-4-1_name_tr": "Boş yazı yaprağı",
+      "city8-item-4-2_name_tr": "Mürekkepli yazı yaprağı",
+      "city8-item-4-3_name_tr": "Gölge mührü sayfası",
+      "city8-item-4-4_name_tr": "Ateş topu tomarı",
+      "city8-item-4-5_name_tr": "Yıldırım tomarı",
+      "city8-item-4-6_name_tr": "Bıçak ruhu tomarı",
+      "city8-item-4-7_name_tr": "Kor yağmuru tomarı",
+      "city8-item-4-8_name_tr": "Kızıl geçit tomarı",
+      "city8-producer-5_name_tr": "Nekromansi Ocağı",
+      "city8-item-5-1_name_tr": "Gölge kıvılcımı",
+      "city8-item-5-2_name_tr": "Hayalet burgacı",
+      "city8-item-5-3_name_tr": "Zehir sarmalı",
+      "city8-item-5-4_name_tr": "Kor ateş topu",
+      "city8-item-5-5_name_tr": "Çatallı yıldırım",
+      "city8-item-5-6_name_tr": "Dönen bıçak ruhu",
+      "city8-item-5-7_name_tr": "Kor yağmuru",
+      "city8-item-5-8_name_tr": "Kızıl ruh girdabı",
+      "gem_purchase_notice_success_tr": "Satın alma başarılı",
+      "gem_purchase_notice_cancelled_tr": "Satın alma iptal edildi",
+      "gem_purchase_notice_failed_tr": "Satın alma tamamlanamadı",
+      "gem_purchase_notice_close_tr": "Tamam",
+      "gem_purchase_notice_gems_added_tr": "Elmaslar hesabına eklendi.",
+      "gem_purchase_waiting_tr": "Apple işlemi bekleniyor…",
+      "gem_purchase_credited_tr": "Satın alma başarılı. Elmaslar hesabına eklendi.",
+      "gem_purchase_cancelled_tr": "Satın alma iptal edildi.",
+      "gem_purchase_unavailable_tr": "Mağaza şu an kullanılamıyor.",
+      "gem_purchase_pending_tr": "Elmas teslimi bekliyor. Durumu aşağıdan kontrol edebilirsin.",
+      "gem_purchase_deferred_tr": "Apple onayı bekleniyor.",
+      "gem_purchase_failure_connection_tr": "Bağlantı hatası nedeniyle satın alma tamamlanamadı.",
+      "gem_purchase_failure_product_tr": "Bu elmas paketi şu anda satın alınamıyor.",
+      "gem_purchase_failure_store_tr": "Satın alma tamamlanamadı. Lütfen daha sonra tekrar dene.",
+      "gem_purchase_progress_title_tr": "Satın alma işlemi sürüyor",
+      "gem_purchase_progress_detail_tr": "Apple işlemi tamamlanınca devam edebilirsin.",
+      "gem_purchase_check_pending_tr": "Bekleyen işlemleri kontrol et",
+      "city7_name_tr": "Yıldızkapı",
+      "city7-herbalist_name_tr": "Aktar",
+      "city7-alchemist_name_tr": "Simyacı",
+      "city7-combo_name_tr": "Yıldız Simyacısı",
+      "city7-producer-1_name_tr": "Şifalı Bitki Bahçesi",
+      "city7-item-1-1_name_tr": "Şifalı filiz",
+      "city7-item-1-2_name_tr": "Şifalı yaprak",
+      "city7-item-1-3_name_tr": "Bitki demeti",
+      "city7-item-1-4_name_tr": "Kurutulmuş bitki",
+      "city7-item-1-5_name_tr": "Bitki kesesi",
+      "city7-item-1-6_name_tr": "Şifalı bitki sepeti",
+      "city7-item-1-7_name_tr": "Aktar seçkisi",
+      "city7-producer-2_name_tr": "Havan Tezgâhı",
+      "city7-item-2-1_name_tr": "Kuru tohum",
+      "city7-item-2-2_name_tr": "Tohum karışımı",
+      "city7-item-2-3_name_tr": "Öğütülmüş bitki",
+      "city7-item-2-4_name_tr": "Bitki tozu",
+      "city7-item-2-5_name_tr": "Öz kesesi",
+      "city7-item-2-6_name_tr": "Aktar karışımı",
+      "city7-item-2-7_name_tr": "Usta öz seçkisi",
+      "city7-producer-3_name_tr": "İksir Kazanı",
+      "city7-item-3-1_name_tr": "Hafif şifa iksiri",
+      "city7-item-3-2_name_tr": "Şifa iksiri",
+      "city7-item-3-3_name_tr": "Güçlü şifa iksiri",
+      "city7-item-3-4_name_tr": "Hafif panzehir",
+      "city7-item-3-5_name_tr": "Panzehir",
+      "city7-item-3-6_name_tr": "Güçlü panzehir",
+      "city7-item-3-7_name_tr": "Tazelenme iksiri",
+      "city7-item-3-8_name_tr": "Güçlü tazelenme iksiri",
+      "city7-producer-4_name_tr": "Damıtma Düzeneği",
+      "city7-item-4-1_name_tr": "Çeviklik iksiri",
+      "city7-item-4-2_name_tr": "Güçlü çeviklik iksiri",
+      "city7-item-4-3_name_tr": "Güç iksiri",
+      "city7-item-4-4_name_tr": "Üstün güç iksiri",
+      "city7-item-4-5_name_tr": "Gece görüşü iksiri",
+      "city7-item-4-6_name_tr": "Görünmezlik iksiri",
+      "city7-item-4-7_name_tr": "Damıtılmış iksir seçkisi",
+      "city7-producer-5_name_tr": "Simya Masası",
+      "city7-item-5-1_name_tr": "Simya tuzu",
+      "city7-item-5-2_name_tr": "Simya tozu",
+      "city7-item-5-3_name_tr": "Tepkime karışımı",
+      "city7-item-5-4_name_tr": "Simya bileşiği",
+      "city7-item-5-5_name_tr": "İşlenmiş bileşik",
+      "city7-item-5-6_name_tr": "Simyacı seti",
+      "city7-item-5-7_name_tr": "Usta simya sandığı",
+      "city17_name_tr": "Yelepınar",
+      "city17-tamer_name_tr": "Binek Terbiyecisi",
+      "city17-keeper_name_tr": "Ahır Ustası",
+      "city17-combo_name_tr": "Yelepınar Binicisi",
+      "city17-producer-1_name_tr": "Bakım Kulübesi",
+      "city17-item-1-1_name_tr": "Bakım bezi",
+      "city17-item-1-2_name_tr": "Hayvan fırçası",
+      "city17-item-1-3_name_tr": "Tarak",
+      "city17-item-1-4_name_tr": "Tımar çantası",
+      "city17-item-1-5_name_tr": "Bakım sepeti",
+      "city17-item-1-6_name_tr": "Bakım sandığı",
+      "city17-item-1-7_name_tr": "Usta bakım takımı",
+      "city17-producer-2_name_tr": "Eğitim Alanı",
+      "city17-item-2-1_name_tr": "Eğitim düdüğü",
+      "city17-item-2-2_name_tr": "Hedef çubuğu",
+      "city17-item-2-3_name_tr": "Eğitim halkası",
+      "city17-item-2-4_name_tr": "Engel çubuğu",
+      "city17-item-2-5_name_tr": "Küçük engel",
+      "city17-item-2-6_name_tr": "Eğitim parkuru",
+      "city17-item-2-7_name_tr": "Usta eğitim parkuru",
+      "city17-producer-3_name_tr": "Binek Padoku",
+      "city17-item-3-1_name_tr": "Lama",
+      "city17-item-3-2_name_tr": "Çöl Ostardı",
+      "city17-item-3-3_name_tr": "Yaban Ostardı",
+      "city17-item-3-4_name_tr": "Karabasan",
+      "city17-item-3-5_name_tr": "Tekboynuz",
+      "city17-producer-4_name_tr": "Eyer Atölyesi",
+      "city17-item-4-1_name_tr": "Deri kayış",
+      "city17-item-4-2_name_tr": "Toka",
+      "city17-item-4-3_name_tr": "Yular",
+      "city17-item-4-4_name_tr": "Dizgin",
+      "city17-item-4-5_name_tr": "Eyer örtüsü",
+      "city17-item-4-6_name_tr": "Eyer",
+      "city17-item-4-7_name_tr": "İşlemeli eyer",
+      "city17-item-4-8_name_tr": "Binek donanım takımı",
+      "city17-producer-5_name_tr": "Yem Ambarı",
+      "city17-item-5-1_name_tr": "Yulaf tanesi",
+      "city17-item-5-2_name_tr": "Yulaf demeti",
+      "city17-item-5-3_name_tr": "Kuru ot",
+      "city17-item-5-4_name_tr": "Ot balyası",
+      "city17-item-5-5_name_tr": "Yem kesesi",
+      "city17-item-5-6_name_tr": "Yem sepeti",
+      "city17-item-5-7_name_tr": "Ahır yem sandığı",
       "frostpine-decorator_name_tr": "Kış Süslemecisi",
       "frostpine-maker_name_tr": "Noel Ustası",
       "frostpine-winter-artisan_name_tr": "Kış Zanaatkârı",
@@ -546,6 +748,34 @@
       "status": "Onaylı",
       "unlock_level": 33,
       "unlock_level_status": "Oyun eşiği"
+    },
+    {"id":"city17","order":7,"name_key":"city17_name_tr","theme":"Binekler ve hayvan terbiyeciliği","status":"Yerel test","unlock_level":51,"unlock_level_status":"Yerel test","profession_ids":["city17-tamer","city17-keeper"]},
+    {"id": "city7", "order": 8, "name_key": "city7_name_tr", "theme": "Simya, iksirler ve şifalı bitkiler", "status": "Yerel test", "unlock_level": 60, "unlock_level_status": "Yerel test", "profession_ids": ["city7-herbalist", "city7-alchemist"]},
+    {
+      "id": "city8",
+      "order": 9,
+      "name_key": "city8_name_tr",
+      "theme": "Yeraltı büyücülüğü, yazmanlık ve nekromansi",
+      "status": "Yerel test",
+      "unlock_level": 69,
+      "unlock_level_status": "Yerel test",
+      "profession_ids": [
+        "city8-scribe",
+        "city8-mage"
+      ]
+    },
+    {
+      "id": "city9",
+      "order": 10,
+      "name_key": "city9_name_tr",
+      "theme": "Korsan limanı, deniz haritaları ve hazineler",
+      "status": "Yerel test",
+      "unlock_level": 78,
+      "unlock_level_status": "Yerel test",
+      "profession_ids": [
+        "city9-cartographer",
+        "city9-captain"
+      ]
     }
   ],
   "collections": [
@@ -3430,6 +3660,20 @@
     }
   },
   "city_preview_producers": {
+    "city7": [
+      ["city7-producer-1", "city7-item-1-1", "city7-item-1-2", "city7-item-1-3", "city7-item-1-4", "city7-item-1-5", "city7-item-1-6", "city7-item-1-7"],
+      ["city7-producer-2", "city7-item-2-1", "city7-item-2-2", "city7-item-2-3", "city7-item-2-4", "city7-item-2-5", "city7-item-2-6", "city7-item-2-7"],
+      ["city7-producer-3", "city7-item-3-1", "city7-item-3-2", "city7-item-3-3", "city7-item-3-4", "city7-item-3-5", "city7-item-3-6", "city7-item-3-7", "city7-item-3-8"],
+      ["city7-producer-4", "city7-item-4-1", "city7-item-4-2", "city7-item-4-3", "city7-item-4-4", "city7-item-4-5", "city7-item-4-6", "city7-item-4-7"],
+      ["city7-producer-5", "city7-item-5-1", "city7-item-5-2", "city7-item-5-3", "city7-item-5-4", "city7-item-5-5", "city7-item-5-6", "city7-item-5-7"]
+    ],
+    "city17": [
+      ["city17-producer-1", "city17-item-1-1", "city17-item-1-2", "city17-item-1-3", "city17-item-1-4", "city17-item-1-5", "city17-item-1-6", "city17-item-1-7"],
+      ["city17-producer-2", "city17-item-2-1", "city17-item-2-2", "city17-item-2-3", "city17-item-2-4", "city17-item-2-5", "city17-item-2-6", "city17-item-2-7"],
+      ["city17-producer-3", "city17-item-3-1", "city17-item-3-2", "city17-item-3-3", "city17-item-3-4", "city17-item-3-5"],
+      ["city17-producer-4", "city17-item-4-1", "city17-item-4-2", "city17-item-4-3", "city17-item-4-4", "city17-item-4-5", "city17-item-4-6", "city17-item-4-7", "city17-item-4-8"],
+      ["city17-producer-5", "city17-item-5-1", "city17-item-5-2", "city17-item-5-3", "city17-item-5-4", "city17-item-5-5", "city17-item-5-6", "city17-item-5-7"]
+    ],
     "city3": [
       [
         "producer3",
@@ -3594,9 +3838,124 @@
         "item282"
       ]
     ],
-    "city6": [["frostpine-producer-1", "frostpine-item-1-1", "frostpine-item-1-2", "frostpine-item-1-3", "frostpine-item-1-4", "frostpine-item-1-5", "frostpine-item-1-6", "frostpine-item-1-7"], ["frostpine-producer-2", "frostpine-item-2-1", "frostpine-item-2-2", "frostpine-item-2-3", "frostpine-item-2-4", "frostpine-item-2-5", "frostpine-item-2-6", "frostpine-item-2-7", "frostpine-item-2-8", "frostpine-item-2-9"], ["frostpine-producer-3", "frostpine-item-3-1", "frostpine-item-3-2", "frostpine-item-3-3", "frostpine-item-3-4", "frostpine-item-3-5", "frostpine-item-3-6", "frostpine-item-3-7", "frostpine-item-3-8"], ["frostpine-producer-4", "frostpine-item-4-1", "frostpine-item-4-2", "frostpine-item-4-3", "frostpine-item-4-4", "frostpine-item-4-5", "frostpine-item-4-6", "frostpine-item-4-7", "frostpine-item-4-8", "frostpine-item-4-9", "frostpine-item-4-10", "frostpine-item-4-11", "frostpine-item-4-12"], ["frostpine-producer-5", "frostpine-item-5-1", "frostpine-item-5-2", "frostpine-item-5-3", "frostpine-item-5-4", "frostpine-item-5-5", "frostpine-item-5-6", "frostpine-item-5-7", "frostpine-item-5-8", "frostpine-item-5-9", "frostpine-item-5-10"]]
+    "city6": [["frostpine-producer-1", "frostpine-item-1-1", "frostpine-item-1-2", "frostpine-item-1-3", "frostpine-item-1-4", "frostpine-item-1-5", "frostpine-item-1-6", "frostpine-item-1-7"], ["frostpine-producer-2", "frostpine-item-2-1", "frostpine-item-2-2", "frostpine-item-2-3", "frostpine-item-2-4", "frostpine-item-2-5", "frostpine-item-2-6", "frostpine-item-2-7", "frostpine-item-2-8", "frostpine-item-2-9"], ["frostpine-producer-3", "frostpine-item-3-1", "frostpine-item-3-2", "frostpine-item-3-3", "frostpine-item-3-4", "frostpine-item-3-5", "frostpine-item-3-6", "frostpine-item-3-7", "frostpine-item-3-8"], ["frostpine-producer-4", "frostpine-item-4-1", "frostpine-item-4-2", "frostpine-item-4-3", "frostpine-item-4-4", "frostpine-item-4-5", "frostpine-item-4-6", "frostpine-item-4-7", "frostpine-item-4-8", "frostpine-item-4-9", "frostpine-item-4-10", "frostpine-item-4-11", "frostpine-item-4-12"], ["frostpine-producer-5", "frostpine-item-5-1", "frostpine-item-5-2", "frostpine-item-5-3", "frostpine-item-5-4", "frostpine-item-5-5", "frostpine-item-5-6", "frostpine-item-5-7", "frostpine-item-5-8", "frostpine-item-5-9", "frostpine-item-5-10"]],
+    "city8": [
+      [
+        "city8-producer-1",
+        "city8-item-1-1",
+        "city8-item-1-2",
+        "city8-item-1-3",
+        "city8-item-1-4",
+        "city8-item-1-5",
+        "city8-item-1-6",
+        "city8-item-1-7",
+        "city8-item-1-8"
+      ],
+      [
+        "city8-producer-2",
+        "city8-item-2-1",
+        "city8-item-2-2",
+        "city8-item-2-3",
+        "city8-item-2-4",
+        "city8-item-2-5",
+        "city8-item-2-6",
+        "city8-item-2-7"
+      ],
+      [
+        "city8-producer-3",
+        "city8-item-3-1",
+        "city8-item-3-2",
+        "city8-item-3-3",
+        "city8-item-3-4",
+        "city8-item-3-5",
+        "city8-item-3-6",
+        "city8-item-3-7",
+        "city8-item-3-8"
+      ],
+      [
+        "city8-producer-4",
+        "city8-item-4-1",
+        "city8-item-4-2",
+        "city8-item-4-3",
+        "city8-item-4-4",
+        "city8-item-4-5",
+        "city8-item-4-6",
+        "city8-item-4-7",
+        "city8-item-4-8"
+      ],
+      [
+        "city8-producer-5",
+        "city8-item-5-1",
+        "city8-item-5-2",
+        "city8-item-5-3",
+        "city8-item-5-4",
+        "city8-item-5-5",
+        "city8-item-5-6",
+        "city8-item-5-7",
+        "city8-item-5-8"
+      ]
+    ],
+    "city9": [
+      [
+        "city9-producer-1",
+        "city9-item-1-1",
+        "city9-item-1-2",
+        "city9-item-1-3",
+        "city9-item-1-4",
+        "city9-item-1-5",
+        "city9-item-1-6",
+        "city9-item-1-7",
+        "city9-item-1-8"
+      ],
+      [
+        "city9-producer-2",
+        "city9-item-2-1",
+        "city9-item-2-2",
+        "city9-item-2-3",
+        "city9-item-2-4",
+        "city9-item-2-5",
+        "city9-item-2-6",
+        "city9-item-2-7",
+        "city9-item-2-8"
+      ],
+      [
+        "city9-producer-3",
+        "city9-item-3-1",
+        "city9-item-3-2",
+        "city9-item-3-3",
+        "city9-item-3-4",
+        "city9-item-3-5",
+        "city9-item-3-6",
+        "city9-item-3-7",
+        "city9-item-3-8"
+      ],
+      [
+        "city9-producer-4",
+        "city9-item-4-1",
+        "city9-item-4-2",
+        "city9-item-4-3",
+        "city9-item-4-4",
+        "city9-item-4-5",
+        "city9-item-4-6",
+        "city9-item-4-7",
+        "city9-item-4-8"
+      ],
+      [
+        "city9-producer-5",
+        "city9-item-5-1",
+        "city9-item-5-2",
+        "city9-item-5-3",
+        "city9-item-5-4",
+        "city9-item-5-5",
+        "city9-item-5-6",
+        "city9-item-5-7",
+        "city9-item-5-8"
+      ]
+    ]
   },
   "city_specialties": [
+    {"city_id": "city7", "combo_id": "city7-combo", "professions": [{"id": "city7-herbalist", "producer_ids": ["city7-producer-1", "city7-producer-2"]}, {"id": "city7-alchemist", "producer_ids": ["city7-producer-3", "city7-producer-4", "city7-producer-5"]}]},
+    {"city_id": "city17", "combo_id": "city17-combo", "professions": [{"id": "city17-tamer", "producer_ids": ["city17-producer-2", "city17-producer-3"]}, {"id": "city17-keeper", "producer_ids": ["city17-producer-1", "city17-producer-4", "city17-producer-5"]}]},
     {"city_id": "city6", "combo_id": "frostpine-winter-artisan", "professions": [{"id": "frostpine-decorator", "producer_ids": ["frostpine-producer-1", "frostpine-producer-3", "frostpine-producer-4"]}, {"id": "frostpine-maker", "producer_ids": ["frostpine-producer-2", "frostpine-producer-5"]}]},
     {
       "city_id": "city1",
@@ -3693,6 +4052,48 @@
           "producer_ids": ["producer27"]
         }
       ]
+    },
+    {
+      "city_id": "city8",
+      "combo_id": "city8-combo",
+      "professions": [
+        {
+          "id": "city8-scribe",
+          "producer_ids": [
+            "city8-producer-1",
+            "city8-producer-4"
+          ]
+        },
+        {
+          "id": "city8-mage",
+          "producer_ids": [
+            "city8-producer-2",
+            "city8-producer-3",
+            "city8-producer-5"
+          ]
+        }
+      ]
+    },
+    {
+      "city_id": "city9",
+      "combo_id": "city9-combo",
+      "professions": [
+        {
+          "id": "city9-cartographer",
+          "producer_ids": [
+            "city9-producer-1",
+            "city9-producer-5"
+          ]
+        },
+        {
+          "id": "city9-captain",
+          "producer_ids": [
+            "city9-producer-2",
+            "city9-producer-3",
+            "city9-producer-4"
+          ]
+        }
+      ]
     }
   ],
   "city_delivery_ranks": [
@@ -3734,6 +4135,20 @@
       "id": "city5",
       "level": 33,
       "gold": 30000,
+      "enabled": true
+    },
+    {"id":"city17","level":51,"gold":58000,"enabled":true},
+    {"id":"city7","level":60,"gold":75000,"enabled":true},
+    {
+      "id": "city8",
+      "level": 69,
+      "gold": 95000,
+      "enabled": true
+    },
+    {
+      "id": "city9",
+      "level": 78,
+      "gold": 118000,
       "enabled": true
     }
   ]

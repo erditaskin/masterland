@@ -100,8 +100,74 @@ const frostpineArt: typeof belenyakaArt = {
   ],
 };
 
+const manespringArt: typeof belenyakaArt = {
+  ...belenyakaArt,
+  scene: require("../../assets/art/manespring/scene.png"),
+  heading: require("../../assets/art/manespring/heading.png"),
+  shelf: require("../../assets/art/manespring/shelf.png"),
+  navigation: require("../../assets/art/manespring/navigation.png"),
+  navigationSelected: require("../../assets/art/manespring/menu-selected.png"),
+  navigationCrop: undefined,
+  navigationBakedDividers: true,
+  producers: [
+    require("../../assets/art/manespring/bakim-kulubesi.png"),
+    require("../../assets/art/manespring/egitim-alani.png"),
+    require("../../assets/art/manespring/binek-padoku.png"),
+    require("../../assets/art/manespring/eyer-atolyesi.png"),
+    require("../../assets/art/manespring/yem-ambari.png"),
+  ],
+};
+
+const stargateArt: typeof belenyakaArt = {
+  ...belenyakaArt,
+  scene: require("../../assets/art/stargate/scene-concept-v2.png"),
+  upperPanel: require("../../assets/art/stargate/upper-panel.png"),
+  heading: require("../../assets/art/stargate/heading.png"),
+  shelf: require("../../assets/art/stargate/shelf.png"),
+  board: undefined,
+  navigation: require("../../assets/art/stargate/navigation.png"),
+  navigationCrop: undefined,
+  producers: [
+    require("../../assets/art/stargate/producer-1.png"),
+    require("../../assets/art/stargate/producer-2.png"),
+    require("../../assets/art/stargate/producer-3.png"),
+    require("../../assets/art/stargate/producer-4.png"),
+    require("../../assets/art/stargate/producer-5.png"),
+  ],
+};
+
+const undercityArt: typeof belenyakaArt = {
+  ...stargateArt,
+  scene: require("../../assets/art/undercity/scene.png"),
+  heading: belenyakaArt.heading,
+  producers: [
+    require("../../assets/art/undercity/producer-1.png"),
+    require("../../assets/art/undercity/producer-2.png"),
+    require("../../assets/art/undercity/producer-3.png"),
+    require("../../assets/art/undercity/producer-4.png"),
+    require("../../assets/art/undercity/producer-5.png"),
+  ],
+};
+
+const treasurebayArt: typeof belenyakaArt = {
+  ...stargateArt,
+  scene: require("../../assets/art/treasurebay/scene.png"),
+  heading: belenyakaArt.heading,
+  producers: [
+    require("../../assets/art/treasurebay/producer-1.png"),
+    require("../../assets/art/treasurebay/producer-2.png"),
+    require("../../assets/art/treasurebay/producer-3.png"),
+    require("../../assets/art/treasurebay/producer-4.png"),
+    require("../../assets/art/treasurebay/producer-5.png"),
+  ],
+};
+
 const cities: Readonly<Partial<Record<string, typeof belenyakaArt>>> = {
   city6: frostpineArt,
+  city17: manespringArt,
+  city7: stargateArt,
+  city8: undercityArt,
+  city9: treasurebayArt,
   city1: belenyakaArt,
   city2: badincaArt,
   city3: yalikoruArt,

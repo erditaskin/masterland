@@ -1,0 +1,7 @@
+Merge spellbooks, wands, and scrolls in Undercity. Discover pirate flags, treasure maps, and captain’s gear in Treasurebay.
+
+Explore towns in the World Atlas and catch game news in announcements shown at launch. You can report inappropriate usernames from the leaderboard.
+
+Gem purchases now show a clear result in the game. We also improved board animations.
+
+Unlocking towns increases your shared energy refill cap. Short Warm-up orders offer XP at later town stages. We also fixed an issue that could repeatedly offer the same side order.

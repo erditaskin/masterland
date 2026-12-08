@@ -2,7 +2,7 @@ import { accountClient } from "./client";
 import { accountStore } from "./auth";
 
 export type RankingScore = { normal: number; support: number; levels: number; towns: number; total: number };
-export type RankedPlayer = { id: number; name: string; avatar: number; rank: number; score: RankingScore };
+export type RankedPlayer = { id: number; name: string; nameRevision?: number; reportedByMe?: boolean; avatar: number; rank: number; score: RankingScore };
 export type Rankings = { page: number; count: number; me: RankedPlayer; players: RankedPlayer[] };
 
 const index = (value: unknown): value is number =>
@@ -11,6 +11,8 @@ const object = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 const player = (value: unknown): value is RankedPlayer =>
   object(value) && index(value.id) && typeof value.name === "string" &&
+  (value.nameRevision === undefined || index(value.nameRevision)) &&
+  (value.reportedByMe === undefined || typeof value.reportedByMe === "boolean") &&
   index(value.avatar) && value.avatar < 9 && index(value.rank) && value.rank > 0 &&
   object(value.score) && Object.values(value.score).every((amount) => typeof amount === "number" && Number.isFinite(amount)) &&
   ["normal", "support", "levels", "towns", "total"].every((key) => typeof (value.score as Record<string, unknown>)[key] === "number");
@@ -50,4 +52,11 @@ export async function saveRankingProfile(owner: string, name: string, avatar: nu
   const me = { ...value.me, name, avatar };
   cached = { owner, value: { ...value, me, players: value.players.map((entry) => entry.id === me.id ? me : entry) } };
   listeners.forEach((listener) => listener());
+}
+
+export async function reportRankingUsername(owner: string, target: RankedPlayer) {
+  if (!accountClient || target.nameRevision === undefined) throw Error("Reporting is unavailable");
+  await accountClient.request("/v1/ranking/reports", {
+    method: "POST", ownerID: owner, body: { player: target.id, revision: target.nameRevision },
+  });
 }

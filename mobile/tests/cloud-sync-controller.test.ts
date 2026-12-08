@@ -17,6 +17,8 @@ function fixture(guest = false, registered = false) {
   let pauseFetch: Promise<void> | null = null;
   let pauseWrite: Promise<void> | null = null;
   let pauseReward: Promise<void> | null = null;
+  let failAdoption = false;
+  const creditedPurchases = new Set<string>();
   let rewardVerified = true;
   const redeemed = new Set<string>();
   const values = new Map<string, string>(),
@@ -80,6 +82,7 @@ function fixture(guest = false, registered = false) {
       backups++;
     },
     adopt: async (remote) => {
+      if (failAdoption) throw Error("local storage unavailable");
       adoptions++;
       local = remote.payload;
       await queue(remote.user_id).resolve(remote.revision);
@@ -87,6 +90,18 @@ function fixture(guest = false, registered = false) {
     },
     queue,
     flushLocal: async () => {},
+    settlePurchase: async (owner, transactionID, revision) => {
+      const remote = remotes.get(owner);
+      if (!remote) return null;
+      if (creditedPurchases.has(transactionID)) return remote;
+      if (remote.revision !== revision) return null;
+      const payload = { ...remote.payload, gems: remote.payload.gems + 100,
+        appStoreCreditTotal: (remote.payload.appStoreCreditTotal ?? 0) + 100 };
+      const updated = { ...remote, payload, revision: revision + 1 };
+      remotes.set(owner, updated);
+      creditedPurchases.add(transactionID);
+      return updated;
+    },
     redeem: async (owner, intentID, save, revision) => {
       if (pauseReward) await pauseReward;
       if (!rewardVerified) return { kind: "pending" };
@@ -118,6 +133,7 @@ function fixture(guest = false, registered = false) {
     },
     binding: () => binding,
     counts: () => ({ writes, backups, adoptions }),
+    failAdoption: (value: boolean) => { failAdoption = value; },
     offline: (value: boolean) => {
       online = !value;
     },
@@ -454,14 +470,15 @@ test("binding a different existing account does not auto-replace a guest save", 
   assert.equal(f.remotes.get(second)?.payload.xp, 5000);
 });
 
-test("registered sign-in uploads local progress when it strictly dominates the cloud", async () => {
+test("registered sign-in adopts the database even when local progress is higher", async () => {
   const f = fixture(false, true);
   const cloud = fresh(100, "city1");
   f.remotes.set(first, { user_id: first, payload: cloud, revision: 1, schema_version: 1, updated_at: new Date().toISOString() });
   f.setLocal({ ...f.local(), xp: 120, gold: 17 });
   await f.controller.connect(first);
-  assert.equal(f.remotes.get(first)?.payload.xp, 120);
-  assert.equal(f.remotes.get(first)?.payload.gold, 17);
+  assert.deepEqual(f.local(), cloud);
+  assert.deepEqual(f.remotes.get(first)?.payload, cloud);
+  assert.equal(f.counts().writes, 0);
   assert.equal(f.controller.hasSynced(first, f.local()), true);
 
   f.change(18);
@@ -471,14 +488,46 @@ test("registered sign-in uploads local progress when it strictly dominates the c
   assert.equal(f.local().gold, 18);
 });
 
-test("a registered account never overwrites another bound account implicitly", async () => {
+test("switching registered accounts loads the destination database save without writing either account", async () => {
   const f = fixture(false, true);
   f.setLocal({ ...f.local(), xp: 120 });
   await f.controller.connect(first);
   const cloud = fresh(100, "city1");
   f.remotes.set(second, { user_id: second, payload: cloud, revision: 1, schema_version: 1, updated_at: new Date().toISOString() });
   await f.controller.connect(second);
-  assert.equal(f.controller.get().phase, "choice");
-  assert.equal(f.binding(), first);
+  assert.equal(f.controller.get().phase, "synced");
+  assert.equal(f.binding(), second);
+  assert.equal(f.local().xp, 0);
+  assert.equal(f.remotes.get(first)?.payload.xp, 120);
   assert.equal(f.remotes.get(second)?.payload.xp, 0);
+});
+
+test("a purchase stays unfinished until the database credit is stored locally and retries do not double-credit", async () => {
+  const f = fixture(false, true);
+  await f.controller.connect(first);
+  const gems = f.local().gems;
+  f.failAdoption(true);
+  assert.equal(await f.controller.settlePurchase(first, "purchase"), false);
+  assert.equal(f.local().gems, gems);
+  assert.equal(f.remotes.get(first)?.payload.gems, gems + 100);
+  f.failAdoption(false);
+  await f.controller.retry();
+  assert.equal(f.local().gems, gems + 100);
+  assert.equal(await f.controller.settlePurchase(first, "purchase"), true);
+  assert.equal(f.local().gems, gems + 100);
+});
+
+test("same-owner account upgrade waits for the database before uploading, including offline retry", async () => {
+  const f = fixture(false, true);
+  await f.controller.connect(first);
+  const cloud = f.remotes.get(first)!;
+  f.change(cloud.payload.gold + 50);
+  f.offline(true);
+  await f.controller.connect(first, true);
+  f.offline(false);
+  await f.controller.sync();
+  assert.equal(f.counts().writes, 1);
+  await f.controller.retry();
+  assert.deepEqual(f.local(), cloud.payload);
+  assert.equal(f.counts().writes, 1);
 });

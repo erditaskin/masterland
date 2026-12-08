@@ -1,3 +1,5 @@
+import { isAppleSandboxRelease } from "../game/appleRelease";
+import { appConfig } from "../account/appConfig";
 import { getTrackingPermissionsAsync, requestTrackingPermissionsAsync, PermissionStatus } from "expo-tracking-transparency";
 import { accountStore } from "../account/auth";
 import {
@@ -18,7 +20,7 @@ import { resolveAdsConfig } from "./config";
 import { EnergyAdController, type AdPhase } from "./controller";
 
 export const adsConfig = resolveAdsConfig({
-  enabled: process.env.EXPO_PUBLIC_ADS_ENABLED,
+  enabled: isAppleSandboxRelease() ? "false" : process.env.EXPO_PUBLIC_ADS_ENABLED,
   channel: process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL,
   testMode: process.env.EXPO_PUBLIC_TEST_MODE,
   controlled: process.env.EXPO_PUBLIC_CONTROLLED_ACCEPTANCE,
@@ -417,6 +419,7 @@ export const energyAds = {
   },
   watch: (target?: { producerID: string; cityID: string }, boost = false) => {
     if (watchJob) return watchJob;
+    if (!appConfig.get().rewardedAdsEnabled) return Promise.resolve(false);
     if (boost && (target || (adsConfig.testAds && !energyBoostTestEnabled))) return Promise.resolve(false);
     const allowanceUsed = () => boost ? snapshot.boostUsed : snapshot.dailyUsed;
     const limit = boost ? energyBoostDailyLimit : 4;

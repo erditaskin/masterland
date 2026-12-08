@@ -1,0 +1,7 @@
+Yeraltı’nda büyü kitaplarını, asaları ve tomarları birleştir. Saklıkoy’da korsan sancakları, hazine haritaları ve kaptan eşyaları keşfet.
+
+Dünya Atlası’ndan şehirleri keşfet ve açılış fermanlarından oyun haberlerini takip et. Sıralamadaki uygunsuz kullanıcı adlarını bildirebilirsin.
+
+Elmas satın alma sonucunu artık oyun içinde görebilirsin. Tahtadaki oyun animasyonlarını da iyileştirdik.
+
+Yeni şehirler açıldıkça ortak enerji dolum tavanı artar. İleri aşamalarda kısa Isınma görevleriyle XP kazanabilirsin. Aynı yan görevin art arda gelmesine neden olan hatayı düzelttik.

@@ -1,7 +1,11 @@
 import { BOARD_CAPACITY, boardCapacity } from "./grid";
+import { cityThresholds, standardOrderReward } from "./orders/cityArc";
 import {
+  activateOrderModel,
+  activateSeason,
   city,
   cityProducers,
+  cityRules,
   fresh,
   level,
   levelRange,
@@ -33,13 +37,157 @@ export function presentationRailOrders(size = 3, mixed = false): Order[] {
   }));
 }
 
+const revealCities = {
+  "reveal-create": "city6",
+  "reveal-merge": "city7",
+  "reveal-orders": "city4",
+  "reveal-explore": "city2",
+} as const;
+
+function revealFixture(now: number, view: keyof typeof revealCities): Save {
+  const cityID = revealCities[view];
+  const initial = fresh(now, cityID);
+  for (const rule of cityRules) {
+    if (rule.enabled) initial.cities[rule.id] ??= newCity(rule.id);
+  }
+  const save = activateSeason(activateOrderModel(initial, false), () => "fb952958-c169-4e34-82f1-331da214abbc");
+  save.onboarding = "done";
+  save.gold = 4200;
+  save.gems = 25;
+  save.stamina = 180;
+  while (level(save) < 60) save.xp = levelRange(save)[1];
+  const current = city(save);
+  const groups = cityProducers(save);
+  const arc = current.arc!;
+  current.owned = groups.map((group) => group.id);
+  current.opened = groups.flatMap((group) => group.products.map((item) => item.id));
+  save.discoveries = [...current.opened];
+  current.orderXp = cityThresholds[7];
+  arc.stage = 8;
+  arc.opening = 2;
+  arc.entered = [...current.owned];
+  arc.cards = [];
+  const setTile = (index: number, item: string) => {
+    current.board[index] = { id: `reveal-${index}`, item };
+  };
+  const positions = [0, 2, 4, 6, 8, 10, 13, 15, 17, 18, 20, 22, 25, 27, 29, 30, 32, 34, 37, 39, 41, 42, 44, 46];
+  const createPositions = [2, 8, 13, 17, 20, 25, 29, 32, 37, 44];
+  const createTiers = [7, 3, 8, 5, 3, 7, 5, 8, 3, 5];
+  (view === "reveal-create" ? createPositions : positions).forEach((position, index) => {
+    const group = groups[index % groups.length]!;
+    const tier = Math.min(group.products.length, view === "reveal-create" ? createTiers[index]! : 5 + index % 2);
+    setTile(position, group.products[tier - 1]!.id);
+  });
+  if (view === "reveal-merge") {
+    for (const [group, tier, from, to] of [[0, 6, 19, 21], [2, 7, 31, 33]] as const) {
+      const item = groups[group]!.products[tier - 1]!.id;
+      setTile(from, item);
+      setTile(to, item);
+    }
+  }
+  if (view === "reveal-orders") {
+    for (const [index, selection] of [[[0, 6], [1, 5], [2, 4]], [[2, 6], [3, 7], [4, 6]]].entries()) {
+      const items = selection.map(([group, tier]) => ({ product: groups[group!]!.products[tier! - 1]!, quantity: 1 }));
+      items.forEach(({ product }, slot) => setTile(index * 6 + slot + 9, product.id));
+      arc.cards.push({
+        id: `reveal-order-${index}`,
+        stage: arc.stage,
+        purpose: "normal",
+        requirements: items.map(({ product, quantity }) => ({ item_id: product.id, quantity })),
+        ...standardOrderReward(items),
+        titles: [],
+      });
+    }
+    return save;
+  }
+  return activateOrderModel(save, false);
+}
+
 /** Transient visual fixture. The store guard forbids this path in distributed builds. */
 export function presentationFixture(
   now: number,
   fullBoard = false,
   view?: string,
 ): Save {
+  if (view?.startsWith("reveal-create-profile-")) {
+    const save = revealFixture(now, "reveal-create");
+    return {
+      ...save, sound: false,
+      reducedMotion: view === "reveal-create-profile-quiet" || view === "reveal-create-profile-disk",
+    };
+  }
+  if (view === "reveal-create-sparks-off") return revealFixture(now, "reveal-create");
+  if (view === "reveal-create" || view === "reveal-merge" || view === "reveal-orders" || view === "reveal-explore") return revealFixture(now, view);
   if (view === "ranking-board") return presentationFixture(now, fullBoard, "board");
+  if (view === "stargate" || view === "undercity" || view === "treasurebay") {
+    const isUndercity = view === "undercity";
+    const isTreasurebay = view === "treasurebay";
+    const initial = fresh(now, isTreasurebay ? "city9" : isUndercity ? "city8" : "city7");
+    for (const rule of cityRules) {
+      if (rule.id === initial.cityID) break;
+      initial.cities[rule.id] = newCity(rule.id);
+    }
+    const save = activateOrderModel(initial, false);
+    save.onboarding = "done";
+    while (level(save) < (isTreasurebay ? 82 : isUndercity ? 73 : 60)) save.xp = levelRange(save)[1];
+    save.gold = 4200;
+    const current = city(save);
+    const groups = cityProducers(save);
+    current.owned = groups.map((producer) => producer.id);
+    current.opened = groups.flatMap((producer) => producer.products.map((item) => item.id));
+    save.discoveries = [...current.opened];
+    const arc = current.arc!;
+    arc.entered = [...current.owned];
+    arc.opening = 2;
+    arc.stage = 5;
+    arc.cards = [];
+    current.orderXp = cityThresholds[4];
+    for (const [column, group] of groups.entries()) {
+      const tiers = isUndercity || isTreasurebay
+        ? [3, ...group.products.slice(3).map((item) => item.tier - 1)]
+        : [3, 3, 1, group.products.length - 1];
+      for (const [row, tier] of tiers.entries()) {
+        const index = row * 6 + column;
+        current.board[index] = { id: `preview-${save.cityID}-${index}`, item: group.products[tier]!.id };
+      }
+    }
+    if (isUndercity) {
+      const lowerTiers = [
+        [groups[0]!, [35, 41, 47]],
+        [groups[1]!, [23, 29, 36]],
+        [groups[3]!, [37, 38, 39]],
+        [groups[4]!, [5, 11, 17]],
+      ] as const;
+      for (const [group, slots] of lowerTiers) {
+        for (const [tier, index] of slots.entries()) {
+          current.board[index] = { id: `preview-${save.cityID}-${index}`, item: group.products[tier]!.id };
+        }
+      }
+    }
+    return activateOrderModel(save, false);
+  }
+  if (view === "manespring") {
+    const save = fresh(now, "city17");
+    save.onboarding = "done";
+    while (level(save) < 55) save.xp = levelRange(save)[1];
+    save.gold = 4200;
+    const current = city(save);
+    const groups = cityProducers(save);
+    current.owned = groups.map((producer) => producer.id);
+    current.opened = groups.flatMap((producer) => producer.products.map((item) => item.id));
+    save.discoveries = [...current.opened];
+    for (const [column, group] of groups.entries()) {
+      for (const [row, tier] of [0, 0, 1, group.products.length - 1].entries()) {
+        const index = row * 6 + column;
+        current.board[index] = { id: `preview-city17-${index}`, item: group.products[tier]!.id };
+      }
+    }
+    for (const [offset, tier] of [2, 3].entries()) {
+      const index = 24 + offset;
+      current.board[index] = { id: `preview-city17-${index}`, item: groups[2]!.products[tier]!.id };
+    }
+    return save;
+  }
   if (view?.startsWith("ranking")) {
     const save = fresh(now, "city6");
     return { ...save, onboarding: "done", stamina: 100, gold: 127, gems: 29 };

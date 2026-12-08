@@ -6,6 +6,15 @@ import {
   CONTROLLED_SAVE_KEY,
 } from "../src/state/saveNamespace";
 import { resolveAdsConfig } from "../src/ads/config";
+
+test("a production binary selects the controlled save only in Apple Sandbox", () => {
+  const input = { channel: "production", testMode: "false" };
+  assert.equal(resolveSaveNamespace(input).key, NORMAL_SAVE_KEY);
+  assert.equal(
+    resolveSaveNamespace({ ...input, appleSandboxRelease: true }).key,
+    CONTROLLED_SAVE_KEY,
+  );
+});
 test("controlled TestFlight acceptance uses a separate save without enabling debug mode", () => {
   const input = {
     channel: "testflight",

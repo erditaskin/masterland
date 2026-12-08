@@ -6,7 +6,7 @@ import { Label } from "./Controls";
 import { useCityTheme } from "./CityThemeProvider";
 
 const citySuffix: Record<string, string> = {
-  city1: "nin", city2: "ın", city3: "un", city4: "ın", city5: "nun", city6: "ın",
+  city1: "nin", city2: "ın", city3: "un", city4: "ın", city5: "nun", city6: "ın", city17: "ın", city7: "nın", city8: "nın", city9: "un",
 };
 
 export function HowToPlay({ save }: { save: Save }) {

@@ -9,7 +9,8 @@ test("Frostpine starts new saves and preserves original city identifiers", () =>
   const save = fresh(0);
   assert.equal(save.cityID, "city6");
   assert.equal(cityRules[0]?.id, save.cityID);
-  assert.equal(cityRules.filter((rule) => rule.enabled).length, 6);
+  assert.deepEqual(cityRules.filter((rule) => rule.enabled).map((rule) => rule.id),
+    ["city6", "city1", "city2", "city3", "city4", "city5", "city17", "city7", "city8", "city9"]);
   assert.deepEqual(cityProducers(save).map((p) => p.products.length), [7, 9, 8, 12, 10]);
   assert.deepEqual(city(save).owned, ["frostpine-producer-1"]);
   assert.equal(name("city1"), "Yeşildere");

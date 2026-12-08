@@ -15,7 +15,7 @@ Travel Town tarzı saf merge tahtasını, şehirlerde farklı yaşam temaları v
 - Klasör: `/Users/erdi/masterland/masterland-mobile`
 - Uygulama: `mobile/` — React Native / Expo, TypeScript, Hermes.
 - iOS kimliği: `com.erditaskin.masterland`; bağlantı şeması: `masterland://`.
-- İlk oynanabilir şehrin Türkçe adı Belenyaka'dır. İlk beş şehir adı Belenyaka, Badınca, Yalıkoru, Demirdere ve İpekyolu olarak belirlenmiştir. Beşli görsel hedef, bütün şehirlerin oynanış kabulünün tamamlandığı anlamına gelmez. Eski UO adları tarihsel/esin referanslarıdır.
+- Oyuna Karbasan’da başlanır. İkinci şehrin Türkçe adı Yeşildere, İngilizce adı Meadowbrook’tur. Beşli görsel hedef, bütün şehirlerin oynanış kabulünün tamamlandığı anlamına gelmez. Eski UO adları tarihsel/esin referanslarıdır.
 - İçerik ve değiştirilebilir adların tek kaynağı: `data/content-reference.json`.
 
 17 Kasım 2026 altyapı geçişi: API `/Users/erdi/masterland/masterland-api`, web `/Users/erdi/masterland/masterland-web` altında ayrı depolardır. Mobil origin `erditaskin/masterland` olarak korunur. Expo kökü bu repo içinde hâlâ `mobile/` altındadır. API origin'i `https://api.masterland.app`; Supabase çalışma zamanı ve SDK bağımlılığı kaldırılmıştır. Eski altyapı raporları tarihçedir. Güncel kapsam ve kabul sınırları `docs/vps-migration-20261117.md` içindedir.
@@ -55,7 +55,7 @@ Güncel tahta 7×9 kare hücreden oluşur. Normal ilerleme cihazda `@masterland/
 - `docs/acik-konular.md`: Açık tasarım ve denge konuları.
 - `docs/isim-referanslari.md`: Sabit ID ve değiştirilebilir ad standardı.
 - `docs/ureticiler-ve-zincirler.md`: Üretici, ürün ve başlangıç ekonomi tablosu.
-- `docs/sehir-ekrani-standardi.md`: Belenyaka temelli güncel şehir ekranı ve iPhone kabul standardı.
+- `docs/sehir-ekrani-standardi.md`: Yeşildere temelli güncel şehir ekranı ve iPhone kabul standardı.
 - `docs/reference-fidelity-20261115.md`: Gerçek ekran, renk uzayı ve geometri ölçümleri.
 - `docs/react-native-migration.md`: Mimari, etkileşim ve doğrulama sınırları.
 - `docs/masterland-release-verification.md`: Güncel uygulama doğrulaması.

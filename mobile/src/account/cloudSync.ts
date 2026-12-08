@@ -1,3 +1,4 @@
+import { isAppleSandboxRelease } from "../game/appleRelease";
 import { redeemVerifiedEnergyAd } from "../ads/verifiedEnergyRepository";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
@@ -19,6 +20,7 @@ import { gameStore } from "../state/store";
 import { resolveSaveNamespace } from "../state/saveNamespace";
 import { testModeEnabled } from "../game/testMode";
 const namespace = resolveSaveNamespace({
+  appleSandboxRelease: isAppleSandboxRelease(),
   rankingLocal: localRankingBackend,
   channel: process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL,
   controlled: process.env.EXPO_PUBLIC_CONTROLLED_ACCEPTANCE,
@@ -108,6 +110,7 @@ export async function signOutWithSyncedProgress() {
 export function startCloudSync() {
   if (!cloudSyncEnabled) return () => {};
   let owner: string | null = null;
+  let lastUser: { id: string; is_anonymous: boolean } | null = null;
   let dirty = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let active = AppState.currentState === "active";
@@ -127,9 +130,13 @@ export function startCloudSync() {
       account.ready && !account.busy && !deletionStore.get()
         ? (account.user?.id ?? null)
         : null;
-    if (next !== owner) {
+    const connectedUser = next ? account.user : null;
+    const upgradedGuest = !!connectedUser && connectedUser.id === lastUser?.id &&
+      lastUser.is_anonymous && !connectedUser.is_anonymous;
+    if (connectedUser || (account.ready && !account.busy)) lastUser = connectedUser;
+    if (next !== owner || upgradedGuest) {
       owner = next;
-      void cloudSync.connect(owner);
+      void cloudSync.connect(owner, upgradedGuest);
     }
   };
   const unsubAccount = accountStore.subscribe(accountChanged);

@@ -38,7 +38,7 @@ test("test build refills without reducing overflow and credits each StoreKit tra
  const { fresh,transition,level,levelRange } = require('./src/game/engine.ts');
  const now=1700000000000;let s=fresh(now, "city1");s.stamina=4;
  const act=(a)=>{const r=transition(s,a,now,()=>false);s=r.state;return r;};
- assert.equal(act({type:'test-energy-fill'}).kind,'tap');assert.equal(s.stamina,100);
+ assert.equal(act({type:'test-energy-fill'}).kind,'tap');assert.equal(s.stamina,120);
  s.stamina=130;act({type:'test-energy-fill'});assert.equal(s.stamina,130);
  const a={type:'storekit-credit',sku:'com.erditaskin.masterland.gems30',transaction:'local-verified-1'};
  assert.equal(act(a).kind,'reward');assert.equal(s.gems,55);
@@ -75,7 +75,7 @@ test("TestFlight retains energy refill but rejects every StoreKit credit", () =>
     const { storeKitTestEnabled,testFlightBeta } = require('./src/game/testMode.ts');
     assert.equal(testFlightBeta,true);assert.equal(storeKitTestEnabled,false);
     const now=1700000000000;const s=fresh(now, "city1");s.stamina=7;
-    const refill=transition(s,{type:'test-energy-fill'},now);assert.equal(refill.state.stamina,100);
+    const refill=transition(s,{type:'test-energy-fill'},now);assert.equal(refill.state.stamina,120);
     const credit=transition(refill.state,{type:'storekit-credit',sku:'com.erditaskin.masterland.gems30',transaction:'testflight-forged'},now);
     assert.equal(credit.kind,'blocked');assert.equal(credit.state.gems,25);assert.equal(credit.state.gold,0);assert.equal(credit.state.transactions.length,0);
     const gold=transition(refill.state,{type:'test-gold-add'},now).state;

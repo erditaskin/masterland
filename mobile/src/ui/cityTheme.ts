@@ -181,9 +181,62 @@ const definitions = {
   },
 } as const;
 
+const manespringPalette = {
+  ...definitions.city1,
+  heading: "#734b2c",
+  headingLight: "#c69761",
+  primary: "#4b682f",
+  primaryLight: "#8ca954",
+  navSelected: "#617b36",
+  navSelectedLight: "#a5bf66",
+} as const;
+
+const stargatePalette = {
+  ...definitions.city5,
+  primary: "#32244b",
+  primaryLight: "#716296",
+  paper: "#d8c5df",
+  paperLight: "#f3eaf6",
+  edge: "#b28b51",
+  heading: "#462d2f",
+  headingLight: "#795155",
+  navSelected: "#236978",
+  navSelectedLight: "#6ab4bd",
+  selected: "#aad7d7",
+  selectedInk: "#224f58",
+} as const;
+
+const undercityPalette = {
+  ...stargatePalette,
+  material: "stone",
+  paper: "#d3dfd3",
+  paperLight: "#eff4de",
+  ink: "#243b30",
+  edge: "#977344",
+  heading: "#203c38",
+  headingLight: "#416b60",
+  primary: "#22584a",
+  primaryLight: "#588b73",
+  navSelected: "#20584d",
+  navSelectedLight: "#629783",
+} as const;
+
+const treasurebayPalette = {
+  ...undercityPalette,
+  material: "timber",
+  paper: "#e3cca7",
+  paperLight: "#fff0cf",
+  ink: "#442c20",
+  edge: "#a67340",
+  heading: "#4a2e23",
+  headingLight: "#8a573d",
+  primary: "#245959",
+  primaryLight: "#4f8987",
+} as const;
+
 export const cityThemes: Readonly<Record<string, CityTheme>> = Object.freeze(
   Object.fromEntries(
-    Object.entries(definitions).map(([id, palette]) => [
+    Object.entries({ ...definitions, city17: manespringPalette, city7: stargatePalette, city8: undercityPalette, city9: treasurebayPalette }).map(([id, palette]) => [
       id,
       Object.freeze({ id, ...palette }),
     ]),

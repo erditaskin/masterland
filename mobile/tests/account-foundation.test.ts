@@ -10,7 +10,7 @@ import reference from "../../data/content-reference.json";
 const settings = {
   enabled: "true",
   environment: "test",
-  url: "https://api-test.masterland.app",
+  url: "https://api-test.erdapi.com",
 };
 
 test("backend defaults to offline and test builds cannot contact production", () => {
@@ -26,17 +26,17 @@ test("backend defaults to offline and test builds cannot contact production", ()
       {
         ...settings,
         environment: "production",
-        url: "https://api.masterland.app",
+        url: "https://api.erdapi.com",
       },
       false,
     ).enabled,
     true,
   );
   for (const url of [
-    "http://api-test.masterland.app",
-    "https://api-test.masterland.app.attacker.net",
-    "https://api-test.masterland.app/path",
-    "https://user:secret@api-test.masterland.app",
+    "http://api-test.erdapi.com",
+    "https://api-test.erdapi.com.attacker.net",
+    "https://api-test.erdapi.com/path",
+    "https://user:secret@api-test.erdapi.com",
   ])
     assert.equal(
       resolveAccountConfig({ ...settings, url }, false).enabled,
@@ -242,5 +242,9 @@ test("the Erdapi origin is allowed only for production and selects Masterland", 
   assert.equal(resolveAccountConfig(production, false).appHeader, "masterland");
   assert.equal(resolveAccountConfig(production, true).enabled, false);
   assert.equal(resolveAccountConfig({ ...settings, url }, false).enabled, false);
-  assert.equal(resolveAccountConfig({ ...production, url: "https://api.masterland.app" }, false).appHeader, null);
+  assert.equal(resolveAccountConfig(settings, true).appHeader, "masterland");
+  assert.equal(resolveAccountConfig({ ...production, url: settings.url }, false).enabled, false);
+  for (const retired of ["https://api.masterland.app", "https://app.masterland.app"])
+    assert.equal(resolveAccountConfig({ ...production, url: retired }, false).enabled, false);
+  assert.equal(resolveAccountConfig({ ...settings, url: "https://api-test.masterland.app" }, true).enabled, false);
 });

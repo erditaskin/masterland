@@ -1,19 +1,15 @@
-import { memo, useEffect, useState } from "react";
-import { AppState, StyleSheet, View } from "react-native";
-import Animated, {
-  cancelAnimation,
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated";
+import { memo, useEffect, useMemo, useState } from "react";
+import { Animated, AppState, Easing, StyleSheet, View } from "react-native";
+
+// Linear interpolation between 128 samples keeps lateral error under 0.005 pt.
+const pathProgress = Array.from({ length: 129 }, (_, index) => index / 128);
 
 const layers = [0, 1, 2].map((depth) => ({
   depth,
   size: 2.6 + depth * 1.25,
   opacity: 0.61 + depth * 0.16,
   duration: 36000 / (2 + depth),
+  xPath: pathProgress.map((position) => Math.sin(position * Math.PI * 2) * (6 + depth * 4)),
   flakes: Array.from({ length: depth === 2 ? 14 : 15 }, (_, index) => {
     const seed = index * 3 + depth;
     return {
@@ -57,24 +53,28 @@ function SnowLayer({ layer, width, height }: {
   width: number;
   height: number;
 }) {
-  const { depth, duration, flakes, opacity, size } = layer;
-  const progress = useSharedValue(0);
+  const { duration, flakes, opacity, size, xPath } = layer;
+  const [progress] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
-    progress.set(0);
-    progress.set(withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1));
-    return () => cancelAnimation(progress);
+    progress.setValue(0);
+    const snowfall = Animated.loop(Animated.timing(progress, {
+      toValue: 1,
+      duration,
+      easing: Easing.linear,
+      useNativeDriver: true,
+      isInteraction: false,
+    }));
+    snowfall.start();
+    return () => snowfall.stop();
   }, [duration, progress]);
 
-  const motion = useAnimatedStyle(() => {
-    const value = progress.get();
-    return {
-      transform: [
-        { translateX: Math.sin(value * Math.PI * 2) * (6 + depth * 4) },
-        { translateY: (value - 1) * height },
-      ],
-    };
-  });
+  const motion = useMemo(() => ({
+    transform: [
+      { translateX: progress.interpolate({ inputRange: pathProgress, outputRange: xPath }) },
+      { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-height, 0] }) },
+    ],
+  }), [height, progress, xPath]);
 
   // Two adjacent copies keep the field continuous when the layer loops.
   return (

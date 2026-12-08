@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  activateOrderModel, city, cityOrderStage, cityProducers, cityRule, fresh, level,
+  activateOrderModel, advance, city, cityOrderStage, cityProducers, cityRule, cityRules, energyCap, energyIntervalMs, fresh, level,
   orders, producerRequiredLevel, producerUnlockCost, product, transition, validateSave, type Order, type Save,
 } from "../src/game/engine";
-import { cityThresholds, generalFloor, tierRange } from "../src/game/orders/cityArc";
+import { cityThresholds, deliverArc, emptyArc, generalFloor, settleArc, tierRange } from "../src/game/orders/cityArc";
 
 const now = 10;
 function deliver(save: Save, order: Order) {
@@ -96,9 +96,20 @@ test("an older skipped Frostpine save below level two receives the second produc
   assert.ok(city(save).arc!.entered.includes(p2.id));
 });
 
-test("all six cities sustain 500 deliveries with mandatory gates and real catalogue tiers", () => {
-  for (const id of ["city6", "city1", "city2", "city3", "city4", "city5"]) {
+test("available cities sustain 500 deliveries with mandatory gates and real catalogue tiers", () => {
+  const openingRewards: Record<string, [number, number]> = {
+    city4: [100, 46],
+    city5: [100, 46],
+    city17: [111, 51],
+    city7: [112, 52],
+    city8: [113, 52],
+  };
+  const ids = ["city6", "city1", "city2", "city3", "city4", "city5", "city17", "city7"];
+  if (cityRule("city8")) ids.push("city8");
+  for (const id of ids) {
     let save = activateOrderModel(fresh(now, id), false);
+    const opening = orders(save)[0]!;
+    if (openingRewards[id]) assert.deepEqual([opening.xp, opening.gold], openingRewards[id], id);
     const producers = cityProducers(save);
     for (let i = 0; i < 500; i++) {
       const arc = city(save).arc!;
@@ -172,6 +183,38 @@ test("using only the first box cannot fill an XP rail indefinitely", () => {
   assert.ok(orders(save).length > 0);
   assert.ok(orders(save).filter((card) => card.xp > 0).every((card) => card.requirements.some((line) =>
     p2.products.some((item) => item.id === line.item_id))));
+});
+
+test("Meadowbrook replaces legacy wheat side cards and keeps rotating a narrow order pool", () => {
+  let save = activateOrderModel(fresh(now, "city1"), false);
+  const wheat = cityProducers(save)[0]!.products[0]!.id;
+  for (const quantity of [1, 2]) {
+    const starter = orders(save)[0]!;
+    assert.deepEqual(starter.requirements, [{ item_id: wheat, quantity }]);
+    save = deliver(save, starter);
+  }
+  const arc = city(save).arc!;
+  const gate = arc.cards.find(({ purpose }) => purpose === "gate")!;
+  const isWheatOnly = (card: Order) => card.requirements.length === 1 && card.requirements[0]!.item_id === wheat;
+  assert.ok(arc.cards.every((card) => !isWheatOnly(card)));
+  const savedSide = arc.cards.find(({ purpose }) => purpose === "support")!;
+  arc.cards = arc.cards.map((card) => card === savedSide
+    ? { ...card, requirements: [{ item_id: wheat, quantity: 1 }], gold: 46 }
+    : card);
+  save = activateOrderModel(JSON.parse(JSON.stringify(save)), true);
+  const gold = save.gold;
+  for (let i = 0; i < 16; i++) {
+    const cards = city(save).arc!.cards;
+    assert.equal(cards.length, 5);
+    assert.deepEqual(cards[0], gate);
+    assert.ok(cards.every((card) => !isWheatOnly(card)));
+    const side = cards.find(({ purpose }) => purpose === "support")!;
+    assert.equal(side.xp, 0);
+    save = deliver(save, side);
+    assert.ok(city(save).arc!.cards.every((card) =>
+      card.purpose !== "support" || JSON.stringify(card.requirements) !== JSON.stringify(side.requirements)));
+  }
+  assert.ok(save.gold > gold);
 });
 
 test("a clean save can fund all five city unlocks with orders and no purchases", () => {
@@ -286,4 +329,51 @@ test("new-game boosts pay the displayed XP once and preserve established progres
     assert.equal(earned.gold, save.gold + 50);
     assert.equal(transition(earned, { type: "deliver", id: card.id }, now).kind, "blocked");
   }
+});
+
+test("all enabled towns rotate side orders without recycling their opening product", () => {
+  for (const { id } of cityRules.filter((rule) => rule.enabled)) {
+    const producers = cityProducers(fresh(now, id));
+    const first = producers[0]!;
+    const initialProduct = first.products[0]!.id;
+    const arc = emptyArc(first.id);
+    arc.opening = 2;
+    settleArc(arc, id, producers, 225, 0);
+    const gate = arc.cards[0]!;
+    assert.equal(gate.purpose, "gate", id);
+    for (let i = 0; i < 16; i++) {
+      assert.deepEqual(arc.cards[0], gate, id);
+      const side = arc.cards.find((card) => card.purpose === "support");
+      assert.ok(side, id);
+      assert.equal(side.xp, 0, id);
+      assert.ok(!side.requirements.some((line) => line.item_id === initialProduct), id);
+      deliverArc(arc, side.id, producers);
+      settleArc(arc, id, producers, 225, 0);
+      assert.ok(arc.cards.every((card) => card.purpose !== "support" ||
+        JSON.stringify(card.requirements) !== JSON.stringify(side.requirements)), id);
+    }
+  }
+});
+
+test("shared energy grows per unlocked town without refilling, resetting, or losing overflow", () => {
+  const started = activateOrderModel(fresh(now), false);
+  assert.equal(energyCap(started), 100);
+  started.xp = 1_000_000;
+  started.gold = 1_000_000;
+  const later = now + energyIntervalMs * 30;
+  const second = transition(started, { type: "travel", id: "city1" }, later).state;
+  assert.equal(energyCap(second), 120);
+  assert.equal(second.stamina, 100);
+  assert.equal(advance(second, later + energyIntervalMs - 1).stamina, 100);
+  assert.equal(advance(second, later + energyIntervalMs).stamina, 101);
+  const third = transition(second, { type: "travel", id: "city2" }, later).state;
+  assert.equal(energyCap(third), 140);
+  const previous = transition(third, { type: "travel", id: "city6" }, later).state;
+  assert.equal(energyCap(previous), 140);
+  assert.equal(advance(previous, later + energyIntervalMs * 100).stamina, 140);
+  previous.stamina = 200;
+  const newest = transition(previous, { type: "travel", id: "city9" }, later).state;
+  assert.equal(energyCap(newest), 280);
+  assert.equal(newest.stamina, 200);
+  assert.equal(advance({ ...newest, stamina: 310 }, later + energyIntervalMs * 100).stamina, 310);
 });

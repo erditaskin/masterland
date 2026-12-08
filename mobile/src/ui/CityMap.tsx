@@ -18,6 +18,7 @@ import {
 } from "../game/engine";
 import { ActionButton, AppButton, Button, Label } from "./Controls";
 import { CityCard } from "./CityCard";
+import { AtlasButton } from "./WorldAtlas";
 import { cityScenes } from "./cityScenes";
 import {
   DesignBox,
@@ -169,6 +170,7 @@ export function CityMap({
   onOffsetChange,
   initialView,
   onViewChange,
+  onOpenAtlas,
 }: {
   currentCity: string;
   save: Save;
@@ -179,6 +181,7 @@ export function CityMap({
   initialOffset?: () => number;
   initialView?: () => { cityID: string; achievements: boolean };
   onViewChange?: (cityID: string, achievements: boolean) => void;
+  onOpenAtlas: () => void;
   onOffsetChange: (y: number) => void;
   onReturn: () => void;
   onTravel: (id: string) => void;
@@ -227,6 +230,11 @@ export function CityMap({
           key="cities"
           testID="cityRouteScroll"
           data={stops}
+          ListHeaderComponent={
+            <View style={{ marginBottom: 12 }}>
+              <AtlasButton entry label={tx("Dünya Atlası", "World Atlas")} testID="open-world-atlas" onPress={onOpenAtlas} />
+            </View>
+          }
           ItemSeparatorComponent={() => <View style={{ height: 34 * scale }} />}
           keyExtractor={(id) => id}
           contentOffset={{ x: 0, y: initialOffset?.() ?? 0 }}

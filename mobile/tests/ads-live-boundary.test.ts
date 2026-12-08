@@ -92,6 +92,8 @@ function fixture(
         },
       },
     },
+    "../game/appleRelease": { isAppleSandboxRelease: () => false },
+    "../account/appConfig": { appConfig: { get: () => ({ rewardedAdsEnabled: true }) } },
     "./verifiedEnergyRepository": {
       cancelVerifiedEnergyAd: async () => {
         cancellations++;

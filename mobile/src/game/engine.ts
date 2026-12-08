@@ -109,7 +109,8 @@ export const producers: Producer[] = plans
     })),
   }));
 // Atlas chains use the same city-local order and production engine.
-const previewPlans = Object.entries(reference.city_preview_producers).flatMap(
+const previewPlans = Object.entries(reference.city_preview_producers)
+  .flatMap(
   ([cityID, chains]) => chains.map((chain, slot) => ({ cityID, chain, slot })),
 );
 const previewProducers: Producer[] = previewPlans.map(
@@ -341,7 +342,8 @@ function cityOrderXp(c: City) {
 function cityOrderArc(cityID: string) {
   const ruleIndex = cityRules.findIndex((rule) => rule.id === cityID);
   const start = levelFloor(cityRules[ruleIndex]!.level, true);
-  const nextRule = cityRules[ruleIndex + 1];
+  // Legacy İpekyolu orders still use the previously shipped terminal-city curve.
+  const nextRule = cityID === "city5" ? undefined : cityRules[ruleIndex + 1];
   const next = levelFloor(nextRule?.level ?? cityRules[ruleIndex]!.level + 9, true);
   return { xpSpan: next - start, nextGold: nextRule?.gold ?? 0 };
 }
@@ -738,8 +740,14 @@ export const energyIntervalMs =
 export const productionBatchSize = 80;
 export const productionCooldownMs = 120000;
 export const productionPowerCosts = reference.energy_design.power_costs;
-// Compatibility export: this is a passive refill limit, never a wallet capacity.
-export const energyCap = (_s: Save) => 100;
+// The highest unlocked town determines the shared passive refill limit.
+export function energyCap(s: Save) {
+  for (let index = cityRules.length - 1; index >= 0; index--) {
+    const rule = cityRules[index]!;
+    if (rule.enabled && Object.hasOwn(s.cities, rule.id)) return 100 + index * 20;
+  }
+  return 100;
+}
 export const energyUpgradeCost = (_s: Save) => 3;
 export const energyBoostDurationMs = 2 * 60 * 60 * 1000;
 export const energyBoostDailyLimit = 2;
@@ -780,14 +788,14 @@ export function energyDeadline(s: Save, units: number) {
   return remaining <= boosted ? start + remaining / 3 : boost.endsAt + remaining - boosted;
 }
 export function nextEnergySeconds(s: Save, now: number): number | null {
-  if (s.stamina >= 100) return null;
+  if (s.stamina >= energyCap(s)) return null;
   const currentTime = Math.max(now, s.energyAt);
   const nextUnit = Math.floor(energyElapsed(s, currentTime) / energyIntervalMs) + 1;
   return Math.ceil((energyDeadline(s, nextUnit) - currentTime) / 1000);
 }
 export function energyCountdown(s: Save, now: number) {
-  if (s.stamina >= 100) return "";
-  const seconds = Math.max(0, Math.ceil((energyDeadline(s, 100 - s.stamina) - now) / 1000));
+  if (s.stamina >= energyCap(s)) return "";
+  const seconds = Math.max(0, Math.ceil((energyDeadline(s, energyCap(s) - s.stamina) - now) / 1000));
   const h = Math.floor(seconds / 3600),
     m = Math.floor((seconds % 3600) / 60),
     sec = seconds % 60;
@@ -870,7 +878,7 @@ export function productionLock(s: Save, p: Producer, mode: number) {
   const item = p.products[mode - 1];
   if (!item) return "unavailable";
   if (mode > 1 && !s.discoveries.includes(item.id)) return "discovery";
-  if (mode > 1 && s.stamina <= 100 &&
+  if (mode > 1 && s.stamina <= energyCap(s) &&
       !productionMastery(s).slice(0, mode - 1).every((rule) => rule.unlocked)) return "mastery";
   if (mode > 1 && s.stamina < productionPowerCosts[mode - 1]!) return "energy";
   return null;
@@ -878,10 +886,10 @@ export function productionLock(s: Save, p: Producer, mode: number) {
 
 export function productionPlan(s: Save, p: Producer) {
   const selected = city(s).powers?.[p.id] ?? 1;
-  const unlocked = selected > 1 && s.stamina <= 100 &&
+  const unlocked = selected > 1 && s.stamina <= energyCap(s) &&
     s.stamina >= productionPowerCosts[selected - 1]! &&
     productionMastery(s).slice(0, selected - 1).every((rule) => rule.unlocked);
-  const effective = s.stamina > 100 || unlocked ? selected : 1;
+  const effective = s.stamina > energyCap(s) || unlocked ? selected : 1;
   return {
     selected,
     effective,
@@ -1108,7 +1116,7 @@ export function achievementState(s: Save, a: Achievement) {
 }
 function grantEnergy(s: Save, _capacity: number, energy: number, now: number) {
   s.stamina += energy;
-  if (s.stamina >= 100) s.energyAt = now;
+  if (s.stamina >= energyCap(s)) s.energyAt = now;
 }
 export function migrateCurrentSave(s: Save, now: number): Save {
   const out = copySave(s);
@@ -1150,7 +1158,7 @@ export function migrateCurrentSave(s: Save, now: number): Save {
   }
   if (testModeEnabled) out.testOnly = true;
   delete out.staminaCapacity;
-  if (out.stamina >= 100) out.energyAt = now;
+  if (out.stamina >= energyCap(out)) out.energyAt = now;
   return out;
 }
 /** Old saves retain their wire shape; active Season saves have no storage inventory. */
@@ -1461,12 +1469,11 @@ export function transition(
         s.cities[action.id] = newCity(action.id);
         if (s.orderModelVersion === 1)
           s.cities[action.id]!.arc = emptyArc(s.cities[action.id]!.owned[0]!);
-        const energy = Math.max(0, energyCap(s) - s.stamina);
-        if (energy > 0) grantEnergy(s, 0, energy, now);
+        if (base.stamina >= energyCap(base)) s.energyAt = now;
         s.gems += 5;
         s.rewardQueue = s.rewardQueue!.filter((notice) => notice.cityID !== rule.id);
         s.rewardQueue!.push({ id: `city-visited-${rule.id}`, kind: "achievement",
-          title: name(rule.id), ornament: "gift", gold: 0, gems: 5, energy, xp: 0 });
+          title: name(rule.id), ornament: "gift", gold: 0, gems: 5, energy: 0, xp: 0 });
       }
       retainOrders(c, s.cityID, orders(base));
       const destination = s.cities[action.id]!;
@@ -1569,9 +1576,9 @@ export function transition(
     }
     case "test-energy-fill": {
       if (!testModeEnabled) return blocked(message("Test modu kapalı.", "Test mode is disabled."));
-      s.stamina = Math.max(100, s.stamina);
+      s.stamina = Math.max(energyCap(s), s.stamina);
       s.energyAt = now;
-      return done("tap", message("Test: enerji 100’e tamamlandı.", "Test: energy refilled to 100."));
+      return done("tap", message("Test: enerji tavanına tamamlandı.", "Test: energy refilled to the cap."));
     }
     case "test-level-up": {
       if (!testModeEnabled) return blocked(message("Test modu kapalı.", "Test mode is disabled."));
@@ -1609,7 +1616,7 @@ export function transition(
       )
         return blocked(message("Güç modu için önce bu ürünü birleştirerek keşfet.", "Merge to discover this item before using this power mode."));
       if (s.stamina < plan.cost) return blocked(message("Dayanıklılık yenileniyor.", "Not enough energy. It’s recharging."));
-      if (s.stamina >= 100) s.energyAt = now;
+      if (s.stamina >= energyCap(s)) s.energyAt = now;
       s.stamina -= plan.cost;
       if (s.stamina === 0) {
         if (s.welcomeEnergy === "available") s.welcomeEnergy = "pending";

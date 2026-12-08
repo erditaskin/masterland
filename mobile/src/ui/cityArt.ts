@@ -11,7 +11,6 @@ export const cityArt: Readonly<
       shelfFrame?: ImageSourcePropType;
       frame: ImageSourcePropType;
       chrome: ImageSourcePropType;
-      heading?: { label: string; source: ImageSourcePropType };
       board?: {
         cell: ImageSourcePropType;
         frame: ImageSourcePropType;
@@ -20,6 +19,26 @@ export const cityArt: Readonly<
     }
   >
 > = Object.freeze({
+  city9: {
+    scene: require("../../assets/art/treasurebay/scene.png"),
+    chrome: require("../../assets/art/cities-v1/city4-chrome.png"),
+    frame: require("../../assets/art/cities-v1/city4-frame.png"),
+  },
+  city8: {
+    scene: require("../../assets/art/undercity/scene.png"),
+    chrome: require("../../assets/art/cities-v1/city4-chrome.png"),
+    frame: require("../../assets/art/cities-v1/city4-frame.png"),
+  },
+  city7: {
+    scene: require("../../assets/art/stargate/scene-concept-v2.png"),
+    chrome: require("../../assets/art/cities-v1/city5-chrome.png"),
+    frame: require("../../assets/art/cities-v1/city5-frame.png"),
+  },
+  city17: {
+    scene: require("../../assets/art/manespring/scene.png"),
+    chrome: require("../../assets/art/cities-v1/city1-chrome.png"),
+    frame: require("../../assets/art/cities-v1/city1-frame.png"),
+  },
   city6: {
     scene: require("../../assets/art/frostpine/scene.jpg"),
     chrome: require("../../assets/art/cities-v1/city3-chrome.png"),
@@ -29,10 +48,6 @@ export const cityArt: Readonly<
     shelfFrame: require("../../assets/art/wood-composites-v2/navigation.png"),
     navigationFrame: require("../../assets/art/wood-composites-v2/shelf.png"),
     environment: require("../../assets/art/approved-iphone-v1/city1-environment.png"),
-    heading: {
-      label: "Belenyaka",
-      source: require("../../assets/art/approved-iphone-v1/city1-heading.png"),
-    },
     board: {
       cell: require("../../assets/art/belenyaka-html/cell.png"),
       frame: require("../../assets/art/approved-iphone-v1/city1-frame.png"),

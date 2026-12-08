@@ -8,7 +8,7 @@ export const BOARD_LAYOUT_VERSION = 2 as const;
 export const BELENYAKA_COLUMNS = 6;
 
 export function usesStandardCityLayout(cityID: string): boolean {
-  return ["city1", "city2", "city3", "city4", "city5", "city6"].includes(cityID);
+  return ["city1", "city2", "city3", "city4", "city5", "city6", "city17", "city7", "city8", "city9"].includes(cityID);
 }
 
 export function boardColumns(cityID: string): number {

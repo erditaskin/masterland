@@ -6,11 +6,12 @@ export function resolveSaveNamespace(input: {
   testMode?: string;
   controlled?: string;
   rankingLocal?: boolean;
+  appleSandboxRelease?: boolean;
 }) {
-  const controlled =
+  const controlled = input.appleSandboxRelease === true || (
     input.controlled === "true" &&
     input.channel === "testflight" &&
-    input.testMode !== "true";
+    input.testMode !== "true");
   return {
     controlled,
     key: input.rankingLocal ? LOCAL_RANKING_SAVE_KEY : controlled ? CONTROLLED_SAVE_KEY : NORMAL_SAVE_KEY,

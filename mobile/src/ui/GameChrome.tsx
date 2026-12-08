@@ -46,6 +46,7 @@ import {
   cityOrderProgress,
   newGameXpBoost,
   level,
+  energyCap,
   nextEnergySeconds,
   name,
   type Save,
@@ -133,7 +134,7 @@ function EnergyWalletStatus({ save, icon, bounds, boostBounds }: {
   const boost = save.energyBoost;
   const currentTime = Math.max(now, save.energyAt, boost?.startedAt ?? 0);
   const active = !!boost && boost.endsAt > currentTime;
-  const filling = save.stamina < 100;
+  const filling = save.stamina < energyCap(save);
   const pulse = useRef(new NativeAnimated.Value(0)).current;
   useEffect(() => {
     if (!filling && !active) return;

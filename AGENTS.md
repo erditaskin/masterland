@@ -80,4 +80,4 @@ Yeni şehirde metinleri ve erişilebilirlik etiketlerini Türkçe ve İngilizce 
 
 ## Simülatör kullanımı ve temizlik
 
-Varsayılan cihaz Device Hub’daki iPhone 16 Pro (iOS 18.6, UDID `0BC91558-F286-4AEF-B78A-B1724D72D6CB`) simülatörüdür. Testler arasında bu cihazı yeniden kullanın. Temiz kurulum veya bağımsız sistem izni akışı zorunluysa göreve özel bir simülatör oluşturun. Kanıtı kaydeder kaydetmez bu geçici cihazı kapatın ve silin. Ana cihazı, mevcut kaydını ve diğer projelerin kaynaklarını koruyun.
+Varsayılan cihaz Device Hub’daki iPhone 16 Pro (iOS 18.6, UDID `17584765-8961-4205-8ADE-57BD493A0303`) simülatörüdür. Testler arasında bu cihazı yeniden kullanın. Temiz kurulum veya bağımsız sistem izni akışı zorunluysa göreve özel bir simülatör oluşturun. Kanıtı kaydeder kaydetmez bu geçici cihazı kapatın ve silin. Ana cihazı, mevcut kaydını ve diğer projelerin kaynaklarını koruyun.

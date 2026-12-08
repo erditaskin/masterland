@@ -42,3 +42,9 @@ Xcode kaynak bağlantısı artık doğrudan ../data/content-reference.json dosya
 ## Masterland uygulama adı
 
 Uygulama görünen adı `app1_name_tr = Masterland` anahtarındadır. React Native arayüzü bu sözlüğü okur. Expo mağaza/OS adı `mobile/app.json` içinde tutulur; marka değişikliğinde iki değer birlikte güncellenir. İçerik kimlikleri marka adından türetilmez.
+
+## Yeraltı ve Saklıkoy · 7 Aralık 2026
+
+Yeraltı (Undercity, `city8`) için geçerli ürün sırası ve Türkçe adlar `data/content-reference.json` dosyasında, İngilizce karşılıkları `data/locales/en.json` dosyasındadır. [Yeraltı kitapları, büyüleri, asaları ve tomarları](kararlar.md#yeraltı-büyü-kitaplığı-kapak-ve-ad-sırası) bölümünde görsel sıra ve son adlar birlikte yer alır.
+
+Saklıkoy (Treasurebay), sıradaki korsan koyudur. Görsel üretim referansı [Saklıkoy tasarım dosyasıdır](../design/yeraltı-saklıkoy/saklıkoy/tasarım.md). Bu iki şehrin web Atlası ve yayın katalogları, ilgili sürüm App Review'a gönderildikten sonra mobil kaynağa göre eşitlenir.

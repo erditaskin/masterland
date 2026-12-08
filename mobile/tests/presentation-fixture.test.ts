@@ -283,3 +283,107 @@ test("Atlas cities ship all 113 product slots and every adjacent merge tier", as
   }
   assert.equal(productIDs.size, 113);
 });
+
+test("Karbasan spark profiling changes only the local presentation switch", async () => {
+  const { presentationReview } = await import("../src/ui/visualReview");
+  const route = "masterland-reveal://presentation-review/reveal-create-sparks-off";
+  assert.equal(presentationReview(route, true, "local"), "reveal-create-sparks-off");
+  assert.equal(presentationReview(route, false, "local"), null);
+  for (const channel of ["production", "testflight"])
+    assert.equal(presentationReview(route, true, channel), null);
+
+  const now = 1796558400000;
+  assert.deepEqual(
+    presentationFixture(now, false, "reveal-create-sparks-off"),
+    presentationFixture(now, false, "reveal-create"),
+  );
+});
+
+test("Karbasan effect profiling routes share one board and are local QA only", async () => {
+  const { presentationReview } = await import("../src/ui/visualReview");
+  const base = "masterland-reveal://presentation-review/";
+  const now = 1796558400000;
+  const reference = presentationFixture(now, false, "reveal-create-profile-animation");
+  for (const effect of ["no-snow", "no-sparks", "no-grow"]) {
+    const view = "reveal-create-profile-" + effect;
+    assert.equal(presentationReview(base + view, true, "local"), view);
+    assert.equal(presentationReview(base + view, false, "local"), null);
+    assert.equal(presentationReview(base + view, true, "production"), null);
+    assert.equal(presentationReview(base + view, true, "testflight"), null);
+    assert.deepEqual(presentationFixture(now, false, view), reference);
+  }
+});
+
+
+test("Undercity is playable and its fixture entry remains local", async () => {
+  const { presentationReview } = await import("../src/ui/visualReview");
+  const { boardCapacity } = await import("../src/game/grid");
+  const route = "masterland-undercity://presentation-review/undercity";
+  assert.equal(presentationReview(route, true, "production"), null);
+  assert.equal(presentationReview(route, true, "testflight"), null);
+  assert.equal(presentationReview(route, false, "local"), null);
+  assert.equal(presentationReview(route, true, "local"), "undercity");
+  assert.equal(cityRule("city8")?.enabled, true);
+
+  const now = 1794996000000;
+  const save = presentationFixture(now, false, "undercity");
+  assert.equal(save.cityID, "city8");
+  assert.equal(boardCapacity(save.cityID), 48);
+  const groups = cityProducers(save);
+  assert.deepEqual(groups.map(({ products }) => products.length), [8, 7, 8, 8, 8]);
+  const shown = new Set(city(save).board.flatMap((tile) => tile ? [tile.item] : []));
+  for (const index of [0, 1, 3, 4]) {
+    assert(groups[index]!.products.every(({ id }) => shown.has(id)));
+  }
+  assert(validateSave(save));
+  const produced = transition(save, { type: "produce", id: groups[0]!.id }, now);
+  assert.equal(produced.kind, "produce");
+  assert.equal(save.stamina - produced.state.stamina, 1);
+  const merged = transition(produced.state, { type: "move", from: 0, to: 6 }, now);
+  assert.equal(merged.kind, "merge");
+  assert.equal(city(merged.state).board[6]?.item, groups[0]!.products[4]!.id);
+});
+
+test("Treasurebay is playable and delivers through the shared board", async () => {
+  const { presentationReview } = await import("../src/ui/visualReview");
+  const { boardCapacity } = await import("../src/game/grid");
+  const route = "masterland-undercity://presentation-review/treasurebay";
+  assert.equal(presentationReview(route, true, "production"), null);
+  assert.equal(presentationReview(route, true, "testflight"), null);
+  assert.equal(presentationReview(route, false, "local"), null);
+  assert.equal(presentationReview(route + "?lang=en", true, "local"), "treasurebay");
+  assert.equal(cityRule("city9")?.enabled, true);
+
+  const now = 1794996000000;
+  const save = presentationFixture(now, false, "treasurebay");
+  assert.equal(save.cityID, "city9");
+  const travel = { type: "travel", id: "city9" } as const;
+  const previous = presentationFixture(now, false, "undercity");
+  const rule = cityRule("city9", previous)!;
+  assert.equal(transition({ ...previous, gold: rule.gold }, travel, now).kind, "blocked");
+  const funded = { ...previous, xp: save.xp, gold: rule.gold };
+  assert.equal(transition({ ...funded, gold: rule.gold - 1 }, travel, now).kind, "blocked");
+  const arrived = transition(funded, travel, now).state;
+  assert.equal(arrived.cityID, "city9");
+  assert.equal(arrived.gold, 0);
+  assert.equal(city(arrived).owned.length, 1);
+  assert.equal(orders(arrived)[0]?.requirements[0]?.item_id, "city9-item-1-1");
+  assert.equal(boardCapacity(save.cityID), 48);
+  const groups = cityProducers(save);
+  assert.deepEqual(groups.map(({ products }) => products.length), [8, 8, 8, 8, 8]);
+  assert(validateSave(save));
+  const produced = transition(save, { type: "produce", id: groups[0]!.id }, now);
+  assert.equal(produced.kind, "produce");
+  assert.equal(save.stamina - produced.state.stamina, 1);
+  const merged = transition(produced.state, { type: "move", from: 0, to: 6 }, now);
+  assert.equal(merged.kind, "merge");
+  assert.equal(city(merged.state).board[6]?.item, groups[0]!.products[4]!.id);
+
+  const order = orders(save).find(({ requirements }) => requirements.every(({ item_id, quantity }) =>
+    city(save).board.filter((tile) => tile?.item === item_id).length >= quantity));
+  assert(order);
+  const delivered = transition(save, { type: "deliver", id: order.id }, now);
+  assert.equal(delivered.kind, "reward");
+  assert.equal(delivered.state.gold - save.gold, order.gold);
+  assert.equal(delivered.state.xp - save.xp, order.xp);
+});

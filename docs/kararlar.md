@@ -954,3 +954,164 @@ Doğal dolum dakikada bir enerji verir. Etkin 3× boost sırasında her 20 saniy
 Sonraki App Store derlemesi `EXPO_PUBLIC_API_URL=https://api.erdapi.com` ile alınır. Mobil istemci bu adrese `App: masterland` gönderir. Yayındaki eski sürüm `api.masterland.app` üzerinden başlıksız çalışmaya devam eder. Erdapi değişiklikleri sonraki değişikliklerle aynı App Review gönderimine dahil edilir.
 
 Başarılar başlığındaki geçici ünlem, Erdapi kayıt isteğinin durumunu gösterir. İlk sonuç gelene kadar beyaz, başarılı yanıtta soluk yeşil, hata yanıtında soluk kırmızı görünür.
+
+## 4 Aralık 2026 — Yelepınar ve Yıldızkapı
+
+Yelepınar (Manespring) ve Yıldızkapı (Stargate) sırayla oynanabilir hazırlanacak. Kullanıcı Yelepınar için Bakım Kulübesi, Eğitim Alanı, Binek Padoku, Eyer Atölyesi ve Yem Ambarı zincirlerini onayladı. Yıldızkapı için Şifalı Bitki Bahçesi, Havan Tezgâhı, İksir Kazanı, Damıtma Düzeneği ve Simya Masası zincirlerini onayladı. Basamakların sırası Atlas içerik ağacındaki Yew ve Moonglow kayıtlarından gelir.
+
+İlk teslim Yelepınar'ın tamamını yerel uygulamada görme ve test etme turudur. Canlı yayın kapsamı yoktur.
+
+### Yıldızkapı yerel inceleme
+
+Kullanıcı Yıldızkapı için alacakaranlıktaki simya adası sahnesini, koyu ceviz ve eskitilmiş pirinç arayüzünü, mor vitrayı ve turkuaz vurguyu kabul etti. Ürün basamakları onaylı beş zincire göre hazırlanır. Simülatör incelemesinde şehir Yelepınar'dan sonra gelir. Seviye 60 ve 75.000 altın ilk yerel denge değerleridir. Görev ödülleri mevcut ortak motorun değerleridir. Canlı yayın kapsamı yoktur.
+
+### 1.0.9 sürüm adayı
+
+Yelepınar'ın görev getirisi İpekyolu'ndan, Yıldızkapı'nın görev getirisi Yelepınar'dan biraz yüksek olacak. Ortak görev ödülüne Yelepınar'da yüzde 11, Yıldızkapı'da yüzde 12 artış uygulanır. Şehir açılış eşikleri ve önceki şehirlerin ödülleri korunur. İki şehir 1.0.9 (26) yerel Release adayında oynanabilir. App Review gönderimi bekletilir.
+
+Sonraki onayla App Review gönderiminden önce Erdapi şehir kataloğunun canlıya alınması ve iki şehrin kayıt akışının doğrulanması istendi. 1.0.9 için App Store Connect yayın seçeneği manuel olarak kaydedildi. App Review onayı otomatik yayına dönüşmez.
+
+## 5 Aralık 2026 — AppConfig ve elmas mağazası kapsamı
+
+Masterland AppConfig’in ilk kapsamı elmas mağazası, ödüllü reklam ve duyurudur. Mobil uygulama geçerli Erdapi yapılandırmasını, son geçerli yerel kopyayı ve paketli varsayılanları bu öncelik sırasıyla kullanır. Elmas paketleri mevcut satış kataloğundan alınır. Türkiye fiyatları TL, diğer mağazalar için referans fiyatlar USD üzerinden değerlendirilecek. Kesin fiyatlar birlikte seçilecek.
+
+Oyun misafir hesabıyla oynanabilir. Elmas satın almak için kalıcı hesap bağlanır. Kayıtlı hesabın mevcut veritabanı kaydı, hesap bağlama sırasındaki yerel kayda önceliklidir. Apple işlemi, Erdapi’nin kredilediği kayıt cihazda kalıcı olarak saklandıktan sonra tamamlanır.
+
+### 1.0.10 mağaza hazırlığı ve Sandbox
+
+1.0.9 (26) manuel yayınlandı ve Türkiye App Store kataloğunda doğrulandı. 1.0.10, 1.0.9 kapsamını, Apple elmas satın alımını ve mağaza medyası güncellemesini içerir. Yeni mobil derlemelerde üretim backend’i `https://api.erdapi.com`, Sandbox backend’i `https://api-test.erdapi.com` adresidir. İki ortamda da `App: masterland` kullanılır. Eski adres yalnız eski istemcilere destek için backend tarafında geçici olarak kalır.
+
+Türkçe ve İngilizce medya sırası yeni Gameplay Reveal önizlemesi, Karbasan, Yılbaşı Panayırı, Dünya Atlası, Yeşildere, Şekerpınar, Mavikoy, Demirocak, İpekyolu, Yelepınar ve Yıldızkapı’dır. Her şehir çekiminde beş üretim grubunun dördüncü basamaktan zincir sonuna kadar olan ürünleri tahtada yer alır.
+
+Sandbox ödeme kabulü için arşiv komutundan önce `mobile/scripts/testflight-payment-env.sh` aynı kabukta yüklenir. Build 28'de `EXPO_PUBLIC_CONTROLLED_ACCEPTANCE` ve `EXPO_PUBLIC_APP_STORE_PURCHASES_ENABLED` arşiv komutuna aktarılmadığı için Market fiyat göstermedi. Arşiv yalnız iç TestFlight'a yüklenir. Yüklemeden sonra `Masterland İç Test` grubunda build'in `Testing` durumu doğrulanır. Gerçek iPhone'da 100 elmas alımı, iptal ve yeniden açılışta bakiyenin korunması kontrol edilir. Üretim adayı AppConfig, Apple ödeme ve mağaza medyasını kapsar.
+
+Mobil AppConfig sözleşmesi `GET /v1/app-config` ve `App: masterland` başlığını kullanır. Sürüm 1 yanıtında `version: 1`, `gemStoreEnabled`, `rewardedAdsEnabled` ve `announcement` bulunur. Duyuru `null` veya 1–500 karakterlik `tr` ve `en` metinlerinden oluşur. Uygulama açılışta ve ön plana dönüşte kontrol eder. Doğrulanmış uzak yanıt, ortama özel son geçerli yerel kopya ve paketli varsayılanlar öncelik sırasıdır. Satın alma ve reklam işlemleri mevcut sunucu ve derleme kontrollerinden de geçer.
+
+Build 30, AppConfig ve satın alma sonrası açılış ekranı düzeltmesini iç TestFlight’a taşır. iPhone’da Sandbox mağaza ayarı kapatılıp açıldığında fiyatlar bunu izledi. Satın alma sonrası splash görünmedi ve Erdapi 20.29.47’de bakiyeyi 429’dan 529’a çıkardı. Evopanel `Masterland ayarları` ekranında Canlı ve Test · Sandbox ortamları ayrı drawer formları olarak açılır. İki API de kendi yapılandırma dosyasını salt okunur bağlar. `Masterland satın almaları` ekranı ortam seçimine göre ürün bazında teslim edilen adetleri ve son 100 kaydı, ilgili veritabanından sınırlı salt okunur yetkiyle gösterir. Canlı ödeme kapısı kapalıdır.
+
+Üretim adayı 31, ödeme açılışı sırasında StoreKit’in doğruladığı `AppTransaction` ortamına bakar. Sandbox işlemleri `api-test.erdapi.com` üzerinden ve ayrı hesap/kayıt alanıyla çalışır. Production işlemleri canlı API’ye gider ve sunucu kapısına tabidir. StoreKit ortamı doğrulanamazsa satın alma açılmaz. Build 31, App Store dağıtımına uygun yükleme seçeneğiyle hazırlanır ve fiziksel iPhone kabulü önce iç TestFlight’ta yapılır. Dört IAP taslağında dört paketi de gösteren aynı orijinal iPhone Market ekran görüntüsü kullanılabilir.
+
+5 Aralık 2026’da build 31’in fiziksel iPhone Sandbox kabulünde fiyatlar açıldı, iptal bakiyeyi değiştirmedi ve yeniden açılışta bakiye korundu. Erdapi’de 21.33.58’de gerçekleşen tek `gems100` kredisi 26. revizyonda bakiyeyi 529’dan 629’a çıkardı. Dört IAP’ın inceleme görüntüleri ve notları kaydedildi. Build 31, 1.0.10 App Store taslağında seçilebilir durumda. Paid Apps Agreement aktif ve manuel yayın seçili. App Review’a gönderim yapılmadı.
+
+5 Aralık 2026’da Erdapi üretim ödeme kapısı `api.erdapi.com` üzerinde `Production`, test kapısı `api-test.erdapi.com` üzerinde `Sandbox` döndü. Ödeme kökeni OAuth ve reklam geri çağrılarından ayrı ayarlanır. AppConfig ve bootstrap doğrulandı. Gerçek ücretli alım Apple onayı ve yayın sonrasında doğrulanacak. Karbasan kapak PNG’si İngilizce ve Türkçe ürün sayfalarına eklendi. 1.0.10 (31) ile 100, 250, 600 ve 1.500 elmas paketleri aynı gönderilmemiş inceleme taslağında doğrulandı.
+
+## 4 Aralık 2026 — Gameplay Reveal çekim akışı
+
+Gameplay Reveal 20 saniye olarak planlanır. Karbasan atmosferinden sonra Karbasan'da gelişmiş tahta ve üretim, Yıldızkapı'da iki farklı zincirden sürükleyerek birleştirme, Demirocak'ta XP ve bilet veren iki sipariş gösterilir. Şehir ekranı ve Dünya Atlası'nın ardından Masterland logosu ve “Play Now!” kapanışı gelir. Çekim tahtaları yalnızca yerel tanıtım kayıtlarıdır. Normal oyun üretimi ve ödül kuralları çekim için değiştirilmez.
+
+Gameplay Reveal oyun kayıtları kurguda 1,5× hızda kullanılır. Explore, Şekerpınar şehir ekranından ara şehir listesi beklemesi görünmeden Dünya Atlası'na geçer. Harita iki yöne kaydırılır ve Şekerpınar'da 4× yakınlaşmayla biter.
+
+## 7 Aralık 2026 — Tahta performansı kabulü
+
+Performans çalışması mevcut oyun davranışını, görevleri ve kayıt garantilerini korur. Sabit hamle dizileri ve geciken kayıt testi referans alınır. Yayın kabulü, davranış testlerine ek olarak Release simülatöründe görsel ve etkileşim kontrolü ile fiziksel iPhone'da tekrarlanabilir kazanım gerektirir. Ölçüm ve kabul adımları [tahta performansı doğrulamasında](tahta-performans-dogrulamasi.md) tutulur.
+
+## 7 Aralık 2026 — Yeraltı ve Saklıkoy için Review sonrası Atlas eşitlemesi
+
+Yeraltı ve Saklıkoy'u içeren sürüm App Review'a gönderildikten sonra, gönderilen derlemenin onaylı Türkçe ve İngilizce üretici adları, ürün adları ve basamak sırası web Atlası'na ve ilgili ana içerik kaynaklarına işlenir. Web Atlası'nın yayın kataloğu, ürün ağacı referansı, mobil Atlas ve ilgili belgeler gönderilen katalogla karşılaştırılır. Özellikle Yeraltı'ndaki birleşen yazı/parşömen zinciri ve Nekromansi Ocağı ile Saklıkoy'daki Korsan Bayrak Atölyesi ve aranıyor ilanlarını içeren Korsan Hatıraları zinciri kontrol edilir. Atlas'ın şehir erişim durumu oyunculara sunulan sürümle uyumlu gösterilir. Bu güncelleme için tetik App Review gönderiminin tamamlanmasıdır.
+
+### Yeraltı yerel önizlemesi
+
+Yeraltı için üretim grupları Büyü Kitaplığı, Asa Tezgâhı, Büyü Malzemeleri Kristali, Yazı ve Parşömen Atölyesi ve Nekromansi Ocağıdır. Beş üreticide toplam 39 ürün bulunur. Yerel önizleme 6 × 8 tahta ve ortak şehir ilerlemesini kullanır. Önerilen yerel denge değerleri 69 genel seviye, 95.000 altın ve ortak sipariş ödülüne yüzde 13 şehir artışıdır. Release simülatöründe üretim, birleşme ve görev teslimi denendi. İlk üretim 1 enerji harcadı. Teslimat 205 altın verdi ve kalan şehir XP'si 1.800'den 1.356'ya indi.
+
+Yeraltı'nın şehir tabelasında Türkçe ve İngilizce başlık yazısı beyazdır.
+
+#### Yeraltı Büyü Kitaplığı kapak ve ad sırası
+
+Sekiz kapak, yeşil, turkuaz, mavi, altın sarısı, kehribar, ametist, koyu mor ve kızıl sırasını izler. Sabit ürün kimlikleri ve basamaklar korunur. Mobil katalog adları aşağıdaki sırayı kullanır. Web Atlası eşitlemesi, ilgili sürüm App Review'a gönderildikten sonra yapılır.
+
+| Basamak | Türkçe | İngilizce |
+| --- | --- | --- |
+| T1 | Yeşil boş büyü kitabı | Green Blank Spellbook |
+| T2 | Turkuaz acemi büyü kitabı | Teal Novice Spellbook |
+| T3 | Mavi yıldızlı çırak kitabı | Blue Star Apprentice Spellbook |
+| T4 | Altın güneşli kalfa kitabı | Golden Sun Journeyman Spellbook |
+| T5 | Kehribar mühürlü uzman kitabı | Amber Seal Specialist Spellbook |
+| T6 | Ametist usta kitabı | Amethyst Master Spellbook |
+| T7 | Mor hilalli büyük usta kitabı | Violet Moon Grandmaster Spellbook |
+| T8 | Kızıl yakut büyü külliyatı | Scarlet Ruby Spell Compendium |
+
+#### Yeraltı Nekromansi Ocağı
+
+Nekromansi Kitaplığı'nın kitap koleksiyonu, aynı ürün kimliklerini ve basamakları taşıyan sekiz görünür büyü efektine dönüştürüldü. Üreticinin adı Nekromansi Ocağı (Necromancy Crucible). Büyüler birleştirme ürünüdür ve mevcut sipariş döngüsünü kullanır.
+
+| Basamak | Türkçe | İngilizce |
+| --- | --- | --- |
+| T1 | Gölge kıvılcımı | Shadow Spark |
+| T2 | Hayalet burgacı | Spectral Whorl |
+| T3 | Zehir sarmalı | Venom Spiral |
+| T4 | Kor ateş topu | Ember Fireball |
+| T5 | Çatallı yıldırım | Forked Lightning |
+| T6 | Dönen bıçak ruhu | Whirling Blade Spirit |
+| T7 | Kor yağmuru | Cinder Rain |
+| T8 | Kızıl ruh girdabı | Crimson Spirit Vortex |
+
+#### Yeraltı asa ve parşömen basamakları
+
+Asa Tezgâhı'nın ahşap, yıldız, kor, yıldırım, hilal ve taç siluetleri her basamağı ayırır. Yazı ve Parşömen Atölyesi'nde ilk ürünler yazı yaprağıdır. Üst basamaklar Nekromansi Ocağı'nın özgün büyü motiflerini mühür ve parşömen cildiyle taşır. Sabit ürün kimlikleri, ödül çarpanı ve zincir uzunlukları korunur.
+
+**Asa Tezgâhı**
+
+| Basamak | Türkçe | İngilizce |
+| --- | --- | --- |
+| T1 | Çatallı asa dalı | Forked Wand Twig |
+| T2 | Bakır sargılı çubuk | Copper-Wrapped Rod |
+| T3 | Gök yıldızı asası | Sky Star Wand |
+| T4 | Kor kristali asası | Ember Crystal Wand |
+| T5 | Yıldırım çatalı | Lightning Fork Staff |
+| T6 | Mor hilal asası | Violet Crescent Staff |
+| T7 | Kızıl taç asası | Crimson Crown Staff |
+
+**Yazı ve Parşömen Atölyesi**
+
+| Basamak | Türkçe | İngilizce |
+| --- | --- | --- |
+| T1 | Boş yazı yaprağı | Blank Writing Leaf |
+| T2 | Mürekkepli yazı yaprağı | Inked Writing Leaf |
+| T3 | Gölge mührü sayfası | Shadow Seal Page |
+| T4 | Ateş topu tomarı | Fireball Scroll |
+| T5 | Yıldırım tomarı | Lightning Scroll |
+| T6 | Bıçak ruhu tomarı | Blade Spirit Scroll |
+| T7 | Kor yağmuru tomarı | Cinder Rain Scroll |
+| T8 | Kızıl geçit tomarı | Crimson Gate Scroll |
+
+### Saklıkoy görsel yönü
+
+Saklıkoy (Treasurebay), kaya oyuğuna saklanmış bir korsan limanıdır. Kızıl yelkenli, fenerli iskele ve turkuaz su üst sahnede kalır. [Saklıkoy görsel referansı](../design/yeraltı-saklıkoy/saklıkoy/tasarım.md) tahta ölçeğini, portre ve ürün ölçülerini, zincirlerin siluetlerini ve ekonomi doğrulamasını tanımlar. Pusula Tezgâhı yerine Korsan Bayrak Atölyesi kullanılır. Aranıyor ilanları Korsan Hatıraları zincirindedir.
+
+#### Saklıkoy yerel katalog ve ekonomi
+
+Saklıkoy mobil katalogda `city9`, Yeraltı'nın ardından 10. sıradadır. Yerel QA'da 78 genel seviye ve 118.000 altınla açılır. Harita Tezgâhı, Korsan Bayrak Atölyesi, Hazine Zulası, Kaptan Tezgâhı ve Korsan Hatıraları sekizer ürün içerir. Oyuncu ilerleyişi 6 × 8 tahta ve ortak görev sistemi üzerinden işler.
+
+Görev seçim kurallarına dokunulmadan şehir ödül katsayısı Yeraltı'ndaki 1,13'ten Saklıkoy'da 1,14'e çıkarıldı. Aynı eşya, adet ve görev türünü kullanan 500 örnekte Yeraltı 330.515 XP ve 152.284 altın, Saklıkoy 333.450 XP ve 153.574 altın verdi. Yuvarlama ve ortak destek görevlerinin sıfır XP kuralı korundu. Şehir yalnızca `local` test kanalında açılır.
+
+## 7 Aralık 2026 — Sıralamada kullanıcı adı moderasyonu
+
+Oyuncu detayında Türkçe ve İngilizce kullanıcı adı bildirme eylemi bulunur. Bildirim, görülen adı ve hedef oyuncunun sabit kimliğini taşır. Aynı bildirenin aynı ad sürümüne ilişkin tekrarı tek kayıt olarak işlenir. Yetkili panel kullanıcısı bildirimi inceler ve gerekiyorsa güncel ad hâlâ bildirimdeki ad sürümüyse onu benzersiz bir varsayılan adla değiştirir. Puan, sıralama ve ilerleme korunur. Kararı veren yetkili ve işlem zamanı kayıt altına alınır. Bildiren kişinin kimliği karşı tarafa gösterilmez.
+
+Ad sıfırlaması ve ilgili hesaba özel mesaj aynı işlemde kaydedilir. Alıcı mesajı bir kez görür. Okundu bilgisi hesap düzeyindedir ve mesajın Profilime git eylemi kullanıcı adı düzenleme ekranına gider. Açılış Mesajları'nın genel yayınları cihaz düzeyinde okunmuş sayılır. Özel moderasyon mesajı herkese açık AppConfig içinde yayınlanmaz.
+
+**TR:** Kullanıcı adınız, topluluk kurallarımıza aykırı bulunduğu için sıfırlandı. Lütfen küfür, hakaret, ırkçılık veya ayrımcılık içermeyen yeni bir kullanıcı adı seçin. Puanlarınız ve oyun ilerlemeniz korunuyor.
+
+**EN:** Your username was reset because it violated our Community Guidelines. Please choose a new username that does not contain profanity, insults, racism, or discriminatory language. Your scores and game progress are unchanged.
+
+Oyuncu yalnızca Erdapi'ye bildirim kaydı gönderir. Evopanel'deki yetkili **Kullanıcı adını sıfırla** eylemini çalıştırır. Oyuncular arası engelleme bu akışın kapsamı dışındadır. Bildirim, sıfırlamadan sonraki ilk uygulama açılışında, ilgili hesap doğrulandıktan sonra gösterilir. Web'de TR/EN kullanım koşulları ve topluluk kuralları `/terms/` ve `/tr/terms/` altında tutulur.
+
+## 7 Aralık 2026 — Açılış Mesajları
+
+Genel yayınlar, Masterland AppConfig sözleşmesine eklenen sıralı mesaj listesinden gelir. Evopanel'de Canlı ve Test · Sandbox ayrı tutulur. Mesajda sabit kimlik, Türkçe ve İngilizce başlık ve metin ile isteğe bağlı tam uygulama sürümü ve yayın aralığı yer alır. Sürüm notu, duyuru, kampanya ve butonlu mesaj türleri kullanılır. Butonlu mesajın Türkçe ve İngilizce etiketi, Atlas, Şehirler veya Market hedefinden biriyle birlikte tanımlanır.
+
+Oyuncu bir genel mesajı kapatınca okundu bilgisi cihazda saklanır. Metin düzenlemesi eski okundu kaydını korur. Yeni bir kez gösterim için yeni mesaj oluşturulur. Hedefe gidildiğinde kuyruk sonraki açılışa kadar durur. Yeni oyuncuda öğretici, ödeme veya ödül ekranı varken ferman bekler. Kullanıcı adı moderasyon mesajı yalnız oturum sahibine ait uçtan gelir ve sunucuda hesap başına okunmuş sayılır. Mobil uygulama kişiye özel metni sabit TR/EN içeriğinden gösterir.
+
+İzole Sandbox doğrulama örneği Erdapi API deposundaki `docs/masterland-launch-messages.sandbox.json` dosyasıdır. Örnek, Yeraltı ve Saklıkoy sürüm notu için Şehirler butonunu ve kuyruk sırası için ikinci bir duyuruyu içerir. Bu örnek bir yayın işlemi yapmaz.
+
+## 8 Aralık 2026 — İkinci şehrin güncel adı
+
+`city1` oyuncuya Türkçe Yeşildere, İngilizce Meadowbrook olarak gösterilir. Yeni kullanıcı metinlerinde, mağaza materyallerinde ve Atlas referanslarında bu adlar kullanılır. Belenyaka adı geçmiş tasarım kayıtlarında ve geriye uyumluluk sağlayan dahili anahtarlarda kalır.
+
+## 8 Aralık 2026 — Şehir ilerlemesine bağlı enerji ve ısınma
+
+Enerji havuzu ortaktır. Pasif dolum Karbasan'da 100, Yeşildere'de 120, Şekerpınar'da 140 ile başlar ve açılmış en ileri şehrin sırasına göre 20 artar. Şehir açılışındaki eski enerji dolumu kaldırılır, elmas hediyesi korunur. Şehir değiştirmek enerji eklemez veya bakiyeyi düşürmez. Ödül ve satın alma ile oluşan tavan üstü enerji korunur. Ustalık olmadan yüksek güç kullanımına izin veren bonus enerji eşiği, şehrin dolum tavanını izler.
+
+Şehir aşaması 7 ve üzerindeyken mevcut ısınma sistemi bir turda bir kart gösterebilir. Kart yalnız eldeki enerji ve tahta alanıyla yapılabilir bir rota bulunduğunda çıkar. Tahmini maliyet 48 enerji ve 24 hamleyi aşamaz. Aşama 8'de ürün aralığı T4–T8'dir. Oyuncu mevcut uygun bir XP görevine veya hazır üretici açılış görevine sahipse yeni ısınma turu açılmaz. Mevcut on dakikalık ortak bekleme ve bir defalık ödül uygulanır.
+
+Tüm şehirlerde ilk üreticinin ilk ürünü tek başına 0 XP'li yan görev olarak verilmez. Açılış ve üretici kapısı görevleri korunur. Yan görevde son teslim edilen ürün kümesi doğrudan tekrarlanmaz. Diğer uygun kartlarda en uzun süredir teslim edilmemiş ürünler tercih edilir.

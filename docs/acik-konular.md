@@ -249,3 +249,7 @@ Karbasan’ın onaylı İngilizce adı Frostpine. Beş üretici ve Tier sırası
 | 5 | Oyuncak Atölyesi | 10 | Ahşap parça → Tekerlek seti → Oyuncak araba → Oyuncak vagon → Lokomotif → Oyuncak tren → Ray seti → Tren istasyonu → Kış tren seti → Noel ekspresi |
 
 Üç bildirim için ilk tercih işletim sisteminde tek seferlik yerel zamanlama. Enerji ve üretici tetikleri mevcut oyun sayaçlarından hesaplanır. Aynı zamana denk gelen üreticiler tek bildirimde toplanır. Uygulama yeniden açılınca eski planlar iptal edilip son duruma ve dil tercihine göre yeniden kurulur. İzin ve bildirim tercihleri Ayarlar’dan yönetilir. Uzaktan kampanya veya cihazlar arası ortak zamanlama istenirse APNs üzerinden ayrı tasarım gerekir.
+
+## 7 Aralık 2026 — Kullanıcı adı moderasyonu yayın kapsamı
+
+App Review 1.2, kullanıcı kaynaklı içerik için yayın öncesi filtreleme, bildirim ve zamanında müdahale, kötüye kullanım yapan kullanıcıları engelleme ve erişilebilir iletişim bilgisi bekler. Masterland'de yeni adlara Erdapi tarafında TR/EN filtre uygulanması ve mevcut destek bağlantısının erişilebilirliği inceleme hazırlığında değerlendirilir. Erdi, oyuncular arası engellemeyi bu özelliğin kapsamına almadı. App Review 1.2 kapsamına ilişkin yayın değerlendirmesi ayrı kalır.
