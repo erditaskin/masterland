@@ -18,6 +18,7 @@ function fixture(
     localSyncFailure?: boolean;
     loadError?: { code: string };
     showError?: boolean;
+    fastVerification?: boolean;
   } = {},
 ) {
   let user: { id: string } | null = { id: owner };
@@ -111,6 +112,7 @@ function fixture(
         redeemed = true;
       },
       verifiedIntentWasRedeemed: async () => redeemed,
+      verifiedRewardUsage: async () => ({ regular: verified ? 1 : 0, boost: 0 }),
     },
     "@react-native-community/netinfo": {
       __esModule: true,
@@ -180,10 +182,11 @@ function fixture(
     { compilerOptions: { module: ts.ModuleKind.CommonJS } },
   ).outputText;
   const exported: Record<string, any> = {};
-  new Function("require", "exports", code)((id: string) => {
+  new Function("require", "exports", "setTimeout", code)((id: string) => {
     assert(id in modules, id);
     return modules[id];
-  }, exported);
+  }, exported, (callback: () => void, delay: number) =>
+    setTimeout(callback, options.fastVerification && delay === 2000 ? 0 : delay));
   return {
     service: exported.energyAds,
     request: () => request,
@@ -275,6 +278,28 @@ test("closing an ad without earning grants nothing", async () => {
   await settle();
   assert.equal(f.credits(), 0);
   assert.equal(f.service.get().rewardPending, false);
+});
+
+test("a missing callback unlocks ads and a late verified reward is delivered once", async () => {
+  const f = fixture({ verified: false, fastVerification: true });
+  await f.service.start();
+  assert.equal(await f.service.watch(), true);
+  f.event("earned");
+  f.event("closed");
+  for (let attempt = 0; attempt < 100 && f.service.get().rewardPending; attempt++)
+    await new Promise((resolve) => setTimeout(resolve, 1));
+  assert.equal(f.service.get().rewardPending, false);
+  assert.equal(f.service.get().error, "verification");
+  assert.equal(f.service.get().dailyUsed, 0);
+  assert.equal(f.credits(), 0);
+  assert.equal(f.cancellations(), 1);
+  f.verified();
+  await settle();
+  await f.service.refreshUsage();
+  assert.equal(f.credits(), 1);
+  assert.equal(f.service.get().error, null);
+  assert.equal(f.service.get().rewardOutcome, "verified");
+  assert.equal(f.service.get().dailyUsed, 1);
 });
 test("manual privacy refresh checks consent even when ads are already permitted", async () => {
   const f = fixture({ verified: false });

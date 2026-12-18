@@ -30,7 +30,7 @@ export const adsConfig = resolveAdsConfig({
   producerRewardedUnit:
     process.env.EXPO_PUBLIC_ADMOB_IOS_PRODUCER_REWARDED_AD_UNIT_ID,
 });
-export type RewardedAdFailure = "consent" | "offline" | "no-fill" | "ad" | "account" | "timeout" | "prepare";
+export type RewardedAdFailure = "consent" | "offline" | "no-fill" | "ad" | "account" | "timeout" | "prepare" | "verification";
 type Snapshot = {
   enabled: boolean;
   phase: AdPhase;
@@ -104,7 +104,7 @@ async function recoverVerifiedRewards(expectedIntent?: string) {
   if (!owner) return;
   recovering = (async () => {
     const pending = await pendingVerifiedEnergyAds(owner);
-    let unapplied = false;
+    let delivered = false;
     for (const { intentID, target, boostDay } of pending) {
       if (accountStore.get().user?.id !== owner) return;
       const local = gameStore.get();
@@ -112,21 +112,30 @@ async function recoverVerifiedRewards(expectedIntent?: string) {
         ? gameStore.dispatch({ type: "verified-ad-reward", receipt: intentID, boostDay, ...target })
         : null;
       if (!result || result.kind === "blocked") {
-        unapplied = true;
         continue;
       }
       await gameStore.flush();
       if (accountStore.get().user?.id !== owner) return;
       await acknowledgeVerifiedEnergyAd(owner, intentID);
+      delivered = true;
     }
     const confirmed = expectedIntent
       ? await verifiedIntentWasRedeemed(owner, expectedIntent)
       : false;
     if (accountStore.get().user?.id !== owner) return;
-    publish({ rewardPending: unapplied || (Boolean(expectedIntent) && !confirmed) });
+    if (delivered || confirmed) {
+      const usage = await verifiedRewardUsage(owner).catch(() => null);
+      if (accountStore.get().user?.id !== owner) return;
+      publish({
+        rewardOutcome: "verified",
+        ...(snapshot.error === "verification" ? { error: null } : {}),
+        ...(usage ? { dailyUsed: usage.regular, boostUsed: usage.boost } : {}),
+      });
+    }
+    publish({ rewardPending: Boolean(awaitingIntent) });
   })()
     .catch(() => {
-      if (expectedIntent && accountStore.get().user?.id === owner)
+      if (expectedIntent && awaitingIntent === expectedIntent && accountStore.get().user?.id === owner)
         publish({ rewardPending: true });
     })
     .finally(() => {
@@ -134,7 +143,7 @@ async function recoverVerifiedRewards(expectedIntent?: string) {
     });
   return recovering;
 }
-let observedOwner: string | null = null;
+let observedOwner = accountStore.get().user?.id ?? null;
 accountStore.subscribe(() => {
   if (adsConfig.testAds) return;
   const owner = accountStore.get().user?.id ?? null;
@@ -144,7 +153,8 @@ accountStore.subscribe(() => {
     awaitingIntent = null;
     consentRevision++;
     controller.reset();
-    publish({ dailyUsed: 0, boostUsed: 0, rewardPending: false, needsAccount: !owner });
+    publish({ dailyUsed: 0, boostUsed: 0, rewardPending: false, rewardOutcome: null, error: null, needsAccount: !owner });
+    if (owner && liveRecoveryStarted) void recoverVerifiedRewards();
   }
 });
 const controller = new EnergyAdController(
@@ -180,18 +190,20 @@ const controller = new EnergyAdController(
           (await verifiedIntentWasRedeemed(intent.ownerID, intent.intentID).catch(() => false)) &&
           accountStore.get().user?.id === intent.ownerID
         ) {
+          if (awaitingIntent !== intent.intentID) return;
           awaitingIntent = null;
-          publish({
-            rewardPending: false,
-            rewardOutcome: "verified",
-            ...(intent.boost
-              ? { boostUsed: Math.min(energyBoostDailyLimit, snapshot.boostUsed + 1) }
-              : { dailyUsed: Math.min(4, snapshot.dailyUsed + 1) }),
-          });
+          publish({ rewardPending: false, rewardOutcome: "verified" });
           return;
         }
         publish({ rewardPending: true });
-        await new Promise((resolve) => setTimeout(resolve, 2000));
+        if (attempt < 7) await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+      if (awaitingIntent === intent.intentID && accountStore.get().user?.id === intent.ownerID) {
+        awaitingIntent = null;
+        if (liveIntent === intent) cancelLiveIntent();
+        // A missing callback must not lock all ad buttons for the rest of the session.
+        // Cancellation only releases the reservation; signed late receipts remain payable.
+        publish({ rewardPending: false, error: "verification" });
       }
       return;
     }
@@ -305,6 +317,7 @@ export const energyAds = {
   refreshUsage: async () => {
     const owner = accountStore.get().user?.id;
     if (!owner || adsConfig.testAds || !snapshot.enabled) return;
+    await recoverVerifiedRewards();
     const usage = await verifiedRewardUsage(owner).catch(() => null);
     if (usage && accountStore.get().user?.id === owner)
       publish({ dailyUsed: usage.regular, boostUsed: usage.boost });

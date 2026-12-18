@@ -1115,3 +1115,9 @@ Enerji havuzu ortaktır. Pasif dolum Karbasan'da 100, Yeşildere'de 120, Şekerp
 Şehir aşaması 7 ve üzerindeyken mevcut ısınma sistemi bir turda bir kart gösterebilir. Kart yalnız eldeki enerji ve tahta alanıyla yapılabilir bir rota bulunduğunda çıkar. Tahmini maliyet 48 enerji ve 24 hamleyi aşamaz. Aşama 8'de ürün aralığı T4–T8'dir. Oyuncu mevcut uygun bir XP görevine veya hazır üretici açılış görevine sahipse yeni ısınma turu açılmaz. Mevcut on dakikalık ortak bekleme ve bir defalık ödül uygulanır.
 
 Tüm şehirlerde ilk üreticinin ilk ürünü tek başına 0 XP'li yan görev olarak verilmez. Açılış ve üretici kapısı görevleri korunur. Yan görevde son teslim edilen ürün kümesi doğrudan tekrarlanmaz. Diğer uygun kartlarda en uzun süredir teslim edilmemiş ürünler tercih edilir.
+
+## 18 Aralık 2026 — Ödüllü reklam kurtarması ve 1.0.12
+
+AdMob imzalı ödül doğrulaması korunur. Doğrulama kısa süre içinde tamamlanamazsa oyuncu yeni bir reklam isteği başlatabilir. Geç gelen doğrulanmış ödül normal teslim akışıyla bir kez uygulanır. Reklam başına enerji ve günlük kota değişmez.
+
+1.0.12 mağaza sürümünde 1.0.11'in Türkçe ve İngilizce başlıkları, açıklamaları ve mevcut mağaza materyalleri korunur. Sürüm notları reklam ödülü düzeltmesini açıklar. Bu sürüm Apple incelemesinden onay aldığında otomatik olarak tüm kullanıcılara yayınlanır.

@@ -22,6 +22,8 @@ function adFailureMessage(error: RewardedAdFailure) {
       return tx("Reklam zamanında yüklenmedi. Tekrar deneyebilirsin.", "The ad took too long to load. You can try again.");
     case "prepare":
       return tx("Reklam ödülü hazırlanamadı. Tekrar deneyebilirsin.", "The reward could not be prepared. You can try again.");
+    case "verification":
+      return tx("Ödül doğrulaması gecikti. Tekrar reklam izleyebilirsin. Onay gelirse önceki ödülün otomatik eklenir.", "Reward verification is delayed. You can watch another ad. Your previous reward will be added automatically if confirmed.");
     default:
       return tx("Reklam hazırlanamadı. Hakkın korunuyor.", "The ad could not be prepared. No reward allowance was used.");
   }
@@ -47,7 +49,10 @@ export function EnergyAdPanel({
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!page) return;
-    const timer = setInterval(() => setNow(Date.now()), 15_000);
+    const timer = setInterval(() => {
+      setNow(Date.now());
+      void energyAds.refreshUsage();
+    }, 15_000);
     return () => clearInterval(timer);
   }, [page]);
   const { offer, remaining } = useEnergyOffer(save);
