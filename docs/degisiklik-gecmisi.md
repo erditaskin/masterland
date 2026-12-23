@@ -872,3 +872,5 @@ Yerel şehir turu uygulaması kaldırılmadan 1.0.12 (62) sürümünden 1.0.12 (
 ### 23 Aralık 2026 — Üretim arşivi ve App Store Connect yüklemesi
 
 Erdi'nin telefon kontrolünden sonra 1.0.13 (64) üretim arşivi oluşturuldu. Mağaza ortamı betiği test modlarını kapatıyor ve Apple ödeme yönlendirmesini etkinleştiriyor. Üretim kayıt anahtarı ve Sandbox ayrımı test edildi. Mobil kaynaklar ve görseller `7eea435` ile uzak `main` dalına aktarıldı. [İmzalı arşiv ve test raporu](verification/2026-12-23-release-1.0.13/README.md) Xcode'un kabul edilen yüklemesini ve üç bağımlılığın sembol uyarılarını içeriyor.
+
+1.0.13 (64) Apple incelemesine gönderildi. Gönderim ekranı tek öğeyi kabul etti. Durum `Waiting for Review`. Apple onayından sonra herkese otomatik yayın seçimi doğrulandı.

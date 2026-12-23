@@ -17,3 +17,7 @@ Uygulama kimliği `com.erditaskin.masterland`. App Store Connect kaydı [Masterl
 Xcode, 23 Aralık 2026 saat 22.03'te yüklemeyi tamamladı. Uygulamanın kendi dSYM dosyası arşivde bulunuyor. React, ReactNativeDependencies ve hermesvm için önceden derlenmiş bağımlılıklarda dSYM bulunmadığından Xcode sembol yükleme uyarısı verdi. Bu çerçevelerdeki çökmelerin bazı satırları simgeleştirilemeyebilir.
 
 Türkçe ve İngilizce yenilik metinleri ile Apple inceleme notları güncellendi. Önceki mağaza açıklamaları ve medya setleri korundu. Otomatik yayın ve tüm kullanıcılara aynı anda dağıtım seçildi.
+
+## İnceleme gönderimi
+
+23 Aralık 2026'da tek öğe olarak iOS 1.0.13 (64) Apple incelemesine gönderildi. App Store Connect, `1 Item Submitted` onayını ve `1.0.13 Waiting for Review` durumunu gösterdi. Gönderimden sonra 64 numaralı derleme, otomatik yayın ve herkese doğrudan dağıtım seçimleri tekrar görüldü. Bu, Apple'ın inceleme için teslim aldığı anlamına gelir. Mağaza onayı ve yayın ayrı aşamalardır.
