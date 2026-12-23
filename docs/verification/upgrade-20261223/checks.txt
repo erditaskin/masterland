@@ -1,0 +1,15 @@
+✔ iOS build 37 keeps every tile, order and balance after upgrade, delivery and cold boot (21.146042ms)
+✔ a returning account restores all 10 towns from the cloud without uploading the fresh board (12.025666ms)
+✔ the last offline move survives an upgrade with the same acknowledged cloud revision (4.588166ms)
+✔ a build 37 cloud restore interrupted before binding replays the exact save and preserves its backup (5.552083ms)
+✔ missing device data cannot overwrite a matching build 37 cloud revision with a new game (4.160875ms)
+✔ missing local data recovers the newest unacknowledged board before sync (10.810041ms)
+✔ an unreadable device save stays untouched and never reaches the upload queue (2.014166ms)
+ℹ tests 336
+ℹ suites 0
+ℹ pass 336
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7487.527209

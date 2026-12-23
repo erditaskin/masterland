@@ -1,3 +1,4 @@
+import { useGameAlert } from "../ui/GameAlerts";
 import {
   createContext,
   useCallback,
@@ -8,7 +9,7 @@ import {
   useSyncExternalStore,
   type PropsWithChildren,
 } from "react";
-import { ActivityIndicator, Alert, AppState, Platform, StyleSheet, View } from "react-native";
+import { ActivityIndicator, AppState, Platform, StyleSheet, View } from "react-native";
 import {
   ErrorCode,
   finishTransaction,
@@ -19,7 +20,7 @@ import {
 import { gemPacks } from "../game/engine";
 import { contentText, languageStore } from "../i18n/locale";
 import { Label } from "../ui/Controls";
-import { colors } from "../ui/theme";
+import { pageInk, pageSurface } from "../ui/pageTheme";
 import { appleReleaseEnvironment, isAppleSandboxRelease } from "../game/appleRelease";
 import { productionRelease, testFlightBeta } from "../game/testMode";
 import { appConfig, useAppConfig } from "./appConfig";
@@ -89,6 +90,7 @@ async function serverEnabled() {
 }
 
 function StoreConnection({ children }: PropsWithChildren) {
+  const showAlert = useGameAlert();
   const language = useSyncExternalStore(languageStore.subscribe, languageStore.get);
   const { gemStoreEnabled } = useAppConfig();
   const owner = useSyncExternalStore(accountStore.subscribe, currentOwner);
@@ -111,10 +113,10 @@ function StoreConnection({ children }: PropsWithChildren) {
     const detail = status === "credited"
       ? contentText("gem_purchase_notice_gems_added", language)
       : status === "unavailable" ? purchaseFeedback(status, failure, language) : undefined;
-    Alert.alert(contentText(title, language), detail, [
+    showAlert(contentText(title, language), detail, [
       { text: contentText("gem_purchase_notice_close", language) },
     ]);
-  }, [appActive, failure, language, owner, status]);
+  }, [appActive, failure, language, owner, status, showAlert]);
   useEffect(() => {
     if (!purchaseBlocking) return;
     const timeout = setTimeout(() => {
@@ -310,7 +312,7 @@ function StoreConnection({ children }: PropsWithChildren) {
         >
           <View style={styles.message} accessible accessibilityRole="progressbar"
             accessibilityLabel={contentText("gem_purchase_progress_title")}>
-            <ActivityIndicator color={colors.ink} size="large" />
+            <ActivityIndicator color={pageInk.gold} size="large" />
             <Label title size={21} style={styles.centered}>
               {contentText("gem_purchase_progress_title")}
             </Label>
@@ -330,14 +332,12 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#160d0ab8",
+    backgroundColor: "#04132bcc",
     padding: 24,
     zIndex: 1000,
   },
   message: {
-    backgroundColor: colors.paper,
-    borderColor: colors.ink,
-    borderWidth: 2,
+    ...pageSurface.navy,
     borderRadius: 18,
     paddingHorizontal: 22,
     paddingVertical: 26,

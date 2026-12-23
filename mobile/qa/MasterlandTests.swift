@@ -2320,8 +2320,12 @@ final class FullBoardRescueTests: XCTestCase {
         let rescue = app.buttons["emergencyDiscard"]
         XCTAssertTrue(rescue.waitForExistence(timeout: 5))
         rescue.tap()
-        let confirmation = app.alerts.firstMatch
+        let confirmation = app.descendants(matching: .any)["game-alert"].firstMatch
         XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        let notice = XCTAttachment(screenshot: app.screenshot())
+        notice.name = "discard-confirmation"
+        notice.lifetime = .keepAlways
+        add(notice)
         let cancel = confirmation.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Vazgeç"])).firstMatch
         XCTAssertTrue(cancel.exists)
         cancel.tap()
@@ -2904,5 +2908,501 @@ final class BoardRenderingReleaseTests: XCTestCase {
             title: "Yıldızkapı", producer: "city7-producer-1", produced: "Şifalı filiz",
             upgraded: "Öz kesesi", highlightID: "partial-order-cell-1", presetPair: (1, 7)
         )
+    }
+}
+
+// Run with the local Release QA bundle. Every URL opens a nonpersistent board.
+final class BoardInterfaceTests: XCTestCase {
+    private let app = XCUIApplication()
+    private func openBoard(_ route: String, producer: String) {
+        app.open(URL(string: route)!)
+        let dialog = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        if dialog.waitForExistence(timeout: 0.6) {
+            let accept = dialog.buttons.matching(NSPredicate(format: "label IN %@", ["Aç","Open"])).firstMatch
+            if accept.exists { accept.tap() }
+        }
+        XCTAssertTrue(app.buttons[producer].waitForExistence(timeout: 12), route)
+    }
+    private func shot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+    override func setUpWithError() throws { continueAfterFailure = false }
+    func testAccountAndTown() {
+        openBoard("masterland-reveal://presentation-review/reveal-workbench", producer: "frostpine-producer-1")
+        let timer = app.descendants(matching: .any)["energy-refill"].firstMatch
+        XCTAssertTrue(timer.waitForExistence(timeout: 4))
+        let energy = app.buttons["stamina"].frame
+        XCTAssertEqual(timer.frame.midX, energy.midX, accuracy: 1)
+        XCTAssertGreaterThan(timer.frame.minY, energy.midY)
+        XCTAssertLessThan(timer.frame.maxY, energy.maxY)
+        shot("energy-refill")
+        app.buttons["board-town-progress"].tap()
+        XCTAssertTrue(app.buttons["tab-board"].waitForExistence(timeout: 4))
+        shot("town")
+        app.buttons["tab-board"].tap()
+        app.buttons["profile-menu"].tap()
+        let edit = app.buttons["accountEditRankingProfile"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 5))
+        shot("settings")
+        edit.tap()
+        let portrait = app.buttons["ranking-avatar-4"]
+        XCTAssertTrue(portrait.waitForExistence(timeout: 5))
+        portrait.tap()
+        XCTAssertTrue(portrait.isSelected)
+        shot("profile-edit")
+        app.buttons["closeRankingProfile"].tap()
+        XCTAssertTrue(edit.waitForExistence(timeout: 4))
+        let scroll = app.descendants(matching: .any)["pageScroll"].firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: 4))
+        let motion = app.descendants(matching: .any).matching(identifier: "setting-motion").firstMatch
+        if !motion.isHittable { scroll.swipeUp() }
+        XCTAssertTrue(motion.isHittable)
+        let vibration = app.descendants(matching: .any)["setting-haptics"].firstMatch
+        let sound = app.descendants(matching: .any)["setting-sound"].firstMatch
+        XCTAssertTrue(vibration.isHittable)
+        let initialSound = String(describing: sound.value)
+        let initialVibration = String(describing: vibration.value)
+        vibration.tap()
+        XCTAssertNotEqual(String(describing: vibration.value), initialVibration)
+        XCTAssertEqual(String(describing: sound.value), initialSound)
+        shot("vibration-off")
+        vibration.tap()
+        XCTAssertEqual(String(describing: vibration.value), initialVibration)
+        let before = String(describing: motion.value)
+        motion.tap()
+        shot("options")
+        XCTAssertNotEqual(String(describing: motion.value), before)
+        motion.tap()
+        XCTAssertEqual(String(describing: motion.value), before)
+        app.buttons["tab-board"].tap()
+        XCTAssertTrue(app.buttons["workbench-bag"].waitForExistence(timeout: 4))
+    }
+    func testAtlasAndMarketPages() {
+        openBoard("masterland-reveal://presentation-review/reveal-workbench", producer: "frostpine-producer-1")
+        app.buttons["tab-cities"].tap()
+        let atlas = app.buttons["open-world-atlas"]
+        XCTAssertTrue(atlas.waitForExistence(timeout: 5))
+        shot("cities")
+        atlas.tap()
+        let zoom = app.buttons["atlas-zoom-in"]
+        XCTAssertTrue(zoom.waitForExistence(timeout: 5))
+        shot("atlas")
+        zoom.tap()
+        XCTAssertTrue(app.buttons["atlas-zoom-out"].isEnabled)
+        app.buttons["atlas-zoom-out"].tap()
+        let marker = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'atlas-city-'"))
+            .allElementsBoundByIndex.first { $0.isHittable && $0.frame.midY > 145 }
+        XCTAssertNotNil(marker)
+        marker?.tap()
+        let back = app.buttons["atlas-city-close"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        shot("atlas-detail")
+        back.tap()
+        app.buttons["atlas-close"].tap()
+        app.buttons["tab-board"].tap()
+        app.buttons["workbench-bag"].tap()
+        app.buttons["tab-season"].tap()
+        XCTAssertTrue(app.buttons["season-ticket-info"].waitForExistence(timeout: 5))
+        shot("fair")
+        app.buttons["season-ticket-info"].tap()
+        app.buttons["season-ticket-info-close"].tap()
+        app.buttons["season-ticket-wallet"].tap()
+        shot("wallet")
+        app.buttons["closePage"].tap()
+        XCTAssertTrue(app.buttons["season-ticket-info"].waitForExistence(timeout: 4))
+    }
+    func testRankAndAvatars() {
+        openBoard("masterland://presentation-review/ranking", producer: "ranking-next")
+        shot("ranking")
+        app.buttons["ranking-next"].tap()
+        XCTAssertTrue(app.buttons["rankingPlayer-51"].waitForExistence(timeout: 4))
+        app.buttons["ranking-previous"].tap()
+        XCTAssertTrue(app.buttons["rankingPlayer-1"].waitForExistence(timeout: 4))
+        app.buttons["jumpToRank"].tap()
+        let own = app.buttons["rankingPlayer-128"]
+        XCTAssertTrue(own.waitForExistence(timeout: 5))
+        XCTAssertTrue(own.isHittable)
+        shot("my-rank")
+        own.tap()
+        XCTAssertTrue(app.buttons["closeRankingProfile"].waitForExistence(timeout: 5))
+        shot("player")
+        app.buttons["closeRankingProfile"].tap()
+        openBoard("masterland://presentation-review/ranking-edit", producer: "ranking-avatar-0")
+        let portrait = app.buttons["ranking-avatar-1"]
+        portrait.tap()
+        XCTAssertTrue(portrait.isSelected)
+        shot("avatars")
+        app.buttons["closeRankingProfile"].tap()
+        openBoard("masterland://presentation-review/account-guest", producer: "closePage")
+        shot("account")
+    }
+    func testSeasonOpening() {
+        openBoard("masterland://arc-qa/season-300",producer:"season-box-ribbon")
+        shot("fair-full")
+        let balance = app.staticTexts["season-ticket-balance"]
+        XCTAssertTrue(balance.label.contains("300"))
+        for remaining in ["296", "292"] {
+            app.buttons["season-box-ribbon"].tap()
+            let action = app.buttons["season-reveal-action"]
+            XCTAssertTrue(action.waitForExistence(timeout: 5))
+            func completed(_ labels: [String]) {
+                let stage = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in labels.contains(action.label) }, object:nil)
+                XCTAssertEqual(XCTWaiter.wait(for:[stage],timeout:6),.completed)
+            }
+            if remaining == "296" {
+                completed(["Aç","Open"])
+                shot("surprise")
+                action.tap()
+            }
+            completed(["Pazara dön","Back to market"])
+            shot("opening-" + remaining)
+            action.tap()
+            XCTAssertTrue(balance.waitForExistence(timeout: 4))
+            XCTAssertTrue(balance.label.contains(remaining),balance.label)
+        }
+    }
+    func testFairWallet() {
+        openBoard("masterland-reveal://presentation-review/reveal-workbench", producer: "frostpine-producer-1")
+        app.buttons["workbench-bag"].tap()
+        app.buttons["tab-season"].tap()
+        let balance = app.staticTexts["season-ticket-balance"]
+        let action = app.buttons["season-reveal-action"]
+        func check(_ tickets: Int, _ energy: Int, _ gems: Int) {
+            XCTAssertTrue(balance.waitForExistence(timeout: 4))
+            XCTAssertTrue(balance.label.hasPrefix(String(tickets)))
+            XCTAssertEqual(app.buttons["stamina"].label, String(energy))
+            XCTAssertEqual(app.buttons["gems"].label, String(gems))
+        }
+        check(300, 84, 25)
+        // This local fixture has a bonus in the first chest. Skip each stage separately.
+        app.buttons["season-box-star"].tap()
+        XCTAssertTrue(action.waitForExistence(timeout: 3))
+        XCTAssertTrue(["Geç","Skip"].contains(action.label))
+        action.tap()
+        XCTAssertTrue(["Aç","Open"].contains(action.label))
+        action.tap()
+        XCTAssertTrue(["Geç","Skip"].contains(action.label))
+        action.tap()
+        XCTAssertTrue(["Pazara dön","Back to market"].contains(action.label))
+        action.tap()
+        check(260, 170, 34)
+        for (box, tickets, energy, gems) in [
+            ("pine", 251, 180, 37), ("ribbon", 247, 188, 38),
+            ("frost", 231, 212, 43), ("bell", 205, 263, 46)
+        ] {
+            app.buttons["season-box-" + box].tap()
+            // Leave the animation uninterrupted while the native frame sampler is running.
+            usleep(3400000)
+            XCTAssertTrue(["Pazara dön","Back to market"].contains(action.label))
+            shot("fair-" + box)
+            action.tap()
+            check(tickets, energy, gems)
+        }
+    }
+    func testSharedPlayfield() {
+        let cases = [
+            ("masterland-reveal","reveal-create","frostpine-producer-1"),
+            ("masterland","board-mixed","producer1"),
+            ("masterland-undercity","treasurebay","city9-producer-1"),
+            ("masterland","badinca","producer10"),
+            ("masterland","yalikoru","producer3"),
+            ("masterland","demirdere","producer18"),
+            ("masterland","ipekyolu","producer23"),
+            ("masterland-manespring","manespring","city17-producer-1"),
+            ("masterland-stargate","stargate","city7-producer-1"),
+            ("masterland-undercity","undercity","city8-producer-1")
+        ]
+        for (scheme, view, producer) in cases {
+            openBoard("\(scheme)://presentation-review/\(view)", producer: producer)
+            let first = app.buttons["cell-0"].frame
+            let last = app.buttons["cell-47"].frame
+            let production = app.buttons[producer].frame
+            let mastery = app.buttons["board-town-progress"].frame
+            print("WORKBENCH \(view) edges=\(first.minX),\(first.minY),\(last.maxX),\(last.maxY) producer=\(production.minY) mastery=\(mastery.minY)")
+            XCTAssertGreaterThan(last.height, 40)
+            let side: CGFloat = 10.0 / 3.0
+            XCTAssertEqual(production.minX, side, accuracy: 0.5)
+            XCTAssertEqual(production.width, (app.frame.width - 2 * side) / 5, accuracy: 0.5)
+            XCTAssertLessThan(last.maxY, production.minY)
+            XCTAssertLessThan(production.maxY, mastery.minY)
+            XCTAssertLessThanOrEqual(mastery.maxX, app.buttons["workbench-bag"].frame.minX + 1)
+            XCTAssertEqual(first.minX, 17, accuracy: 0.5)
+            XCTAssertEqual(first.minY, 700.0 / 3.0, accuracy: 0.5)
+            XCTAssertEqual(first.width, 184.0 / 3.0, accuracy: 0.4)
+            XCTAssertEqual(first.height, 170.0 / 3.0, accuracy: 0.4)
+            XCTAssertEqual(last.maxX, app.frame.width - first.minX, accuracy: 0.4)
+            XCTAssertEqual(last.maxY, first.minY + 8 * first.height, accuracy: 0.5)
+            XCTAssertEqual(production.minY, last.maxY + 10, accuracy: 0.5)
+            shot(view)
+        }
+    }
+    func testProductionAndHold() {
+        let id = "frostpine-producer-1"
+        openBoard("masterland-reveal://presentation-review/reveal-create", producer: id)
+        let producer = app.buttons[id]
+        let stamina = app.buttons["stamina"]
+        XCTAssertEqual(stamina.label, "180")
+        producer.tap()
+        producer.tap()
+        XCTAssertEqual(stamina.label, "178")
+        let snow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cell-' AND label IN %@",["Kar topu", "Snowball"]))
+        XCTAssertEqual(snow.count, 2)
+        snow.element(boundBy:0).press(forDuration:0.1, thenDragTo:snow.element(boundBy:1))
+        XCTAssertEqual(snow.count, 0)
+        XCTAssertEqual(stamina.label, "178")
+        producer.press(forDuration:0.68)
+        XCTAssertTrue(app.descendants(matching:.any)["producerPowerMenu"].waitForExistence(timeout:3))
+        XCTAssertEqual(stamina.label, "178")
+        shot("power")
+    }
+    func testDelivery() {
+        openBoard("masterland-reveal://presentation-review/reveal-orders", producer:"producer18")
+        let card = app.buttons["order-reveal-order-0"]
+        XCTAssertTrue(card.waitForExistence(timeout:5))
+        let before = app.buttons["gold"].label
+        shot("ready")
+        card.doubleTap()
+        // Keep accessibility snapshots outside the UI frame sample.
+        sleep(2)
+        XCTAssertTrue(card.waitForNonExistence(timeout:4))
+        XCTAssertNotEqual(app.buttons["gold"].label,before)
+        XCTAssertTrue(app.buttons["order-reveal-order-1"].exists)
+        shot("delivered")
+    }
+    func testDiscreteInput() {
+        checkInput("masterland-stargate://presentation-review/stargate", producer: "city7-producer-1", pair: "cell-7")
+    }
+    func testBoardCues() {
+        openBoard("masterland-reveal://presentation-review/reveal-workbench", producer: "frostpine-producer-1")
+        let elements = app.descendants(matching: .any)
+        let targets = elements.matching(NSPredicate(format: "identifier BEGINSWITH 'merge-target-'"))
+        let source = app.buttons["cell-1"]
+        let original = source.frame
+        source.tap()
+        XCTAssertTrue(elements["selected-cell-1"].waitForExistence(timeout: 2))
+        XCTAssertEqual(targets.count, 4)
+        for index in [15, 17, 30, 39] {
+            XCTAssertTrue(elements["merge-target-\(index)"].exists)
+        }
+        XCTAssertEqual(source.frame, original)
+        shot("selected")
+        app.buttons["cell-14"].tap()
+        XCTAssertTrue(elements["selected-cell-14"].exists)
+        XCTAssertTrue(elements["ready-order-cell-14"].exists)
+        XCTAssertFalse(elements["ready-order-cell-36"].exists)
+        XCTAssertEqual(targets.count, 0)
+        shot("selected-ready")
+        app.buttons["cell-0"].tap()
+        XCTAssertFalse(elements["selected-cell-14"].exists)
+        XCTAssertTrue(elements["ready-order-cell-14"].exists)
+        source.tap()
+        app.buttons["cell-15"].tap()
+        XCTAssertEqual(source.label, app.buttons["cell-0"].label)
+        XCTAssertTrue(elements["selected-cell-15"].exists)
+        XCTAssertEqual(targets.count, 0)
+        shot("after-merge")
+        openBoard("masterland-reveal://presentation-review/reveal-workbench-still", producer: "frostpine-producer-1")
+        source.tap()
+        XCTAssertTrue(elements["selected-cell-1"].exists)
+        XCTAssertEqual(targets.count, 4)
+        shot("reduced")
+        usleep(470000)
+        shot("reduced-later")
+    }
+    func testWorkbenchInput() {
+        checkInput("masterland-reveal://presentation-review/reveal-workbench-input", producer: "frostpine-producer-1", pair: "cell-15")
+    }
+    private func checkInput(_ route: String, producer: String, pair: String) {
+        openBoard(route, producer: producer)
+        let corner = app.coordinate(withNormalizedOffset: .zero)
+        func center(_ id: String) -> XCUICoordinate {
+            let box = app.buttons[id].frame
+            return corner.withOffset(CGVector(dx: box.midX, dy: box.midY))
+        }
+        let source = center("cell-1"), empty = center("cell-46"), match = center(pair)
+        let group = center(producer)
+        let item = app.buttons["cell-1"].label
+        let blank = app.buttons["cell-46"].label
+        let energy = Int(app.buttons["stamina"].label)!
+        XCTAssertEqual(app.buttons[pair].label, item)
+        // Leave the finger-up animation and frame log clear of the next accessibility query.
+        source.tap()
+        sleep(1)
+        source.press(forDuration: 0.1, thenDragTo: empty,
+                     withVelocity: XCUIGestureVelocity(rawValue: 275), thenHoldForDuration: 0.06)
+        sleep(1)
+        XCTAssertEqual(app.buttons["cell-1"].label, blank)
+        XCTAssertEqual(app.buttons["cell-46"].label, item)
+        empty.press(forDuration: 0.1, thenDragTo: match,
+                    withVelocity: XCUIGestureVelocity(rawValue: 380), thenHoldForDuration: 0.06)
+        sleep(1)
+        XCTAssertEqual(app.buttons["cell-46"].label, blank)
+        XCTAssertNotEqual(app.buttons[pair].label, item)
+        group.doubleTap()
+        sleep(1)
+        group.press(forDuration: 0.7)
+        sleep(1)
+        XCTAssertTrue(app.descendants(matching:.any)["producerPowerMenu"].exists)
+        XCTAssertEqual(Int(app.buttons["stamina"].label), energy - 2)
+    }
+    func testGestureWindow() {
+        let producer = "city7-producer-1"
+        openBoard("masterland-reveal://presentation-review/reveal-merge", producer: producer)
+        // This fixture has a known pair. Resolve locations before timing any events.
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        func center(_ id: String) -> XCUICoordinate {
+            let frame = app.buttons[id].frame
+            return origin.withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+        }
+        let group = center(producer)
+        let source = center("cell-19")
+        let target = center("cell-21")
+        let original = app.buttons["cell-21"].label
+        XCTAssertEqual(original, app.buttons["cell-19"].label)
+        group.doubleTap()
+        source.press(forDuration: 0.10, thenDragTo: target)
+        group.press(forDuration: 0.7)
+        sleep(3)
+        XCTAssertNotEqual(original, app.buttons["cell-21"].label)
+        XCTAssertTrue(app.descendants(matching:.any)["producerPowerMenu"].exists)
+        XCTAssertEqual(app.buttons["stamina"].label, "178")
+    }
+    func testNavigationAndEnglish() {
+        let producer = "frostpine-producer-1"
+        openBoard("masterland-reveal://presentation-review/reveal-create?lang=en", producer: producer)
+        app.buttons["workbench-bag"].tap()
+        XCTAssertTrue(app.buttons["tab-orders"].waitForExistence(timeout: 4))
+        XCTAssertEqual(app.buttons["tab-orders"].label, "Orders")
+        shot("english")
+        for id in ["tab-orders", "board-collection", "board-town-progress", "cityAchievementsHUD", "tab-cities", "tab-season", "tab-market"] {
+            if !["tab-orders", "board-town-progress", "tab-cities"].contains(id) {
+                app.buttons["workbench-bag"].tap()
+            }
+            app.buttons[id].tap()
+            let back = app.buttons["tab-board"]
+            XCTAssertTrue(back.waitForExistence(timeout: 4), id)
+            if id == "tab-orders" { shot("orders-page") }
+            back.tap()
+            XCTAssertTrue(app.buttons[producer].waitForExistence(timeout: 4), id)
+        }
+        XCTAssertEqual(app.buttons["stamina"].label, "180")
+    }
+    func testWorkbenchDelivery() {
+        openBoard("masterland-reveal://presentation-review/reveal-workbench", producer:"frostpine-producer-1")
+        let first = app.buttons["order-workbench-0"]
+        XCTAssertTrue(first.waitForExistence(timeout:4))
+        XCTAssertEqual(app.buttons["stamina"].label,"84")
+        let single = app.buttons["order-workbench-1"]
+        let triple = app.buttons["order-workbench-2"]
+        XCTAssertTrue(first.isHittable && single.isHittable && triple.isHittable)
+        XCTAssertGreaterThan(first.frame.width, single.frame.width)
+        XCTAssertGreaterThan(triple.frame.width, first.frame.width)
+        XCTAssertLessThanOrEqual(triple.frame.maxX, app.frame.maxX)
+        shot("workbench-three")
+        triple.swipeLeft()
+        sleep(1)
+        XCTAssertTrue(app.buttons["order-workbench-4"].isHittable)
+        shot("workbench-scrolled")
+        triple.swipeRight()
+        sleep(1)
+        XCTAssertTrue(first.isHittable)
+        let before=app.buttons["gold"].label
+        first.doubleTap()
+        let achievement = app.descendants(matching:.any)["achievement-notice"]
+        XCTAssertTrue(achievement.waitForExistence(timeout:3))
+        XCTAssertTrue(achievement.waitForNonExistence(timeout:3))
+        XCTAssertTrue(first.waitForNonExistence(timeout:3))
+        XCTAssertNotEqual(app.buttons["gold"].label,before)
+        XCTAssertEqual(app.buttons["cell-14"].label,app.buttons["cell-0"].label)
+        XCTAssertEqual(app.buttons["cell-27"].label,app.buttons["cell-0"].label)
+        XCTAssertNotEqual(app.buttons["cell-36"].label,app.buttons["cell-0"].label)
+        shot("workbench-delivered")
+    }
+    func testBagUpdates() {
+        openBoard("masterland://presentation-review/board-mixed", producer:"producer1")
+        let bag = app.buttons["workbench-bag"]
+        XCTAssertTrue(app.descendants(matching: .any)["bag-news"].waitForExistence(timeout: 4))
+        bag.tap()
+        let collection = app.buttons["board-collection"]
+        let achievements = app.buttons["cityAchievementsHUD"]
+        XCTAssertTrue(collection.waitForExistence(timeout: 3))
+        XCTAssertTrue(collection.label.contains("1 yeni") || collection.label.contains("1 new"))
+        let pending = achievements.label
+        XCTAssertTrue(pending.contains("2 yeni") || pending.contains("2 new"))
+        shot("bag-news")
+        collection.tap()
+        XCTAssertTrue(app.buttons["tab-board"].waitForExistence(timeout: 4))
+        app.buttons["tab-board"].tap()
+        bag.tap()
+        XCTAssertTrue(collection.waitForExistence(timeout: 3))
+        XCTAssertFalse(collection.label.contains("1 yeni") || collection.label.contains("1 new"))
+        XCTAssertEqual(achievements.label, pending)
+        achievements.tap()
+        XCTAssertTrue(app.buttons["tab-board"].waitForExistence(timeout: 4))
+        app.buttons["tab-board"].tap()
+        XCTAssertTrue(bag.waitForExistence(timeout: 4))
+        XCTAssertFalse(app.descendants(matching: .any)["bag-news"].exists)
+    }
+    func testWorkbenchPageDelivery() {
+        openBoard("masterland-reveal://presentation-review/reveal-workbench", producer:"frostpine-producer-1")
+        app.buttons["workbench-bag"].tap()
+        app.buttons["tab-orders"].tap()
+        let first = app.buttons["order-detail-workbench-0"]
+        XCTAssertTrue(first.waitForExistence(timeout:4))
+        first.tap()
+        XCTAssertTrue(first.waitForNonExistence(timeout:4))
+        app.buttons["tab-board"].tap()
+        XCTAssertTrue(app.buttons["workbench-bag"].waitForExistence(timeout:4))
+        XCTAssertFalse(app.buttons["order-workbench-0"].exists)
+        XCTAssertTrue(app.buttons["gold"].label.hasSuffix("508"))
+    }
+    func testWorkbenchTicketEdges() {
+        openBoard("masterland-reveal://presentation-review/reveal-workbench", producer:"frostpine-producer-1")
+        let triple = app.buttons["order-workbench-2"]
+        XCTAssertTrue(triple.waitForExistence(timeout:4))
+        triple.coordinate(withNormalizedOffset:CGVector(dx:0.95,dy:0.12)).tap()
+        let last = app.buttons["guide-item-frostpine-item-5-7"]
+        XCTAssertTrue(last.waitForExistence(timeout:4))
+        XCTAssertTrue(last.isSelected)
+        let middle = app.buttons["guide-item-frostpine-item-4-10"]
+        middle.tap()
+        XCTAssertTrue(middle.isSelected)
+        XCTAssertFalse(last.isSelected)
+        shot("ticket-choose")
+        app.buttons["closePage"].tap()
+        triple.coordinate(withNormalizedOffset:CGVector(dx:0.49,dy:0.89)).tap()
+        XCTAssertTrue(middle.waitForExistence(timeout:4))
+        XCTAssertTrue(middle.isSelected)
+    }
+    func testWorkbenchOrderGuide() {
+        openBoard("masterland-reveal://presentation-review/reveal-workbench", producer:"frostpine-producer-1")
+        app.buttons["next-order"].tap()
+        sleep(1)
+        let item = app.buttons["order-item-workbench-3-frostpine-item-1-5"]
+        XCTAssertTrue(item.isHittable)
+        item.tap()
+        XCTAssertTrue(app.descendants(matching:.any)["orderGuide"].waitForExistence(timeout: 4))
+    }
+    func testWorkbenchTour() {
+        // Keep the accessibility snapshot outside all transition and burst samples.
+        app.open(URL(string: "masterland-reveal://presentation-review/reveal-workbench-tour")!)
+        let dialog = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        if dialog.exists {
+            let accept = dialog.buttons.matching(NSPredicate(format: "label IN %@", ["Aç", "Open"])).firstMatch
+            if accept.exists { accept.tap() }
+        }
+        sleep(10)
+        XCTAssertEqual(app.buttons["stamina"].label, "76")
+        XCTAssertTrue(app.buttons["frostpine-producer-1"].exists)
+    }
+    func testFrameWindow() {
+        openBoard("masterland-reveal://presentation-review/reveal-create-profile-animation", producer:"frostpine-producer-1")
+        // The local profile runs 20 productions and 10 merges over 7.8 seconds.
+        sleep(11)
+        XCTAssertEqual(app.buttons["stamina"].label, "160")
+        shot("production-merge")
     }
 }

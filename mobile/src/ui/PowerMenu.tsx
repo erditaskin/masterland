@@ -1,3 +1,5 @@
+import Animated, { FadeInUp, useReducedMotion } from "react-native-reanimated";
+import { glass } from "./BoardStyle";
 import { Pressable, View } from "react-native";
 import {
   energyCap,
@@ -41,15 +43,13 @@ export function PowerMenu({
 }) {
   const p = producers[anchor.index]!,
     selected = productionPlan(save, p).selected;
-  const menuWidth = 140,
+  const reduced = useReducedMotion() || save.reducedMotion;
+  const menuWidth = 144,
     menuHeight = 270;
   const right = anchor.x + anchor.width + 6 + menuWidth <= width - 8;
   const left = Math.max(
     8,
-    Math.min(
-      width - menuWidth - 8,
-      right ? anchor.x + anchor.width + 6 : anchor.x - menuWidth - 6,
-    ),
+    Math.min(width - menuWidth - 8, right ? anchor.x + anchor.width + 6 : anchor.x - menuWidth - 6),
   );
   const top = Math.max(28, Math.min(anchor.y, height - menuHeight - 65));
   const mastery = productionMastery(save);
@@ -62,9 +62,11 @@ export function PowerMenu({
         onPress={close}
         style={{ position: "absolute", inset: 0 }}
       />
-      <View
+      <Animated.View
+        entering={reduced ? undefined : FadeInUp.duration(170)}
         testID="producerPowerMenu"
         style={{
+          ...glass,
           position: "absolute",
           left,
           top,
@@ -73,7 +75,7 @@ export function PowerMenu({
           borderRadius: 12,
           borderWidth: 1.2,
           borderColor: colors.gold,
-          backgroundColor: colors.navy,
+          backgroundColor: "#152939f7",
           shadowColor: "#000",
           shadowOpacity: 0.35,
           shadowRadius: 7,
@@ -84,7 +86,7 @@ export function PowerMenu({
           pointerEvents="none"
           style={{
             position: "absolute",
-            top: 14,
+            top: Math.max(14, Math.min(menuHeight - 30, anchor.y + anchor.height / 2 - top - 7)),
             ...(right
               ? { left: -7, borderRightWidth: 7, borderRightColor: colors.gold }
               : {
@@ -100,32 +102,31 @@ export function PowerMenu({
             height: 0,
           }}
         />
-        <Label
-          title
-          size={10}
-          color={colors.goldLight}
-          style={{ textAlign: "center", marginBottom: 5 }}
-        >
+        <Label title size={10} color={colors.goldLight} style={{ textAlign: "center", marginBottom: 5 }}>
           {p.name}
         </Label>
-        <Label
-          size={8.5}
-          color="#cad9e2"
-          style={{ textAlign: "center", marginBottom: 5 }}
-        >
+        <Label size={8.5} color="#cad9e2" style={{ textAlign: "center", marginBottom: 5 }}>
           {tx("Üretim gücü", "Production power")}
         </Label>
         {[1, 2, 3, 4].map((mode) => {
           const locked = productionLock(save, p, mode);
           if (locked === "unavailable") return null;
-          const reason = locked === "discovery" ? tx("Önce ürünü keşfet", "Discover item first")
-            : locked === "mastery" ? (() => {
-              const pending = mastery.slice(0, mode - 1).find((rule) => !rule.unlocked);
-              return pending?.missing.length
-                ? tx(`Ürün seviyeleri: ${pending.missing.join(", ")}`, `Item levels: ${pending.missing.join(", ")}`)
-                : tx(`Ustalık veya ${energyCap(save)} üstü enerji`, `Mastery or >${energyCap(save)} energy`);
-            })()
-            : locked === "energy" ? tx("Enerji yetersiz", "Not enough energy") : null;
+          const reason =
+            locked === "discovery"
+              ? tx("Önce ürünü keşfet", "Discover item first")
+              : locked === "mastery"
+                ? (() => {
+                    const pending = mastery.slice(0, mode - 1).find((rule) => !rule.unlocked);
+                    return pending?.missing.length
+                      ? tx(
+                          `Ürün seviyeleri: ${pending.missing.join(", ")}`,
+                          `Item levels: ${pending.missing.join(", ")}`,
+                        )
+                      : tx(`Ustalık veya ${energyCap(save)} üstü enerji`, `Mastery or >${energyCap(save)} energy`);
+                  })()
+                : locked === "energy"
+                  ? tx("Enerji yetersiz", "Not enough energy")
+                  : null;
           return (
             <Button
               key={mode}
@@ -159,7 +160,8 @@ export function PowerMenu({
                     {productionPowerCosts[mode - 1]}x
                   </Label>
                   <Label size={9} color={colors.goldLight}>
-                    {reason ?? tx(`${productionPowerCosts[mode - 1]} enerji`, `${productionPowerCosts[mode - 1]} energy`)}
+                    {reason ??
+                      tx(`${productionPowerCosts[mode - 1]} enerji`, `${productionPowerCosts[mode - 1]} energy`)}
                   </Label>
                 </View>
                 {locked ? (
@@ -175,15 +177,15 @@ export function PowerMenu({
         })}
         <Button
           testID="powerProductDetails"
-          label="Ürün alanları"
+          label={tx("Ürün alanları", "Item chain")}
           onPress={details}
           style={{ height: 32, borderRadius: 6, backgroundColor: "#243d52" }}
         >
           <Label size={10} color={colors.goldLight}>
-            Ürün alanları ›
+            {tx("Ürün alanları ›", "Item chain ›")}
           </Label>
         </Button>
-      </View>
+      </Animated.View>
     </>
   );
 }

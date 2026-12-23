@@ -3,6 +3,7 @@ import { idleHint } from "../src/game/idleHint";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { presentationFixture } from "../src/game/presentationFixture";
+import { generalFloor } from "../src/game/orders/cityArc";
 import {
   achievementProgress,
   achievementState,
@@ -360,8 +361,9 @@ test("Treasurebay is playable and delivers through the shared board", async () =
   const travel = { type: "travel", id: "city9" } as const;
   const previous = presentationFixture(now, false, "undercity");
   const rule = cityRule("city9", previous)!;
-  assert.equal(transition({ ...previous, gold: rule.gold }, travel, now).kind, "blocked");
-  const funded = { ...previous, xp: save.xp, gold: rule.gold };
+  assert.equal(rule.level, 60);
+  assert.equal(transition({ ...previous, xp: generalFloor(60) - 1, gold: rule.gold }, travel, now).kind, "blocked");
+  const funded = { ...previous, xp: generalFloor(60), gold: rule.gold };
   assert.equal(transition({ ...funded, gold: rule.gold - 1 }, travel, now).kind, "blocked");
   const arrived = transition(funded, travel, now).state;
   assert.equal(arrived.cityID, "city9");

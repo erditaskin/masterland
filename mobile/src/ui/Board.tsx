@@ -1,32 +1,28 @@
-import { fulfilledRequirementColor, fulfilledRequirementBorder } from "../game/orderProgress";
-import { BOARD_ROWS, SAVED_BOARD_ROWS } from "../game/grid";
+import { cuts } from "./workbenchArt";
+import { BOARD_ROWS } from "../game/grid";
 import { displayText } from "../i18n/display";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Image,
-  View,
-  StyleSheet,
-  type GestureResponderEvent,
-} from "react-native";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Image, View, StyleSheet, type GestureResponderEvent, type ViewStyle } from "react-native";
 import Animated, {
   cancelAnimation,
+  makeMutable,
   Easing,
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
-  withSequence,
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
+
 import { boardItemArtwork } from "./Art";
-import { standardArtForCity } from "./standardCityArt";
-import { cityArt } from "./cityArt";
+import { productArt } from "./boardArt";
+import { ArrivalEffect } from "./BoardMotion";
+import { type Arrival } from "./flightPath";
+
 import { ReadyGlow, ReadyIcon } from "./ReadyGlow";
-import { DesignImage, DesignSpace, DesignSurface } from "./DesignSpace";
-import { MaterialFrame } from "./DesignMaterial";
-import { useCityTheme } from "./CityThemeProvider";
-import { hitCell } from "../game/boardInput";
+import { DesignImage, DesignSpace } from "./DesignSpace";
+
+import { BoardFocus, type BoardFocusHandle, MergeFrame, ReadyCheck } from "./BoardCues";
+import { hitCell, mergeTargets } from "../game/boardInput";
 import { product, type Tile, type Result } from "../game/engine";
 function PieceImage({
   item,
@@ -37,63 +33,68 @@ function PieceImage({
   width: number;
   height: number;
 }) {
-  const artwork = boardItemArtwork(item);
   const cellSize = Math.min(width, height);
-  let size = Math.min(cellSize, cellSize * 0.79 + 5);
+  const sprite = productArt[item];
+  if (sprite)
+    return (
+      <View
+        style={{
+          width,
+          height,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Image
+          source={sprite}
+          resizeMode="contain"
+          fadeDuration={0}
+          style={{
+            width: width * 0.885,
+            height: cellSize * 0.91,
+            shadowColor: "#301607",
+            shadowOpacity: 0.53,
+            shadowRadius: 2,
+            shadowOffset: { width: 0, height: 2 },
+          }}
+        />
+      </View>
+    );
+  const artwork = boardItemArtwork(item);
+  let size = Math.min(cellSize, cellSize * 0.84 + 5);
   if (item.startsWith("city17-item-3-")) size = cellSize * 0.98;
-  else if (item.startsWith("city17-item-") || item.startsWith("city7-item-") || item.startsWith("city8-item-") || item.startsWith("city9-item-")) size = Math.min(cellSize, size + cellSize * 0.05);
+  else if (
+    item.startsWith("city17-item-") ||
+    item.startsWith("city7-item-") ||
+    item.startsWith("city8-item-") ||
+    item.startsWith("city9-item-")
+  )
+    size = Math.min(cellSize, size + cellSize * 0.05);
   return (
-    <DesignSpace scale={1}>
-      <DesignImage
-        source={artwork.source}
-        crop={artwork.crop}
-        rect={[(width - size) / 2, (height - size) / 2, size, size]}
-        fit
-      />
-    </DesignSpace>
+    <View
+      style={{
+        width,
+        height,
+        shadowColor: "#331708",
+        shadowOpacity: 0.47,
+        shadowOffset: { width: 0, height: 2 },
+        shadowRadius: 2,
+      }}
+    >
+      <DesignSpace scale={1}>
+        <DesignImage
+          source={artwork.source}
+          crop={artwork.crop}
+          rect={[(width - size) / 2, (height - size) / 2, size, size]}
+          fit
+        />
+      </DesignSpace>
+    </View>
   );
 }
 
-const DragPreview = memo(function DragPreview({
-  item,
-  index,
-  columns,
-  width,
-  height,
-  offset,
-}: {
-  item: string;
-  index: number;
-  columns: number;
-  width: number;
-  height: number;
-  offset: SharedValue<{ x: number; y: number }>;
-}) {
-  const style = useAnimatedStyle(() => {
-    const { x, y } = offset.get();
-    return { transform: [{ translateX: x }, { translateY: y }] };
-  });
-  return (
-    <Animated.View
-      pointerEvents="none"
-      testID="board-drag-preview"
-      style={[
-        {
-          position: "absolute",
-          left: (index % columns) * width,
-          top: Math.floor(index / columns) * height,
-          width,
-          height,
-          zIndex: 10,
-        },
-        style,
-      ]}
-    >
-      <PieceImage item={item} width={width} height={height} />
-    </Animated.View>
-  );
-});
-
+type Translation = { x: number; y: number; press: number };
+const resting = { x: 0, y: 0, press: 0 };
 const Piece = memo(
   function Piece({
     tile,
@@ -101,34 +102,45 @@ const Piece = memo(
     columns,
     cellWidth,
     cellHeight,
-    selected,
     dragID,
     reduced,
     ready,
     readyPulse,
     animateReadyIcons,
+    arrival,
+    translation,
   }: {
     tile: Tile;
     index: number;
     columns: number;
     cellWidth: number;
     cellHeight: number;
-    selected: boolean;
     dragID: SharedValue<string>;
     reduced: boolean;
     ready: boolean;
     readyPulse: SharedValue<number>;
     animateReadyIcons: boolean;
+    arrival?: Arrival;
+    translation: SharedValue<Translation>;
   }) {
-    const opacity = useSharedValue(reduced ? 1 : 0.72);
-    useEffect(() => {
-      if (reduced) opacity.set(1);
-      else opacity.set(withTiming(1, { duration: 150, easing: Easing.out(Easing.cubic) }));
-      return () => cancelAnimation(opacity);
-    }, [opacity, reduced]);
-    const style = useAnimatedStyle(() => ({
-      opacity: dragID.get() === tile.id ? 0 : opacity.get(),
-    }));
+    const [flight, setFlight] = useState(reduced ? undefined : arrival);
+    const finish = useCallback(() => setFlight(undefined), []);
+    const moving = !reduced && flight;
+    // The image stays mounted from touch-down through drop. Only the moving
+    // tile subscribes to its own pointer coordinates.
+    const style = useAnimatedStyle(() => {
+      const { x, y, press } = translation.get();
+      const lifted = x !== 0 || y !== 0;
+      return {
+        zIndex: lifted ? 12 : moving ? 4 : 0,
+        transform: [
+          { translateX: x },
+          { translateY: y },
+          { scale: reduced ? 1 : lifted ? 1.08 : 1 - 0.065 * press },
+        ],
+      };
+    });
+    const artwork = <PieceImage item={tile.item} width={cellWidth} height={cellHeight} />;
     return (
       <Animated.View
         pointerEvents="none"
@@ -142,9 +154,14 @@ const Piece = memo(
             alignItems: "center",
             justifyContent: "center",
           },
+          style,
         ]}
       >
-        <Animated.View style={style}>
+        {flight && !reduced ? (
+          <ArrivalEffect arrival={flight} onEnd={finish}>
+            {artwork}
+          </ArrivalEffect>
+        ) : (
           <ReadyIcon
             pulse={readyPulse}
             active={ready && animateReadyIcons && !reduced}
@@ -152,18 +169,10 @@ const Piece = memo(
             tileID={tile.id}
             testID={`ready-icon-cell-${index}`}
           >
-            <View style={{ width: cellWidth, height: cellHeight }}>
-              <PieceImage
-                item={tile.item}
-                width={cellWidth}
-                height={cellHeight}
-              />
-            </View>
+            {artwork}
           </ReadyIcon>
-        </Animated.View>
-        {selected && (
-          <SelectionCorners dragID={dragID} tileID={tile.id} reduced={reduced} />
         )}
+        {ready && !moving && <ReadyCheck pulse={readyPulse} dragID={dragID} tileID={tile.id} />}
       </Animated.View>
     );
   },
@@ -174,77 +183,13 @@ const Piece = memo(
     a.columns === b.columns &&
     a.cellWidth === b.cellWidth &&
     a.cellHeight === b.cellHeight &&
-    a.selected === b.selected &&
     a.reduced === b.reduced &&
     a.ready === b.ready &&
     a.readyPulse === b.readyPulse &&
     a.animateReadyIcons === b.animateReadyIcons &&
+    a.translation === b.translation &&
     a.dragID === b.dragID,
 );
-function SelectionCorners({
-  dragID,
-  tileID,
-  reduced,
-}: {
-  dragID: SharedValue<string>;
-  tileID: string;
-  reduced: boolean;
-}) {
-  const scale = useSharedValue(1);
-  useEffect(() => {
-    if (reduced) {
-      scale.set(1);
-      return;
-    }
-    scale.set(
-      withRepeat(
-        withSequence(
-          withTiming(0.89, { duration: 550, easing: Easing.inOut(Easing.sin) }),
-          withTiming(1, { duration: 550, easing: Easing.inOut(Easing.sin) }),
-        ),
-        2,
-      ),
-    );
-    return () => cancelAnimation(scale);
-  }, [reduced, scale]);
-
-  const style = useAnimatedStyle(() => ({
-    opacity: dragID.get() === tileID ? 0 : 1,
-    transform: [{ scale: scale.get() }],
-  }));
-
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[{ position: "absolute", inset: 3 }, style]}
-    >
-      {[0, 1, 2, 3].map((corner) => (
-        <View
-          key={corner}
-          style={{
-            position: "absolute",
-            width: 13,
-            height: 13,
-            [corner % 2 ? "right" : "left"]: 0,
-            [corner >= 2 ? "bottom" : "top"]: 0,
-            borderTopWidth: 2.5,
-            borderLeftWidth: 2.5,
-            borderTopLeftRadius: 6,
-            borderColor: "#98c86b",
-            shadowColor: "#315220",
-            shadowOpacity: 0.85,
-            shadowRadius: 1,
-            shadowOffset: { width: 0, height: 0 },
-            transform: [
-              { scaleX: corner % 2 ? -1 : 1 },
-              { scaleY: corner >= 2 ? -1 : 1 },
-            ],
-          }}
-        />
-      ))}
-    </Animated.View>
-  );
-}
 
 const OrderHighlight = memo(function OrderHighlight({
   index,
@@ -267,70 +212,29 @@ const OrderHighlight = memo(function OrderHighlight({
       testID={(ready ? "ready-order-cell-" : "partial-order-cell-") + index}
       collapsable={false}
       pointerEvents="none"
-      style={[
-        {
-          position: "absolute",
-          inset: 1.5,
-          borderRadius: 8,
-          backgroundColor: ready
-            ? "rgba(157, 255, 72, 0.33)"
-            : fulfilledRequirementColor,
-          backgroundImage: ready
-            ? "linear-gradient(135deg, rgba(109, 232, 46, 0.36) 0%, rgba(187, 255, 120, 0.20) 50%, rgba(109, 232, 46, 0.36) 100%)"
-            : undefined,
-          borderWidth: ready ? 1.5 : 1,
-          borderColor: ready ? "#96f23b" : fulfilledRequirementBorder,
-        },
-        visibility,
-      ]}
+      style={[StyleSheet.absoluteFill, visibility]}
     >
-      {ready && <ReadyGlow pulse={readyPulse} radius={7} />}
-      {[0, 1, 2, 3].map((corner) => (
-        <View
-          key={corner}
-          style={{
-            position: "absolute",
-            width: 12,
-            height: 12,
-            left: corner % 2 === 0 ? 1 : undefined,
-            right: corner % 2 === 1 ? 1 : undefined,
-            top: corner < 2 ? 1 : undefined,
-            bottom: corner >= 2 ? 1 : undefined,
-            transform: [
-              {
-                rotate: ["0deg", "90deg", "270deg", "180deg"][corner]!,
-              },
-            ],
-          }}
-        >
-          <View
-            style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
-              width: 10,
-              height: 10,
-              borderTopWidth: 1.5,
-              borderLeftWidth: 1.5,
-              borderTopLeftRadius: 7,
-              borderColor: "rgba(71, 112, 34, 0.58)",
-            }}
-          />
-          <View
-            style={{
-              position: "absolute",
-              left: 3,
-              top: 3,
-              width: 3,
-              height: 5,
-              borderTopLeftRadius: 3,
-              borderBottomRightRadius: 3,
-              backgroundColor: "rgba(112, 144, 48, 0.46)",
-              transform: [{ rotate: "-45deg" }],
-            }}
-          />
-        </View>
-      ))}
+      <Image
+        source={cuts.ready[0]}
+        resizeMode="stretch"
+        fadeDuration={0}
+        style={{
+          position: "absolute",
+          left: "-13.068%",
+          top: "-14.557%",
+          width: "126.136%",
+          height: "129.114%",
+          opacity: ready ? 1 : 0.48,
+        }}
+      />
+      <View style={{
+        position: "absolute", inset: 1, borderRadius: 8,
+        borderWidth: ready ? 2.5 : 1.75,
+        borderColor: ready ? "#96f23b" : "#277568",
+        backgroundColor: ready ? "#6de82e61" : "#14876d38",
+      }}>
+        {ready && <ReadyGlow pulse={readyPulse} radius={5.5} />}
+      </View>
     </Animated.View>
   );
 });
@@ -342,7 +246,6 @@ const BoardGrid = memo(function BoardGrid({
   readyPulse,
   dragID,
   columns,
-  paintedGrid,
   cellWidth,
   cellHeight,
 }: {
@@ -352,25 +255,17 @@ const BoardGrid = memo(function BoardGrid({
   readyPulse: SharedValue<number>;
   dragID: SharedValue<string>;
   columns: number;
-  paintedGrid: boolean;
   cellWidth: number;
   cellHeight: number;
 }) {
-  const theme = useCityTheme();
   return (
-    <View
-      pointerEvents="none"
-      style={[
-        StyleSheet.absoluteFill,
-        !paintedGrid && { backgroundColor: theme.paper },
-      ]}
-    >
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {Array.from({ length: columns * BOARD_ROWS }, (_, i) => {
         const tile = board[i];
-        const item = tile?.item;
+        const item = tile?.id;
         const ready = item !== undefined && readyOrderItems.has(item);
         const partial = item !== undefined && partialOrderItems.has(item);
-        if (paintedGrid && !ready && !partial) return null;
+        if (!ready && !partial) return null;
         return (
           <View
             key={i}
@@ -382,33 +277,6 @@ const BoardGrid = memo(function BoardGrid({
               height: cellHeight,
             }}
           >
-            {!paintedGrid &&
-              (cityArt[theme.id]!.board ? (
-                <Image
-                  source={cityArt[theme.id]!.board!.cell}
-                  resizeMode="stretch"
-                  fadeDuration={0}
-                  style={{
-                    position: "absolute",
-                    left: 0,
-                    top: 0,
-                    width: cellWidth,
-                    height: cellHeight,
-                  }}
-                />
-              ) : (
-                <View
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    borderRadius: (cellWidth * 10) / 164,
-                    backgroundColor: theme.paperLight,
-                    backgroundImage: `linear-gradient(135deg, ${theme.paperLight} 0%, ${theme.paper} 100%)`,
-                    borderWidth: (cellWidth * 2) / 164,
-                    borderColor: "#fff2d7",
-                  }}
-                />
-              ))}
             {tile && (ready || partial) && (
               <OrderHighlight
                 index={i}
@@ -424,17 +292,48 @@ const BoardGrid = memo(function BoardGrid({
     </View>
   );
 });
+type CellInput = {
+  start: (index: number, event: GestureResponderEvent) => void;
+  tap: (index: number) => void;
+  select: (index: number) => void;
+};
+
+const CellTarget = memo(function CellTarget({ index, label, selected, style, input }: {
+  index: number;
+  label: string;
+  selected: boolean;
+  style: ViewStyle;
+  input: { current: CellInput };
+}) {
+  return (
+    <View
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityValue={{ text: selected ? "Seçili" : "" }}
+      testID={"cell-" + index}
+      onTouchStart={(event) => input.current.start(index, event)}
+      onAccessibilityTap={() => input.current.tap(index)}
+      onAccessibilityEscape={() => input.current.select(-1)}
+      style={style}
+    />
+  );
+});
+
 export const Board = memo(function Board({
   board,
   readyOrderItems,
   partialOrderItems,
   readyPulse,
+  arrival,
   animateReadyIcons = true,
+  paused,
   columns,
   cellWidth,
   cellHeight,
   frameInset,
   selected,
+  selectedMatches,
   reduced,
   onSelect,
   onTap,
@@ -446,31 +345,39 @@ export const Board = memo(function Board({
   partialOrderItems: ReadonlySet<string>;
   readyPulse: SharedValue<number>;
   animateReadyIcons?: boolean;
+  paused: boolean;
+  arrival?: Arrival & { tileID: string };
   language?: string;
   columns: number;
   cellWidth: number;
   cellHeight: number;
   frameInset: number;
   selected: number | null;
+  selectedMatches: number[];
   reduced: boolean;
   onSelect: (i: number) => void;
   onTap: (i: number) => void;
   onMove: (from: number, to: number, expected: string) => Result | null;
   onInfo: (i: number) => void;
 }) {
-  const theme = useCityTheme();
-  const paintedBoard =
-    columns === 6 ? standardArtForCity(theme.id)?.board : undefined;
-  const paintedGrid = Boolean(paintedBoard);
-  const frameScale =
-    theme.id === "city1" ? (cellWidth * columns) / (7 * 164) : cellWidth / 164;
+  const translations = useMemo(
+    () => Array.from({ length: columns * BOARD_ROWS }, () => makeMutable<Translation>({ ...resting })),
+    [columns],
+  );
   const dragID = useSharedValue("");
-  const offset = useSharedValue({ x: 0, y: 0 });
-  const epoch = useRef(0);
-  const [dragged, setDragged] = useState<{
-    index: number;
-    item: string;
-  } | null>(null);
+  const focus = useRef<BoardFocusHandle>(null);
+  const selectedTile = selected !== null && board[selected] ? selected : null;
+  const hover = useSharedValue(-1);
+  const hoverStyle = useAnimatedStyle(() => {
+    const i = hover.get();
+    return {
+      opacity: i < 0 ? 0 : 1,
+      transform: [
+        { translateX: (i % columns) * cellWidth },
+        { translateY: Math.floor(i / columns) * cellHeight },
+      ],
+    };
+  });
   const touch = useRef<{
     index: number;
     pageX: number;
@@ -478,66 +385,81 @@ export const Board = memo(function Board({
     localX: number;
     localY: number;
     startedAt: number;
-    tile: Tile | null;
     moving: boolean;
+    hover: number;
+    matches: number[];
+    tile: Tile | null;
   } | null>(null);
-
-  const clearDrag = useCallback(
-    (token: number) => {
-      if (epoch.current !== token) return;
+  useEffect(() => {
+    if (!paused || !touch.current) return;
+    translations[touch.current.index]?.set({ ...resting });
+    touch.current = null;
+    hover.set(-1);
+    dragID.set("");
+  }, [paused, translations, dragID, hover]);
+  const finishDrag = (index: number, success: boolean) => {
+    focus.current?.setDragTargets(null);
+    hover.set(-1);
+    const target = translations[index]!;
+    const expected = board[index]?.id;
+    if (success || reduced) {
+      target.set({ ...resting });
       dragID.set("");
-      offset.set({ x: 0, y: 0 });
-      setDragged(null);
-    },
-    [dragID, offset],
-  );
-
-  const returnToSource = () => {
-    const token = epoch.current;
-    if (reduced) {
-      clearDrag(token);
-      return;
+    } else {
+      target.set(
+        withTiming({ ...resting }, { duration: 140, easing: Easing.out(Easing.cubic) }, (done) => {
+          if (done && dragID.get() === expected) dragID.set("");
+        }),
+      );
     }
-    offset.set(
-      withTiming({ x: 0, y: 0 }, { duration: 140 }, (finished) => {
-        if (finished) scheduleOnRN(clearDrag, token);
-      }),
-    );
   };
-
   const trackTouchStart = (index: number, event: GestureResponderEvent) => {
-    const token = ++epoch.current;
-    cancelAnimation(offset);
-    clearDrag(token);
     if (event.nativeEvent.touches.length !== 1) {
+      if (touch.current) finishDrag(touch.current.index, true);
       touch.current = null;
       return;
     }
     const { pageX, pageY, locationX, locationY, timestamp } = event.nativeEvent;
+    if (board[index]) {
+      const motion = translations[index]!;
+      cancelAnimation(motion);
+      motion.set(withTiming({ ...resting, press: 1 }, { duration: 65 }));
+    }
     touch.current = {
       index,
+      moving: false,
+      hover: -1,
+      matches: [],
       pageX,
       pageY,
       localX: (index % columns) * cellWidth + locationX,
       localY: Math.floor(index / columns) * cellHeight + locationY,
       startedAt: timestamp,
       tile: board[index] ?? null,
-      moving: false,
     };
   };
 
+  // One coordinate write per native move. The existing tile follows it without
+  // rebuilding the board, and only a release can commit a move.
   const trackTouchMove = (event: GestureResponderEvent) => {
     const input = touch.current;
-    if (!input?.tile) return;
+    if (!input?.tile || event.nativeEvent.touches.length !== 1) return;
     const x = event.nativeEvent.pageX - input.pageX;
     const y = event.nativeEvent.pageY - input.pageY;
     if (!input.moving) {
       if (x * x + y * y < 25) return;
       input.moving = true;
+      input.matches = selectedTile === input.index ? selectedMatches : mergeTargets(board, input.index);
+      focus.current?.setDragTargets(input.matches);
       dragID.set(input.tile.id);
-      setDragged({ index: input.index, item: input.tile.item });
     }
-    offset.set({ x, y });
+    translations[input.index]!.set({ x, y, press: 0 });
+    const to = hitCell(input.localX + x, input.localY + y, cellWidth, cellHeight, columns);
+    const next = to !== null && input.matches.includes(to) ? to : -1;
+    if (next !== input.hover) {
+      input.hover = next;
+      hover.set(next);
+    }
   };
 
   const trackTouchEnd = (event: GestureResponderEvent) => {
@@ -548,100 +470,57 @@ export const Board = memo(function Board({
     const y = event.nativeEvent.pageY - input.pageY;
     if (input.moving || x * x + y * y >= 25) {
       if (!input.tile) return;
-      const to = hitCell(
-        input.localX + x,
-        input.localY + y,
-        cellWidth,
-        cellHeight,
-        columns,
-      );
-      const result =
-        to !== null && to !== input.index
-          ? onMove(input.index, to, input.tile.id)
-          : null;
-      if (result?.kind === "merge" || result?.kind === "move")
-        clearDrag(epoch.current);
-      else returnToSource();
-    } else if (input.tile && event.nativeEvent.timestamp - input.startedAt >= 450) {
-      onInfo(input.index);
+      const to = hitCell(input.localX + x, input.localY + y, cellWidth, cellHeight, columns);
+      const result = to !== null && to !== input.index ? onMove(input.index, to, input.tile.id) : null;
+      finishDrag(input.index, result?.kind === "merge" || result?.kind === "move");
     } else {
-      onTap(input.index);
+      if (input.tile) translations[input.index]!.set(withTiming({ ...resting }, { duration: 105 }));
+      if (input.tile && event.nativeEvent.timestamp - input.startedAt >= 450) onInfo(input.index);
+      else onTap(input.index);
     }
   };
 
   const cancelTouch = () => {
+    if (touch.current?.tile) finishDrag(touch.current.index, false);
     touch.current = null;
-    returnToSource();
   };
 
+  // A stable target reads the latest committed board even when its label is unchanged.
+  const input = useRef<CellInput>({ start: trackTouchStart, tap: onTap, select: onSelect });
+  useLayoutEffect(() => {
+    input.current = { start: trackTouchStart, tap: onTap, select: onSelect };
+  });
+
+  const [initialTile] = useState(arrival?.tileID);
+  // Keep the original last row attached to its rounded bottom corners.
   const backdrop = useMemo(
-    () => paintedBoard ? (
-        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <DesignSpace scale={1}>
-            {(() => {
-              const source = Image.resolveAssetSource(paintedBoard);
-              if (!source?.width || !source.height) return null;
-              const { width, height } = source;
-              const edge = Math.round(height * 0.022);
-              const sourceRow = (height - 2 * edge) / SAVED_BOARD_ROWS;
-              // Keep the original last row attached to its rounded bottom corners.
-              const upper = Math.round(edge + sourceRow * (BOARD_ROWS - 1));
-              const lower = Math.round(height - edge - sourceRow);
-              const boardWidth = cellWidth * columns + 2 * frameInset;
-              const seam = cellHeight * (BOARD_ROWS - 1) + frameInset;
-              return <>
-                <DesignImage source={paintedBoard} crop={[0, 0, width, upper]} rect={[0, 0, boardWidth, seam]} />
-                <DesignImage source={paintedBoard} crop={[0, lower, width, height - lower]}
-                  rect={[0, seam, boardWidth, cellHeight + frameInset]} />
-              </>;
-            })()}
-          </DesignSpace>
-        </View>
-      ) : (
-        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <DesignSpace scale={cellWidth / 164}>
-            <DesignSurface
-              rect={[
-                0,
-                0,
-                ((cellWidth * columns + 2 * frameInset) * 164) / cellWidth,
-                ((cellHeight * BOARD_ROWS + 2 * frameInset) * 164) / cellWidth,
-              ]}
-              fill={theme.paper}
-              radius={30}
-            />
-          </DesignSpace>
-        </View>
-      ),
-    [paintedBoard, cellWidth, cellHeight, columns, frameInset, theme.paper],
-  );
-  const border = useMemo(
-    () => !paintedGrid && (
-        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <DesignSpace scale={frameScale}>
-            <MaterialFrame
-              rect={[
-                0,
-                0,
-                (cellWidth * columns + 2 * frameInset) / frameScale,
-                (cellHeight * BOARD_ROWS + 2 * frameInset) / frameScale,
-              ]}
-              paper={false}
-              purpose="board"
-            />
-          </DesignSpace>
-        </View>
-      ),
-    [paintedGrid, frameScale, cellWidth, cellHeight, columns, frameInset],
+    () => (
+      <Image
+        source={cuts.board[0]}
+        pointerEvents="none"
+        accessible={false}
+        resizeMode="stretch"
+        fadeDuration={0}
+        style={{
+          position: "absolute",
+          left: (-67 * cellWidth) / 176,
+          top: (-53 * cellHeight) / 158,
+          width: (1190 * cellWidth) / 176,
+          height: (1383 * cellHeight) / 158,
+        }}
+      />
+    ),
+    [cellWidth, cellHeight],
   );
   const cellPositions = useMemo(
-    () => Array.from({ length: board.length }, (_, index) => ({
-      position: "absolute" as const,
-      left: (index % columns) * cellWidth,
-      top: Math.floor(index / columns) * cellHeight,
-      width: cellWidth,
-      height: cellHeight,
-    })),
+    () =>
+      Array.from({ length: board.length }, (_, index) => ({
+        position: "absolute" as const,
+        left: (index % columns) * cellWidth,
+        top: Math.floor(index / columns) * cellHeight,
+        width: cellWidth,
+        height: cellHeight,
+      })),
     [board.length, columns, cellWidth, cellHeight],
   );
 
@@ -666,7 +545,6 @@ export const Board = memo(function Board({
         <BoardGrid
           board={board}
           columns={columns}
-          paintedGrid={paintedGrid}
           readyOrderItems={readyOrderItems}
           partialOrderItems={partialOrderItems}
           readyPulse={readyPulse}
@@ -674,11 +552,28 @@ export const Board = memo(function Board({
           cellWidth={cellWidth}
           cellHeight={cellHeight}
         />
+        {!paused && (
+          <BoardFocus
+            ref={focus}
+            selected={selectedTile}
+            matches={selectedMatches}
+            positions={cellPositions}
+            reduced={reduced}
+          />
+        )}
+        <Animated.View
+          pointerEvents="none"
+          style={[{ position: "absolute", width: cellWidth, height: cellHeight }, hoverStyle]}
+        >
+          <MergeFrame state="hover" />
+        </Animated.View>
         {board.map((t, i) =>
           t ? (
             <Piece
               key={t.id}
-              ready={readyOrderItems.has(t.item)}
+              translation={translations[i]!}
+              arrival={t.id === arrival?.tileID && t.id !== initialTile ? arrival : undefined}
+              ready={readyOrderItems.has(t.id)}
               readyPulse={readyPulse}
               animateReadyIcons={animateReadyIcons}
               tile={t}
@@ -686,7 +581,6 @@ export const Board = memo(function Board({
               columns={columns}
               cellWidth={cellWidth}
               cellHeight={cellHeight}
-              selected={selected === i}
               dragID={dragID}
               reduced={reduced}
             />
@@ -700,36 +594,17 @@ export const Board = memo(function Board({
           onTouchCancel={cancelTouch}
         >
           {board.map((t, i) => (
-            <View
+            <CellTarget
               key={i}
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel={displayText(
-                t ? product(t.item).name : "Boş hücre",
-              )}
-              accessibilityValue={{
-                text: selected === i ? "Seçili" : "",
-              }}
-              testID={"cell-" + i}
-              onTouchStart={(event) => trackTouchStart(i, event)}
-              onAccessibilityTap={() => onTap(i)}
-              onAccessibilityEscape={() => onSelect(-1)}
-              style={cellPositions[i]}
+              index={i}
+              label={displayText(t ? product(t.item).name : "Boş hücre")}
+              selected={selected === i}
+              style={cellPositions[i]!}
+              input={input}
             />
           ))}
         </View>
-        {dragged && (
-          <DragPreview
-            item={dragged.item}
-            index={dragged.index}
-            columns={columns}
-            width={cellWidth}
-            height={cellHeight}
-            offset={offset}
-          />
-        )}
       </View>
-      {border}
     </View>
   );
 });

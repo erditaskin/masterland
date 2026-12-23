@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import * as engine from "../src/game/engine";
-import { activeSeason } from "../src/game/season";
+import { activeSeason, seasonBoxes } from "../src/game/season";
 import { presentationFixture } from "../src/game/presentationFixture";
 function setup(
   disk = new Map<string, string>(),
   beforeWrite?: (key: string, value: string) => Promise<void>,
+  cityTourTestEnabled = false,
 ) {
   let fail = false;
   let resets = 0;
@@ -25,6 +26,7 @@ function setup(
     "../game/season": { activeSeason },
     "../account/cloudLocal": {
       resumeCloudAdoption: async () => {},
+      recoverMissingSave: async () => null,
       cloudKeys: () => ({ signOut: "logout", backup: (owner: string) => `backup/${owner}` }),
       recoverSignOutReset: async () => {
         if (!disk.has("logout")) return false;
@@ -45,7 +47,7 @@ function setup(
       },
     },
     "./localBackup": { preservePreCloudSave: async () => {} },
-    "../game/testMode": { testModeEnabled: false, testFlightBeta: false },
+    "../game/testMode": { testModeEnabled: cityTourTestEnabled, cityTourTestEnabled, testFlightBeta: false },
     "../game/appleRelease": { isAppleSandboxRelease: () => false },
     "@react-native-async-storage/async-storage": storage,
     "expo-file-system/legacy": {
@@ -54,7 +56,6 @@ function setup(
     },
     "../game/engine": engine,
     "../game/presentationFixture": { presentationFixture },
-    "../game/migrate": {},
   };
   const code = ts.transpileModule(
     readFileSync(new URL("../src/state/store.ts", import.meta.url), "utf8"),
@@ -75,6 +76,73 @@ function setup(
     resets: () => resets,
   };
 }
+test("a full 54-cell save keeps board overflow across season activation, actions and reloads", async () => {
+  const save = engine.fresh(Date.now(), "city1");
+  save.onboarding = "done";
+  delete save.boardLayoutVersion;
+  const town = engine.city(save);
+  town.board = Array.from({ length: 54 }, (_, i) => ({ id: "old-" + i, item: "item1" }));
+  town.storage = [{ id: "retired-storage", item: "item1" }];
+  const { store } = setup(new Map([["save", JSON.stringify(save)]]));
+  await store.load();
+  const read = (): engine.Save => store.get().save;
+  const first = read();
+  assert(first.season && engine.validateSave(first));
+  assert.deepEqual(engine.city(first).storage, []);
+  assert.deepEqual(engine.city(first).board.filter(Boolean), town.board);
+  assert.equal(engine.count(first, "item1"), 48);
+  assert.equal(store.dispatch({ type: "move", from: 0, to: 1 }).kind, "merge");
+  assert.equal(engine.city(read()).board[0]?.id, "old-48");
+  assert.equal(engine.city(first).board[0]?.id, "old-0");
+  const order = engine.orders(read()).find((o) => engine.canDeliver(read(), o))!;
+  assert.equal(store.dispatch({ type: "deliver", id: order.id }).kind, "reward");
+  assert(engine.playableBoard(read()).some((tile) => tile?.id === "old-49"));
+  const after = engine.city(read()).board;
+  assert.equal(after.filter(Boolean).length, 53 - order.requirements.reduce((n, r) => n + r.quantity, 0));
+  await store.flush();
+  await store.load();
+  assert.deepEqual(engine.city(read()).board, after);
+  assert(engine.validateSave(read()));
+});
+
+test("local city tour keeps every board playable and spends the initial 200 tickets only once", async () => {
+  const regular = setup();
+  await regular.store.load();
+  await regular.store.flush();
+  const original = regular.disk.get("save");
+  assert.equal(Object.keys(regular.saved().cities).length, 1);
+  const tour = setup(regular.disk, undefined, true).store;
+  await tour.load();
+  const first: engine.Save = tour.get().save;
+  assert.equal(first.testOnly, true);
+  assert.equal(first.season?.balances[activeSeason.id], 200);
+  const cities = engine.cityRules.filter((rule) => rule.enabled);
+  assert.equal(Object.keys(first.cities).length, cities.length);
+  for (const { id } of cities) {
+    if (tour.get().save.cityID !== id) tour.dispatch({ type: "travel", id });
+    const save = tour.get().save;
+    assert.equal(save.cityID, id);
+    assert.ok(engine.orders(save).length > 0);
+    assert.equal(tour.dispatch({ type: "produce", id: engine.cityProducers(save)[0]!.id }).kind, "produce");
+  }
+  let balance = 200;
+  for (const box of seasonBoxes) {
+    tour.dispatch({ type: "open-season-box", id: box.id });
+    const opening = tour.get().save.season.pending;
+    assert.equal(opening.boxID, box.id);
+    balance -= box.cost;
+    tour.dispatch({ type: "dismiss-season-opening", sequence: opening.sequence });
+  }
+  await tour.flush();
+  const reopened = setup(regular.disk, undefined, true).store;
+  await reopened.load();
+  await reopened.flush();
+  const restored: engine.Save = reopened.get().save;
+  assert.equal(restored.season?.balances[activeSeason.id], balance);
+  assert.equal(restored.cityID, cities.at(-1)!.id);
+  for (const { id } of cities) assert.ok(restored.cities[id]!.board.some(Boolean));
+  assert.equal(regular.disk.get("save"), original);
+});
 test("a failed local write keeps its snapshot for flush retry without another game action", async () => {
   const f = setup();
   await f.store.load();

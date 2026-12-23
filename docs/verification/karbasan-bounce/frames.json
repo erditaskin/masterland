@@ -1,0 +1,26 @@
+[
+  {
+    "view": "fair-bounce",
+    "sampledAt": 1797982072903,
+    "count": 102,
+    "duration": 1700.0000000149012,
+    "fps": 59.99999999947408,
+    "p95ms": 16.66666668653488,
+    "p99ms": 16.66666668653488,
+    "framesOver20ms": 0,
+    "framesOver33ms": 0,
+    "longest": 16.66666668653488
+  },
+  {
+    "view": "fair-floating",
+    "sampledAt": 1797982079433,
+    "count": 213,
+    "duration": 3550,
+    "fps": 60,
+    "p95ms": 16.66666668653488,
+    "p99ms": 16.66666668653488,
+    "framesOver20ms": 0,
+    "framesOver33ms": 0,
+    "longest": 16.66666668653488
+  }
+]

@@ -1,0 +1,129 @@
+{
+  "simulator": "iPhone 16 Pro, iOS 18.6",
+  "runsPerBuild": 2,
+  "metrics": "fps weighted by duration, p95ms and maxMs over pooled frame intervals, over33 counts frame times > 33.3ms",
+  "before": {
+    "delivery-series": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.7,
+      "over33": 0
+    },
+    "tour-burst-8-4": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.7,
+      "over33": 0
+    },
+    "tour-cities": {
+      "fps": 52.22,
+      "p95ms": 41.8,
+      "maxMs": 66.2,
+      "over33": 3
+    },
+    "tour-from-cities": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.7,
+      "over33": 0
+    },
+    "tour-from-profile": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.7,
+      "over33": 0
+    },
+    "tour-from-season": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.7,
+      "over33": 0
+    },
+    "tour-from-town": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.7,
+      "over33": 0
+    },
+    "tour-profile": {
+      "fps": 52.36,
+      "p95ms": 29,
+      "maxMs": 71,
+      "over33": 2
+    },
+    "tour-season": {
+      "fps": 56.67,
+      "p95ms": 18.2,
+      "maxMs": 48.5,
+      "over33": 2
+    },
+    "tour-town": {
+      "fps": 56.67,
+      "p95ms": 28.9,
+      "maxMs": 37.8,
+      "over33": 2
+    }
+  },
+  "after": {
+    "delivery-series": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.7,
+      "over33": 0
+    },
+    "tour-burst-8-4": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.7,
+      "over33": 0
+    },
+    "tour-cities": {
+      "fps": 54.44,
+      "p95ms": 33.3,
+      "maxMs": 53,
+      "over33": 3
+    },
+    "tour-from-cities": {
+      "fps": 58.89,
+      "p95ms": 16.7,
+      "maxMs": 33.3,
+      "over33": 1
+    },
+    "tour-from-profile": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.7,
+      "over33": 0
+    },
+    "tour-from-season": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.7,
+      "over33": 0
+    },
+    "tour-from-town": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.7,
+      "over33": 0
+    },
+    "tour-profile": {
+      "fps": 54.44,
+      "p95ms": 33.3,
+      "maxMs": 55.1,
+      "over33": 3
+    },
+    "tour-season": {
+      "fps": 56.67,
+      "p95ms": 16.7,
+      "maxMs": 52.9,
+      "over33": 2
+    },
+    "tour-town": {
+      "fps": 58.89,
+      "p95ms": 16.7,
+      "maxMs": 33.3,
+      "over33": 1
+    }
+  }
+}

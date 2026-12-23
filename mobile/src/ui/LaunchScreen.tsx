@@ -3,15 +3,14 @@ import {
   Animated,
   ImageBackground,
   View,
-  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
 import { ActionButton, Button, Label } from "./Controls";
 import { name } from "../game/engine";
 import { ParchmentPanel } from "./Skin";
+import { pageInk, pageSurface } from "./pageTheme";
 import { accountText as tx } from "../i18n/locale";
-import { colors } from "./theme";
 export function LaunchScreen({
   cityID,
   progress,
@@ -30,7 +29,6 @@ export function LaunchScreen({
   onRetry: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const pulse = useMemo(() => new Animated.Value(1), []);
   useEffect(() => {
     if (reduced) return;
@@ -65,25 +63,24 @@ export function LaunchScreen({
           bottom: insets.bottom + 28,
           left: 28,
           right: 28,
-          backgroundColor: "transparent",
           padding: 18,
           minHeight: error ? 208 : 155,
           paddingTop: 25,
           paddingBottom: 25,
         }}
       >
-        <ParchmentPanel width={width - 56} height={error ? 215 : 155} />
+        <ParchmentPanel />
         <Label
           title
           size={23}
-          color={colors.ink}
+          color={pageInk.text}
           style={{ textAlign: "center", marginBottom: 8 }}
         >
           {cityID ? name(cityID) : "Masterland"}
         </Label>
         <Animated.View style={{ opacity: pulse }}>
           <Label
-            color={colors.ink}
+            color={pageInk.text}
             style={{ textAlign: "center", marginBottom: 12 }}
           >
             {error ?? tx("Yolculuk hazırlanıyor", "Preparing your journey")}
@@ -101,23 +98,24 @@ export function LaunchScreen({
             height: 13,
             borderRadius: 8,
             overflow: "hidden",
-            backgroundColor: "#032a32",
+            backgroundColor: "#081b36",
             borderWidth: 1,
-            borderColor: colors.gold,
+            borderColor: pageInk.gold,
           }}
         >
           <View
             style={{
               width: `${progress * 100}%`,
               height: "100%",
-              backgroundColor: "#ffc347",
+              backgroundColor: "#10b791",
+              backgroundImage: "linear-gradient(180deg,#92ffce,#17be94 48%,#067566)",
             }}
           />
         </View>
         {error && <ActionButton text="Tekrar dene" onPress={onRetry} />}
         <Label
           size={11}
-          color={colors.ink}
+          color={pageInk.text}
           style={{ textAlign: "center", marginTop: 10 }}
         >
           İki aynı ürünü birleştir.
@@ -135,12 +133,10 @@ export function LaunchScreen({
             width: 44,
             height: 44,
             borderRadius: 22,
-            backgroundColor: colors.navy,
-            borderWidth: 1,
-            borderColor: colors.gold,
+            ...pageSurface.ruby,
           }}
         >
-          <Label size={25} color={colors.goldLight}>
+          <Label size={25} color={pageInk.text}>
             ×
           </Label>
         </Button>

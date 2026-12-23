@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { activateOrderModel, city, cityProducers, fresh, orders, transition, validateSave } from "../src/game/engine";
+import { activateOrderModel, advance, city, cityProducers, cityRules, fresh, orders, product, transition, validateSave } from "../src/game/engine";
 import { prioritizeOrderRail } from "../src/ui/orderRail";
 import { planWarmUp, warmUpIntervalMs } from "../src/game/orders/warmUp";
 
@@ -41,6 +41,31 @@ test("energy-free discovery is offered only when the main order is far", () => {
   const fourT4 = Array.from({ length: 4 }, (_, i) => ({ id: `a${i}`, item: a.products[3]!.id }));
   assert.equal(planWarmUp({ ...input, board: [...pair, ...fourT4, null] }), undefined);
   assert.ok(planWarmUp({ ...input, board: [...pair, ...fourT4.slice(0, 2), null] }));
+});
+
+test("on resume a completed town with an empty 1× board can reach T5 without resetting the account cooldown", () => {
+  for (const { id } of cityRules) {
+    let save = activateOrderModel(fresh(now, id), false);
+    const town = city(save);
+    const groups = cityProducers(save);
+    town.owned = groups.map((p) => p.id);
+    Object.assign(town.arc!, { stage: 10, opening: 2, entered: town.owned, cards: [] });
+    town.orderXp = 21000;
+    save.onboarding = "done";
+    save.discoveries = groups.flatMap((p) => p.products.slice(0, 5).map((item) => item.id));
+    save = activateOrderModel(save, true);
+    const main = orders(save);
+    assert.equal(advance({ ...save, stamina: 15 }, now, true).warmUp, undefined);
+    const opened = advance({ ...save, stamina: 16 }, now, true);
+    assert.equal(opened.warmUp?.cards.length, 1, id);
+    assert.equal(product(opened.warmUp!.cards[0]!.requirements[0]!.item_id).tier, 5);
+    assert.deepEqual(orders(opened).filter((o) => !o.warmUp), main);
+    assert.deepEqual(advance(opened, now + 1, true).warmUp, opened.warmUp);
+    const cooling = { ...opened, warmUp: { ...opened.warmUp!, cards: [] } };
+    assert.equal(advance(cooling, now + warmUpIntervalMs - 1, true).warmUp?.cards.length, 0);
+    assert.equal(advance(cooling, now + warmUpIntervalMs, true).warmUp?.cards.length, 1);
+    assert.ok(validateSave(JSON.parse(JSON.stringify(opened))));
+  }
 });
 
 test("production opens a saved round and warm-up pays boosted XP once without mastery or replacing orders", () => {
@@ -93,6 +118,18 @@ test("ready gate wins, storage withdrawals need workspace, and lower tiers canno
     ...base, storage: [...base.storage, tile(first, "gate")],
     gates: [{ id: "gate", gold: 1, xp: 1, titles: [], requirements: [{ item_id: first, quantity: 1 }] }],
   }), undefined);
+});
+
+test("a T5 warm-up can merge incrementally with five spaces, never with four or an exhausted producer", () => {
+  const { save, a } = fixture();
+  const group = { producer: a, remaining: 16, sources: [{ tier: 1, energy: 1 }] };
+  const input = {
+    cityID: save.cityID, stage: 10, now, serial: 0, board: Array(5).fill(null),
+    storage: [], energy: 16, main: [], gates: [], discovered: [a.products[4]!.id], groups: [group],
+  };
+  assert.equal(planWarmUp(input)?.cards.length, 1);
+  assert.equal(planWarmUp({ ...input, board: input.board.slice(1) }), undefined);
+  assert.equal(planWarmUp({ ...input, groups: [{ ...group, remaining: 15 }] }), undefined);
 });
 
 test("saved rounds keep their city, survive a clock rollback and hide queued cards", () => {

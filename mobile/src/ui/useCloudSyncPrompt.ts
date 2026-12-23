@@ -1,11 +1,12 @@
+import { useGameAlert } from "./GameAlerts";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { Alert } from "react-native";
 import { accountStore } from "../account/auth";
 import { cloudSync } from "../account/cloudSync";
 import { gameStore } from "../state/store";
 import { accountText } from "../i18n/locale";
 
 export function useCloudSyncPrompt() {
+  const showAlert = useGameAlert();
   const cloud = useSyncExternalStore(cloudSync.subscribe, cloudSync.get);
   const account = useSyncExternalStore(
     accountStore.subscribe,
@@ -38,7 +39,7 @@ export function useCloudSyncPrompt() {
     const requiresCloud =
       (cloud.remote?.payload.appStoreCreditTotal ?? 0) !==
       (gameStore.get().save.appStoreCreditTotal ?? 0);
-    Alert.alert(
+    showAlert(
       accountText("Bu cihazdaki ilerleme", "Progress on this device"),
       requiresCloud
         ? accountText(
@@ -72,5 +73,5 @@ export function useCloudSyncPrompt() {
           : []),
       ],
     );
-  }, [account.user, cloud]);
+  }, [account.user, cloud, showAlert]);
 }

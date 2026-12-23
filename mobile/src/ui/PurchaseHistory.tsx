@@ -1,3 +1,4 @@
+import { pageSurface } from "./pageTheme";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
 import { accountStore } from "../account/auth";
@@ -125,7 +126,7 @@ export function PurchaseHistory({
                 style={{
                   padding: 12,
                   borderRadius: 12,
-                  backgroundColor: "#fff3d8",
+                  ...pageSurface.card,
                 }}
               >
                 <Label title size={18}>

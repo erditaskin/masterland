@@ -1,9 +1,10 @@
+import { pageInk } from "./pageTheme";
 import { AccountView } from "./AccountView";
 import { type Save, type Action, type Result } from "../game/engine";
 import { accountDeletionEnabled, deletionStore } from "../account/deletion";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ActivityIndicator, View } from "react-native";
-import * as Apple from "expo-apple-authentication";
+import { useAppleButtonAvailability } from "./ProviderButton";
 import { accountStore, type LoginProvider } from "../account/auth";
 import { accountConfig, facebookLoginVisible } from "../account/client";
 import { languageStore, accountText as tx } from "../i18n/locale";
@@ -46,13 +47,10 @@ export function AccountPanel({
   const [signOutError, setSignOutError] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
-  const [appleAvailable, setAppleAvailable] = useState(false);
+  const appleAvailable = useAppleButtonAvailability();
   const [languageError, setLanguageError] = useState(false);
   useEffect(() => {
     void accountStore.start();
-    void Apple.isAvailableAsync()
-      .then(setAppleAvailable)
-      .catch(() => setAppleAvailable(false));
   }, []);
   const registered = !!account.user && !account.user.is_anonymous;
   const metadata = account.user?.user_metadata;
@@ -85,7 +83,7 @@ export function AccountPanel({
         testID="accountSigningIn"
         style={{ paddingVertical: 24, alignItems: "center", gap: 14 }}
       >
-        <ActivityIndicator color="#315b31" />
+        <ActivityIndicator color={pageInk.success} />
         <Label title size={20} style={{ textAlign: "center" }}>
           {tx("Giriş yapılıyor…", "Signing in…")}
         </Label>

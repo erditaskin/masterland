@@ -15,7 +15,7 @@ import {
 } from "../game/engine";
 import { EnergyAdPanel } from "./EnergyAdPanel";
 import { AppButton, Button } from "./Controls";
-import { useCityTheme } from "./CityThemeProvider";
+import { pageInk } from "./pageTheme";
 import { DesignContent } from "./DesignContent";
 import { DesignBox, DesignText } from "./DesignSpace";
 import { PaperCard } from "./PagePrimitives";
@@ -26,7 +26,6 @@ import {
   producerFaceRect,
   producerTileMetrics,
 } from "./belenyakaLayout";
-export { ProducerPortrait } from "./ProducerPortrait";
 
 export function ProducerDetails({
   producer: p,
@@ -48,8 +47,7 @@ export function ProducerDetails({
   save: Save;
   dispatch: (a: Action) => Result | null;
 }) {
-  const theme = useCityTheme(),
-    c = city(save);
+  const c = city(save);
   const [selected, setSelected] = useState(() => p.products[0]!.id);
   const item = p.products.find((a) => a.id === selected) ?? p.products[0]!;
   const owned = c.owned.includes(p.id),
@@ -148,7 +146,7 @@ export function ProducerDetails({
                 rect={[x, y, 232, 232]}
                 size={111}
                 bold
-                color={theme.mutedInk}
+                color={pageInk.muted}
                 align="center"
               >
                 ?
@@ -211,7 +209,7 @@ export function ProducerDetails({
         <DesignText
           rect={[120, detailY + 940, 966, 180]}
           size={38}
-          color={theme.mutedInk}
+          color={pageInk.muted}
           align="center"
         >
           Üretim gücü {2 ** (productionPlan(save, p).selected - 1)}x.

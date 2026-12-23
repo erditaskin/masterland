@@ -1,7 +1,8 @@
+import { useGameAlert } from "./GameAlerts";
 import { useEnergyOffer } from "./useEnergyOffer";
 import { energyBoostTestEnabled, testModeEnabled } from "../game/testMode";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useAppConfig } from "../account/appConfig";
 import { energyAds, adsConfig, type RewardedAdFailure } from "../ads/service";
 import { accountText as tx, languageStore } from "../i18n/locale";
@@ -43,6 +44,7 @@ export function EnergyAdPanel({
   onCancel?: () => void;
   onBuy?: (id: string) => void;
 }) {
+  const showAlert = useGameAlert();
   const { rewardedAdsEnabled } = useAppConfig();
   const ad = useSyncExternalStore(energyAds.subscribe, energyAds.get);
   useSyncExternalStore(languageStore.subscribe, languageStore.get);
@@ -149,7 +151,7 @@ export function EnergyAdPanel({
             tx("Reklam izle · 2 saat", "Watch ad · 2 hours"),
           disabled: boostUsed >= energyBoostDailyLimit || save.stamina >= energyCap(save) || preparing || showing || ad.rewardPending,
           onWatch: () => { void energyAds.watch(undefined, true); },
-          onInfo: () => Alert.alert(tx("3× Enerji Boost", "3× Energy Boost"), tx(
+          onInfo: () => showAlert(tx("3× Enerji Boost", "3× Energy Boost"), tx(
             "Enerjin 2 saat boyunca üç kat hızlı dolar. 1 dakika yerine 20 saniyede 1 enerji kazanırsın. İkinci reklam hızı artırmadan süreye 2 saat ekler. Oyun kapalıyken de işler ve enerji dolum tavanında durur.",
             "Energy refills three times faster for 2 hours. You gain 1 energy every 20 seconds instead of every minute. The second ad adds 2 hours at the same speed. It works while the game is closed and refills to your town energy cap.",
           )),
@@ -286,6 +288,7 @@ export function EnergyAdPanel({
   );
 }
 export function AdPrivacyControl() {
+  const showAlert = useGameAlert();
   const ad = useSyncExternalStore(energyAds.subscribe, energyAds.get);
   useSyncExternalStore(languageStore.subscribe, languageStore.get);
   if (!ad.enabled) return null;
@@ -293,12 +296,12 @@ export function AdPrivacyControl() {
     await energyAds.privacy();
     const current = energyAds.get();
     if (current.error === "consent") {
-      Alert.alert(tx("Reklam gizliliği", "Ad privacy"), tx(
+      showAlert(tx("Reklam gizliliği", "Ad privacy"), tx(
         "Reklam tercihleri açılamadı. Bağlantını kontrol edip tekrar dene.",
         "Ad preferences could not be opened. Check your connection and try again.",
       ));
     } else if (!current.privacyRequired) {
-      Alert.alert(tx("Reklam gizliliği", "Ad privacy"), tx(
+      showAlert(tx("Reklam gizliliği", "Ad privacy"), tx(
         "Google şu anda bu cihaz için değiştirilebilir reklam tercihleri sunmuyor.",
         "Google is not offering editable ad preferences for this device right now.",
       ));

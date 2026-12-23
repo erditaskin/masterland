@@ -31,7 +31,7 @@ export function NotificationIntro({
   return (
     <Modal transparent onRequestClose={() => choose(false)}>
       <ScrollView
-        style={{ flex: 1, backgroundColor: "#102419dc" }}
+        style={{ flex: 1, backgroundColor: "#04132bdc" }}
         contentContainerStyle={{
           flexGrow: 1,
           alignItems: "center",
@@ -44,11 +44,11 @@ export function NotificationIntro({
         <View accessibilityViewIsModal style={{ width: "100%", maxWidth: 390 }}>
           <ModalCard reduced={reduced}>
             <View accessible accessibilityRole="header" accessibilityLabel={title}>
-              <Label title size={25} style={{ textAlign: "center" }}>
+              <Label color="#ffda8e" title size={25} style={{ textAlign: "center" }}>
                 {title}
               </Label>
             </View>
-            <Label size={16} style={{ textAlign: "center", lineHeight: 23 }}>
+            <Label color="#fff7e6" size={16} style={{ textAlign: "center", lineHeight: 23 }}>
               {tx("Masterland, enerjin dolduğunda veya bir üretici hazır olduğunda sana haber verebilir.",
                 "Masterland can let you know when your energy is full or a producer is ready.")}
             </Label>
@@ -67,13 +67,13 @@ export function NotificationIntro({
                 onPress={() => choose(false)}
               />
             </View>
-            <Label tone="muted" size={13} style={{ textAlign: "center" }}>
+            <Label color="#c2d8ee" tone="muted" size={13} style={{ textAlign: "center" }}>
               {tx("Bu tercihi Hesap ayarlarından değiştirebilirsin.",
                 "You can change this in Account settings.")}
             </Label>
             {error && (
               <View accessibilityLiveRegion="polite">
-                <Label>{tx("Seçim kaydedilemedi. Tekrar deneyebilirsin.", "Could not save your choice. Try again.")}</Label>
+                <Label color="#fff7e6">{tx("Seçim kaydedilemedi. Tekrar deneyebilirsin.", "Could not save your choice. Try again.")}</Label>
               </View>
             )}
           </ModalCard>

@@ -1,3 +1,4 @@
+import { activeSeason } from "./season";
 import { BOARD_CAPACITY, boardCapacity } from "./grid";
 import { cityThresholds, standardOrderReward } from "./orders/cityArc";
 import {
@@ -109,6 +110,57 @@ export function presentationFixture(
   fullBoard = false,
   view?: string,
 ): Save {
+  if (view === "reveal-workbench" || view === "reveal-workbench-still" || view === "reveal-workbench-input" || view === "reveal-workbench-tour" || view === "reveal-workbench-delivery" || view === "reveal-workbench-series") {
+    const save = revealFixture(now, "reveal-create");
+    save.reducedMotion = view === "reveal-workbench-still";
+    save.stamina = 84;
+    if (view === "reveal-workbench") save.season!.balances[activeSeason.id] = 300;
+    save.powerHintSeen = true;
+    const c = city(save);
+    c.board.fill(null);
+    const rows = [
+      ". 1-1 . 4-3 . 2-3",
+      "2-8 . 4-2 . 5-4 3-4",
+      ". 5-5 1-7 1-1 . 1-1",
+      "3-1 . 2-3 . 2-8 .",
+      ". 4-3 . 5-6 4-2 .",
+      "1-1 . 3-4 5-5 . 5-4",
+      "1-7 2-3 . 1-1 . 2-8",
+      ". 4-2 . 4-3 . .",
+    ];
+    rows.join(" ").split(" ").forEach((code, i) => {
+      if (code !== ".") c.board[i] = { id: "workbench-" + i, item: "frostpine-item-" + code };
+    });
+    if (view === "reveal-workbench-series") {
+      // The first three tickets can be delivered without restocking between taps.
+      for (const [i, code] of [[0, "2-9"], [12, "3-8"], [29, "4-10"], [46, "5-7"]] as const)
+        c.board[i] = { id: "workbench-" + i, item: "frostpine-item-" + code };
+    }
+    c.orderXp = cityThresholds[7] + 2332;
+    const groups = cityProducers(save);
+    const tickets = [
+      [[0, 7], [4, 6]],
+      [[1, 9]],
+      [[2, 8], [3, 10], [4, 7]],
+      [[0, 5], [1, 6]],
+      [[0, 4]],
+    ] as const;
+    c.arc!.cards = tickets.map((tiers, i) => {
+      const items = tiers.map(([group, tier]) => ({
+        product: groups[group]!.products[tier - 1]!,
+        quantity: 1,
+      }));
+      return {
+        id: "workbench-" + i,
+        stage: 8,
+        purpose: "normal",
+        requirements: items.map(({ product, quantity }) => ({ item_id: product.id, quantity })),
+        ...standardOrderReward(items),
+        titles: [],
+      };
+    });
+    return save;
+  }
   if (view?.startsWith("reveal-create-profile-")) {
     const save = revealFixture(now, "reveal-create");
     return {

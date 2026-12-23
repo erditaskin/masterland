@@ -1,18 +1,77 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Animated, Image, Pressable, ScrollView, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { memo, startTransition, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { Animated, Easing, Image, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppButton, Label } from "./Controls";
-import { DesignImage, DesignSpace, DesignText } from "./DesignSpace";
-import { MaterialFrame, MaterialPlaque } from "./DesignMaterial";
-import { cityNavigationHeight } from "./layout";
+import { accountText } from "../i18n/locale";
+import { Button } from "./Controls";
+import { DesignSpace } from "./DesignSpace";
+import { boardArt } from "./boardArt";
+import { cuts } from "./workbenchArt";
+import { pageMetrics } from "./layout";
+import { pageSurface } from "./pageTheme";
+
+const emblems: Record<string, ImageSourcePropType> = {
+  cities: cuts.map[0],
+  town: boardArt.snowVillage,
+  ranking: boardArt.cup,
+  achievements: boardArt.cup,
+  achievement: boardArt.cup,
+  orders: boardArt.journal,
+  market: boardArt.shop,
+  season: boardArt.fairStall,
+  profile: boardArt.gear,
+  energy: boardArt.energy,
+  collection: boardArt.iceBook,
+  producer: boardArt.snowBox,
+  purchases: cuts.bag[0],
+  account: boardArt.gear,
+  cloud: boardArt.ledger,
+};
+// One native transform for the entire page, independent of list length.
+function PageBody({ reduced, width, children }: { reduced: boolean; width: number; children: ReactNode }) {
+  // Mount the page chrome first, then commit its list before starting the native transition.
+  const [ready, setReady] = useState(reduced);
+  useLayoutEffect(() => {
+    if (ready || reduced) return;
+    const next = requestAnimationFrame(() => startTransition(() => setReady(true)));
+    return () => cancelAnimationFrame(next);
+  }, [ready, reduced]);
+  const [phase] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  useLayoutEffect(() => {
+    if (reduced) {
+      phase.setValue(1);
+      return;
+    }
+    if (!ready) return;
+    const animation = Animated.timing(phase, {
+      toValue: 1, duration: 165, easing: Easing.out(Easing.cubic),
+      useNativeDriver: true, isInteraction: false,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [phase, reduced, ready]);
+  const motion = useMemo(() => ({
+    opacity: phase,
+    transform: [{ translateY: phase.interpolate({ inputRange: [0, 1], outputRange: [9, 0] }) }],
+  }), [phase]);
+  return (
+    <Animated.View testID="pageContent" collapsable={false} style={[styles.content, { width }, !reduced && motion]}>
+      {(reduced || ready) && children}
+    </Animated.View>
+  );
+}
+
+const Crest = memo(function Crest({ icon }: { icon: ImageSourcePropType }) {
+  return (
+    <View pointerEvents="none" style={styles.crest}>
+      <Image source={icon} resizeMode="contain" fadeDuration={0} accessible={false} style={styles.icon} />
+    </View>
+  );
+});
 
 /** The same material, viewport and scroll origin serve every live page. */
 export function PageShell({
   title,
   titleSuffixColor,
-  headingArt,
-  panelArt,
-  cornerSnow,
   width,
   height,
   onClose,
@@ -21,14 +80,11 @@ export function PageShell({
   footer,
   scroll = true,
   routeKey,
-  onBodyHeight,
   dimmed = false,
-  parchment = false,
+  cornerSnow,
 }: {
   title: string;
   titleSuffixColor?: string;
-  headingArt?: ImageSourcePropType;
-  panelArt?: ImageSourcePropType;
   cornerSnow?: ImageSourcePropType;
   width: number;
   height: number;
@@ -38,105 +94,59 @@ export function PageShell({
   footer?: ReactNode;
   scroll?: boolean;
   dimmed?: boolean;
-  parchment?: boolean;
   routeKey: string;
-  onBodyHeight?: (height: number) => void;
 }) {
-  const insets = useSafeAreaInsets(),
-    scale = width / 1206;
-  const [settled, setSettled] = useState(reduced);
-  const opacity = useMemo(() => new Animated.Value(reduced ? 1 : 0), [reduced]);
-  useEffect(() => {
-    Animated.timing(opacity, {
-      toValue: 1,
-      duration: reduced ? 0 : 130,
-      useNativeDriver: true,
-    }).start(({ finished }) => {
-      if (finished) setSettled(true);
-    });
-    return () => opacity.stopAnimation();
-  }, [opacity, reduced]);
-  const footerBottom = insets.bottom + 8 + 16 * scale;
-  const panelBottom = footer
-    ? footerBottom + cityNavigationHeight + 8
-    : insets.bottom + 196 * scale;
-  const panelEnd = (height - panelBottom) / scale;
-  const lift = headingArt ? 88 : 0;
-  const bodyHeight = Math.max(1, panelEnd - 728 + lift) * scale;
+  const insets = useSafeAreaInsets();
+  const { scale, panelTop, panelBottom, footerBottom, contentWidth } = pageMetrics(
+    width,
+    height,
+    insets.top,
+    insets.bottom,
+    !!footer,
+  );
+  const kind = routeKey.split(/[:-]/)[0]!;
   return (
-    <Animated.View
-      testID="fullScreenPage"
-      pointerEvents={dimmed ? "auto" : "box-none"}
-      style={{
-        position: "absolute",
-        inset: 0,
-        opacity: settled ? undefined : opacity,
-        backgroundColor: dimmed ? "#071619bb" : undefined,
-      }}
-    >
-      <DesignSpace scale={scale}>
-        <MaterialFrame rect={[48, 664 - lift, 1110, Math.max(200, panelEnd - 664 + lift)]} parchment={parchment} />
-      {panelArt && <Image pointerEvents="none" accessible={false} source={panelArt} resizeMode="stretch"
-        style={{ position: "absolute", left: 61 * scale, top: (677 - lift) * scale,
-          width: 1084 * scale, height: (panelEnd - 691 + lift) * scale, borderRadius: 8 }} />}
-        {headingArt ? <>
-          <DesignImage source={headingArt} rect={[54, 516 - lift, 1098, 163]} />
-          <DesignText rect={[244, 567 - lift, 718, 100]} size={53} bold fit align="center" color="#fff4ce">{title}</DesignText>
-        </> : <MaterialPlaque rect={[180, 550, 846, 120]} title={title} titleSuffixColor={titleSuffixColor} />}
-        {headingArt ? <Pressable testID="closePage" accessibilityRole="button"
-          accessibilityLabel={title === "Christmas Market" || title === "My Tickets" ? "Close" : "Kapat"}
-          onPress={onClose} style={({ pressed }) => ({ position: "absolute", top: (549 - lift) * scale,
-            left: 1038 * scale, width: 44, height: 44, alignItems: "center", justifyContent: "center",
-            opacity: pressed ? 0.85 : 1 })}>
-          <View pointerEvents="none" style={{ width: 38, height: 38, borderRadius: 19, overflow: "hidden",
-            backgroundColor: "#65391e", borderColor: "#d6a45a", borderWidth: 2,
-            alignItems: "center", justifyContent: "center" }}>
-            <Image accessible={false} source={require("../../assets/art/season/panel-oak.png")} resizeMode="cover"
-              style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} />
-            <Label title size={23} color="#fff0d0">×</Label>
-          </View>
-        </Pressable> : <AppButton
-          text="×"
-          tone="secondary"
-          designRect={[1038, 552 - lift, 132, 132]}
-          testID="closePage"
-          onPress={onClose}
-        />}
-        {cornerSnow && (
-          <View pointerEvents="none" accessible={false} style={StyleSheet.absoluteFill}>
-            <Image source={cornerSnow} resizeMode="contain" style={{
-              position: "absolute", left: 36 * scale, top: (panelEnd - 45) * scale,
-              width: 150 * scale, height: 51 * scale,
-            }} />
-            <Image source={cornerSnow} resizeMode="contain" style={{
-              position: "absolute", right: 36 * scale, top: (panelEnd - 39) * scale,
-              width: 136 * scale, height: 44 * scale, transform: [{ scaleX: -1 }],
-            }} />
-          </View>
-        )}
-      </DesignSpace>
+    <View testID="fullScreenPage" style={StyleSheet.absoluteFill} pointerEvents="box-none">
       <View
-        testID="pageContent"
-        collapsable={false}
-        style={{
-          position: "absolute",
-          left: 72 * scale,
-          top: (712 - lift) * scale,
-          width: 1062 * scale,
-          height: bodyHeight,
-          overflow: "hidden",
-        }}
+        pointerEvents="none"
+        style={[styles.shade, { top: panelTop - 32 }, dimmed && { backgroundColor: "#06132cb0" }]}
+      />
+      <View
+        style={[styles.panel, { top: panelTop, bottom: panelBottom, left: 38 * scale, right: 38 * scale }]}
       >
-        <View style={{ flex: 1, overflow: "hidden" }}
-          onLayout={(event) => onBodyHeight?.(event.nativeEvent.layout.height)}>
-          <DesignSpace scale={scale} x={72} y={712 - lift}>
+        <View pointerEvents="none" style={styles.lining} />
+        <View style={styles.ribbon} pointerEvents="box-none">
+          <Crest icon={emblems[kind] ?? boardArt.brassCompass} />
+          <Text
+            accessibilityRole="header"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.57}
+            style={styles.title}
+          >
+            {title}
+            {titleSuffixColor && <Text style={{ color: titleSuffixColor }}>!</Text>}
+          </Text>
+          <Button
+            label={accountText("Kapat", "Close")}
+            testID="closePage"
+            style={styles.closeTarget}
+            onPress={onClose}
+          >
+            <View style={[pageSurface.ruby, styles.close]}>
+              <Text style={styles.cross}>×</Text>
+            </View>
+          </Button>
+        </View>
+        <PageBody key={routeKey} width={contentWidth} reduced={reduced}>
+          <DesignSpace scale={scale} x={72} y={712}>
             {scroll ? (
               <ScrollView
-                key={routeKey}
                 testID="pageScroll"
                 showsVerticalScrollIndicator={false}
-                style={{ flex: 1 }}
-                contentContainerStyle={{ padding: 0 }}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
+                contentContainerStyle={styles.scroll}
               >
                 {children}
               </ScrollView>
@@ -144,18 +154,80 @@ export function PageShell({
               children
             )}
           </DesignSpace>
-        </View>
+        </PageBody>
+        {cornerSnow && (
+          <Image
+            style={styles.snow}
+            source={cornerSnow}
+            pointerEvents="none"
+            accessible={false}
+            resizeMode="contain"
+          />
+        )}
       </View>
       {footer && (
-        <View pointerEvents="box-none" style={{
-          position: "absolute",
-          left: 72 * scale,
-          width: 1062 * scale,
-          bottom: footerBottom,
-        }}>
+        <View
+          pointerEvents="box-none"
+          style={{ position: "absolute", left: 38 * scale, right: 38 * scale, bottom: footerBottom }}
+        >
           {footer}
         </View>
       )}
-    </Animated.View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  shade: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundImage: "linear-gradient(180deg, #09163200, #081b3999 46%, #07142b70)",
+  },
+  panel: {
+    ...pageSurface.navy,
+    position: "absolute",
+    borderRadius: 21,
+    borderWidth: 1.6,
+    borderColor: "#edb95c",
+  },
+  lining: {
+    overflow: "hidden",
+    position: "absolute",
+    inset: 5,
+    top: 53,
+    borderRadius: 14,
+    borderWidth: 1.2,
+    backgroundColor: "#12274b",
+    backgroundImage: "linear-gradient(155deg, #21446b, #101e3a 80%)",
+    borderColor: "#537699",
+  },
+  ribbon: { height: 53, flexDirection: "row", alignItems: "center", paddingHorizontal: 6, gap: 6 },
+  crest: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
+  icon: { width: 48, height: 46 },
+  title: {
+    flex: 1,
+    color: "#fff3d4",
+    textAlign: "center",
+    fontSize: 23,
+    fontWeight: "900",
+    letterSpacing: 0.15,
+    textShadowColor: "#060f20",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 1,
+  },
+  closeTarget: { width: 44, height: 44 },
+  close: { width: 35, height: 35, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  cross: { fontSize: 26, fontWeight: "800", color: "#fff9de", lineHeight: 28 },
+  content: {
+    position: "absolute",
+    top: 59,
+    bottom: 10,
+    alignSelf: "center",
+    overflow: "hidden",
+    borderRadius: 11,
+  },
+  scroll: { paddingBottom: 8 },
+  snow: { position: "absolute", width: 80, height: 27, right: 38, top: -15 },
+});

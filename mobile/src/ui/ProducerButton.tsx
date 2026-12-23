@@ -2,19 +2,15 @@ import { displayText } from "../i18n/display";
 import { languageStore } from "../i18n/locale";
 import { useSyncExternalStore } from "react";
 /* eslint-disable react-hooks/refs -- Native gesture callbacks read the latest JS handler after render, never during render. */
-import {
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  type ReactNode,
-} from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { type StyleProp, type ViewStyle } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
+  withSequence,
+  Easing,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
@@ -26,40 +22,54 @@ export function ProducerButton({
   label,
   testID,
   style,
+  reduced = false,
 }: {
-  children: ReactNode;
+  children: ReactNode | ((pressure: import("react-native-reanimated").SharedValue<number>) => ReactNode);
+  reduced?: boolean;
   onPress: () => void;
   onLongPress: () => void;
   label: string;
   testID: string;
   style: StyleProp<ViewStyle>;
 }) {
-  const language = useSyncExternalStore(
-    languageStore.subscribe,
-    languageStore.get,
-  );
+  const language = useSyncExternalStore(languageStore.subscribe, languageStore.get);
   const handlers = useRef({ onPress, onLongPress });
   useLayoutEffect(() => {
     handlers.current = { onPress, onLongPress };
   }, [onPress, onLongPress]);
   const press = useCallback(() => handlers.current.onPress(), []);
   const long = useCallback(() => handlers.current.onLongPress(), []);
-  const opacity = useSharedValue(1);
+  const compression = useSharedValue(0);
+  const inner = typeof children === "function";
   const gesture = useMemo(() => {
     const tap = Gesture.Tap()
       .maxDuration(400)
       .maxDistance(8)
       .onBegin(() => {
         "worklet";
-        opacity.set(withTiming(0.86, { duration: 55 }));
+        compression.set(withTiming(1, { duration: inner ? 65 : 68 }));
       })
       .onEnd((_, success) => {
         "worklet";
-        if (success) scheduleOnRN(press);
+        if (success) {
+          scheduleOnRN(press);
+          compression.set(
+            inner
+              ? withSequence(
+                  withTiming(1, { duration: 35 }),
+                  withTiming(0, { duration: 110, easing: Easing.out(Easing.back(1.45)) }),
+                )
+              : withSequence(
+                  withTiming(1, { duration: 35 }),
+                  withTiming(-0.42, { duration: 112, easing: Easing.out(Easing.cubic) }),
+                  withTiming(0, { duration: 134 }),
+                ),
+          );
+        }
       })
-      .onFinalize(() => {
+      .onFinalize((_, success) => {
         "worklet";
-        opacity.set(withTiming(1, { duration: 85 }));
+        if (!success) compression.set(withTiming(0, { duration: 100 }));
       });
     const hold = Gesture.LongPress()
       .minDuration(450)
@@ -70,11 +80,19 @@ export function ProducerButton({
       })
       .onFinalize(() => {
         "worklet";
-        opacity.set(withTiming(1, { duration: 85 }));
+        compression.set(withTiming(0, { duration: 100 }));
       });
     return Gesture.Exclusive(hold, tap);
-  }, [opacity, press, long]);
-  const feedback = useAnimatedStyle(() => ({ opacity: 1 - opacity.get() }));
+  }, [compression, press, long, inner]);
+  const feedback = useAnimatedStyle(() => {
+    const value = inner ? 0 : compression.get();
+    return {
+      opacity: 1 - Math.max(0, value) * 0.12,
+      transform: reduced
+        ? []
+        : [{ translateY: 2.4 * value }, { scaleX: 1 - 0.04 * value }, { scaleY: 1 - 0.115 * value }],
+    };
+  });
   return (
     <GestureDetector gesture={gesture}>
       <Animated.View
@@ -88,13 +106,11 @@ export function ProducerButton({
         onAccessibilityAction={(e) => {
           if (e.nativeEvent.actionName === "longpress") long();
         }}
-        style={[
-          style,
-          { alignItems: "center", justifyContent: "center" },
-        ]}
+        style={[style, { alignItems: "center", justifyContent: "center" }]}
       >
-        {children}
-        <Animated.View pointerEvents="none" style={[{ position: "absolute", inset: 0, borderRadius: 8, backgroundColor: "#000000" }, feedback]} />
+        <Animated.View pointerEvents="none" style={[{ position: "absolute", inset: 0 }, feedback]}>
+          {typeof children === "function" ? children(compression) : children}
+        </Animated.View>
       </Animated.View>
     </GestureDetector>
   );

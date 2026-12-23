@@ -1,18 +1,20 @@
 import { isDeviceVitalsQA, startDeviceVitals } from "./state/deviceVitals";
 import { startBoardProfile } from "./state/boardProfile";
 import NetInfo from "@react-native-community/netinfo";
+import { GameAlerts } from "./ui/GameAlerts";
+import { useMenuNews } from "./ui/useMenuNews";
+import { FairPlayback } from "./ui/FairMotion";
 import { SeasonGuideCard } from "./ui/SeasonPage";
 import { nextSeasonGuide } from "./game/season";
 import { TicketRewardIcon } from "./ui/RewardAmounts";
 import { warmUpIntervalMs } from "./game/orders/warmUp";
-import { FrostpineBoardSnow } from "./ui/FrostpineBoardSnow";
 import { FrostpineSnowfall } from "./ui/FrostpineSnowfall";
 import { FirstRunGuide } from "./ui/FirstRunGuide";
 import { NotificationIntro } from "./ui/NotificationIntro";
-import { BOARD_ROWS, boardCapacity, boardColumns } from "./game/grid";
+import { boardCapacity, boardColumns } from "./game/grid";
 import { PresentationPage } from "./ui/PresentationPage";
 import { presentationRailOrders } from "./game/presentationFixture";
-import { resolveBoardGuide, type BoardGuide } from "./game/boardGuide";
+import { guideForProgress, type BoardGuide } from "./game/boardGuide";
 import { BoardChrome } from "./ui/BoardChrome";
 import { CityBackdrop, WalletHUD, GameNavigation, CityNavigation } from "./ui/GameChrome";
 import { presentationReview, visualReviewCity } from "./ui/visualReview";
@@ -22,8 +24,9 @@ import { LaunchMessageModal, type LaunchTarget } from "./ui/LaunchMessageModal";
 import { appConfig } from "./account/appConfig";
 import { StorePurchases, useStorePurchases } from "./account/StorePurchases";
 import { startCloudSync } from "./account/cloudSync";
-import { IdleHint } from "./ui/IdleHint";
-import { cityScenes } from "./ui/cityScenes";
+import { mergeTargets } from "./game/boardInput";
+import { createBoardActivity, IdleHint, WhileIdle } from "./ui/IdleHint";
+import { cuts } from "./ui/workbenchArt";
 import { localRankingBackend, accountConfig, fetchProgressGeneration, setProgressGeneration } from "./account/client";
 import { accountStore } from "./account/auth";
 import { adsConfig, energyAds } from "./ads/service";
@@ -37,6 +40,7 @@ import {
   productionRelease,
 } from "./game/testMode";
 import {
+  startTransition,
   useCallback,
   useEffect,
   useMemo,
@@ -67,15 +71,18 @@ import { useGameAudio } from "./ui/useGameAudio";
 import { reminders } from "./notifications/reminders";
 import { Board } from "./ui/Board";
 import { prioritizeOrderProgress } from "./ui/orderRail";
-import { orderProgress, orderProgressHighlights } from "./game/orderProgress";
+import { orderProgress, ticketHighlights } from "./game/orderProgress";
 import { useReadyPulse } from "./ui/ReadyGlow";
-import { belenyakaLayout, belenyakaRect, producerTileMetrics } from "./ui/belenyakaLayout";
+import { cellCenter, orderStrip, orderSlot, producerSlot, fitReferenceBoard } from "./ui/layout";
+import type { Arrival } from "./ui/flightPath";
 import type { FocusRect } from "./ui/GuideSpotlight";
-import { fitReferenceBoard } from "./ui/layout";
+import { BoardFrameSample, WorkbenchTour } from "./ui/BoardFrameSample";
+import { PrepareAppleButton } from "./ui/ProviderButton";
 import { PowerMenu, type PowerAnchor } from "./ui/PowerMenu";
 import { Label, ActionButton } from "./ui/Controls";
 import { Pages, type Page } from "./ui/Pages";
-import { art, colors, fonts } from "./ui/theme";
+import { art, fonts } from "./ui/theme";
+import { pageInk, pageSurface } from "./ui/pageTheme";
 import { gameStore } from "./state/store";
 import {
   energyCap,
@@ -137,18 +144,12 @@ function presentationPage(view: string): Page | null {
 void SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: true, duration: 180 });
 const startupAssets = [
-  cityScenes.city6!.source,
-  cityScenes.city1!.source,
-  require("../assets/art/skara-items-v2.png"),
-  require("../assets/art/haven-items-v1.png"),
-  require("../assets/art/flour-packet-v1.png"),
-  art.concept,
-  art.approved,
-  art.products,
-  art.icons,
   require("../assets/art/masterland-castle-splash.png"),
-  require("../assets/art/route-icons-v2.png"),
-  require("../assets/art/skara-field-hero-v2.png"),
+  cuts.board[0],
+  cuts.hud[0],
+  cuts.ticket[0],
+  cuts.base3[0],
+  art.icons,
 ];
 function Game({
   themeCityID,
@@ -180,11 +181,16 @@ function Game({
     if (presentation === "reveal-create-profile-no-grow") return startBoardProfile("no-grow");
   }, [presentation, ready, review, save.cityID]);
   useEffect(() => {
-    setVitalsRecording(false);
     if (
       testModeEnabled && process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL === "local" &&
       ready && review && presentation === "reveal-create" && save.cityID === "city6"
-    ) return startDeviceVitals(() => setVitalsRecording(true));
+    ) {
+      const stop = startDeviceVitals(() => setVitalsRecording(true));
+      return () => {
+        stop?.();
+        setVitalsRecording(false);
+      };
+    }
   }, [presentation, ready, review, save.cityID]);
   const notificationSettings = useSyncExternalStore(reminders.subscribe, reminders.get);
   useEffect(() => reminders.start(), []);
@@ -220,12 +226,12 @@ function Game({
     [powerMenu, setPowerMenu] = useState<PowerAnchor | null>(null),
     [reduced, setReduced] = useState(false),
     [hiddenToastRevision, setHiddenToastRevision] = useState(-1),
-    [loadedAssets, setLoadedAssets] = useState(0),
+    [assetsReady, setAssetsReady] = useState(false),
     [assetError, setAssetError] = useState(false),
     [assetAttempt, setAssetAttempt] = useState(0),
     [launchPreview, setLaunchPreview] = useState(false);
-  const [activity, setActivity] = useState(0),
-    [touching, setTouching] = useState(false);
+  const news = useMenuNews(save, page, ready, review);
+  const [boardInput] = useState(createBoardActivity);
   const lastOrderDeliveryAt = useRef(0);
   const playAudio = useGameAudio(save.sound);
   const uiSound = useCallback(() => playAudio("tap"), [playAudio]);
@@ -234,8 +240,10 @@ function Game({
         if (gameStore.get().tutorialPractice && p.kind !== "producer") return;
         uiSound();
         setPowerMenu(null);
-        setPage(p);
-        setPresentation(boardPresentation);
+        startTransition(() => {
+          setPage(p);
+          setPresentation(boardPresentation);
+        });
       },
       [uiSound],
     ),
@@ -284,17 +292,10 @@ function Game({
   );
   useEffect(() => {
     let mounted = true;
-    void Promise.all(
-      startupAssets.map((source) =>
-        Asset.fromModule(source)
-          .downloadAsync()
-          .then(() => {
-            if (mounted) setLoadedAssets((n) => n + 1);
-          }),
-      ),
-    ).catch(() => {
-      if (mounted) setAssetError(true);
-    });
+    void Asset.loadAsync(startupAssets).then(
+      () => { if (mounted) setAssetsReady(true); },
+      () => { if (mounted) setAssetError(true); },
+    );
     return () => {
       mounted = false;
     };
@@ -460,7 +461,7 @@ function Game({
           ? energyDeadline(save, 1)
           : Infinity,
         ...Object.values(c.batches).map((b) =>
-          b.readyAt > Date.now() ? b.readyAt : Infinity,
+          b.readyAt > 0 ? b.readyAt : Infinity,
         ),
       ].reduce((a, b) => Math.min(a, b), Infinity);
     if (!Number.isFinite(next)) return;
@@ -565,6 +566,7 @@ function Game({
         const outcome = dispatch({ type: "deliver", id });
         if (outcome?.kind === "reward")
           lastOrderDeliveryAt.current = Date.now();
+        return outcome;
       } else if (Date.now() - lastOrderDeliveryAt.current > 400)
         open({ kind: "order-guide", id });
     },
@@ -596,12 +598,22 @@ function Game({
           : prioritizeOrderProgress(orders(save), save),
     [save, presentation],
   );
+  const [ticketPage, setTicketPage] = useState(0);
+  const strip = useMemo(
+    () => orderStrip(layout, activeProgress.map((entry) => entry.requirements.length)),
+    [layout, activeProgress],
+  );
+  const highlights = useMemo(() => {
+    const left = strip.offsets[ticketPage] ?? 0;
+    const visible = activeProgress.filter((_, i) => {
+      const slot = strip.slots[i]!;
+      const center = slot.left + slot.width / 2;
+      return center >= left && center <= left + layout.rail.width;
+    });
+    return ticketHighlights(visible, activeBoard);
+  }, [layout, strip, ticketPage, activeProgress, activeBoard]);
   const activeOrders = useMemo(
     () => activeProgress.map(({ order }) => order),
-    [activeProgress],
-  );
-  const { ready: readyOrderItems, partial: partialOrderItems } = useMemo(
-    () => orderProgressHighlights(activeProgress),
     [activeProgress],
   );
   const isPresentationPage = presentation !== null && [
@@ -613,10 +625,10 @@ function Game({
   const showNotificationIntro = ready && !review && guideStep === "welcome" &&
     !notificationSettings.hasPreference && notificationSettings.permission === "requestable";
   const seasonGuide = nextSeasonGuide(save.season);
-  const guide = useMemo(() => resolveBoardGuide(
+  const guide = useMemo(() => guideForProgress(
     review && !tutorialPractice ? { ...save, onboarding: "done" } : save,
-    activeOrders, selected, Date.now(),
-  ), [save, activeOrders, selected, language, review, tutorialPractice]);
+    activeProgress, selected, language,
+  ), [save, activeProgress, selected, language, review, tutorialPractice]);
   const mergedItem = result?.kind === "merge" && revision !== hiddenToastRevision &&
     result.to === selected && selected !== null ? activeBoard[selected]?.item : undefined;
   const showGuideFeedback = !page && (!guideStep || guideStep === "done") &&
@@ -645,25 +657,40 @@ function Game({
   const lockedTutorialGate = !!tutorialGate && !city(save).owned.includes(tutorialGate.producerID!);
   const waitingForOrder = guideStep === "deliver" && (tutorialOrder
     ? !tutorialOrder.requirements.every(({ item_id, quantity }) => count(save, item_id) >= quantity)
-    : readyOrderItems.size === 0);
+    : !activeProgress.some((entry) => entry.ready));
   const guideOrderNeedsWheat = waitingForOrder && activeOrders.some((order) =>
     order.requirements.every((requirement) =>
       count(save, requirement.item_id) + (requirement.item_id === firstGuideItem ? 1 : 0) >= requirement.quantity,
     ),
   );
-  const px = width / 1206;
-  const shelf = belenyakaRect(belenyakaLayout.shelf, width, height);
-  const [shelfX, shelfY] = shelf;
-  const tile = producerTileMetrics(shelf, cityProducers(save).length, true);
-  const producerFocus: FocusRect = [(shelfX + tile.inset + Math.max(0, tutorialProducerIndex) * (tile.width + tile.gap)) * px, (shelfY + tile.top) * px + layout.producerOffset, tile.width * px, tile.height * px];
-  const [railX, railY, railW, railH] = belenyakaRect(belenyakaLayout.orders, width, height);
+  const groups = cityProducers(save);
+  const focus = producerSlot(layout, Math.max(0, tutorialProducerIndex), groups.length);
+  const producerFocus: FocusRect = [focus.left, focus.top, focus.width, focus.height];
+  let arrival: (Arrival & { tileID: string }) | undefined;
+  if (result?.to !== undefined && (result.kind === "produce" || result.kind === "merge")) {
+    const tile = activeBoard[result.to];
+    if (tile && !reduced && !save.reducedMotion) {
+      const producer = producerCatalog[product(tile.item).producer];
+      const index = producer ? groups.indexOf(producer) : -1;
+      if (index >= 0) {
+        const slot = producerSlot(layout, index, groups.length);
+        const target = cellCenter(layout, result.to);
+        arrival = {
+          kind: result.kind,
+          tileID: tile.id,
+          x: slot.left + slot.width / 2 - target.x,
+          y: slot.top + slot.height * 0.48 - target.y,
+        };
+      }
+    }
+  }
   let guideFocus: FocusRect[] = [];
   if (guideStep === "produce" || waitingForPair || guideOrderNeedsWheat || showPowerHint || lockedTutorialGate || (waitingForOrder && (tutorialGate || tutorialArc?.stage === 1))) {
     guideFocus = [producerFocus];
   } else if (guideStep === "deliver" && !waitingForOrder) {
-    const order = tutorialOrder ?? activeOrders[0]!;
-    const orderWidth = (railW - 16) / 3.75 * (1 + 0.25 * (order.requirements.length - 1));
-    guideFocus = [[railX * px, railY * px, orderWidth * px, railH * px]];
+    const { rail } = layout;
+    const slot = strip.slots[0] ?? orderSlot(layout, 0, activeOrders.length);
+    guideFocus = [[rail.left + slot.left, rail.top, slot.width, rail.height]];
   } else if (matchingWheat.length === 2) {
     const columns = boardColumns(save.cityID);
     guideFocus = matchingWheat.map((i) => [
@@ -673,12 +700,13 @@ function Game({
       cellHeight,
     ]);
   }
+  const selectedMatches = useMemo(() => mergeTargets(activeBoard, selected), [activeBoard, selected]);
   const boardPulseTrigger = useMemo(
-    () => JSON.stringify(activeProgress.filter(({ ready }) => ready).map(({ order }) => order.id).sort()),
-    [activeProgress],
+    () => JSON.stringify([...highlights.ready].sort()),
+    [highlights],
   );
   const readyPulse = useReadyPulse(
-    !page && readyOrderItems.size > 0,
+    !page && highlights.ready.size > 0,
     reduced || save.reducedMotion,
     boardPulseTrigger,
     3,
@@ -686,14 +714,14 @@ function Game({
   );
   if (
     (!ready && (store?.status !== "waiting" || !!error)) ||
-    loadedAssets < startupAssets.length ||
+    !assetsReady ||
     assetError ||
     launchPreview
   )
     return (
       <LaunchScreen
         cityID={ready ? save.cityID : undefined}
-        progress={(loadedAssets + (ready ? 1 : 0)) / (startupAssets.length + 1)}
+        progress={(Number(assetsReady) + Number(ready)) / 2}
         error={
           error ??
           (assetError ? "Görseller yüklenemedi. Uygulamayı yeniden aç." : null)
@@ -703,118 +731,134 @@ function Game({
         onContinue={() => setLaunchPreview(false)}
         onRetry={() => {
           if (assetError) {
-            setLoadedAssets(0);
             setAssetError(false);
             setAssetAttempt((n) => n + 1);
           } else gameStore.retry();
         }}
       />
     );
+  const pageSample = page?.kind === "season" && save.season?.pending
+    ? "page-chest" : page && presentation === "reveal-workbench" ? "page-" + page.kind : null;
   return (
     <View
       style={reelsCapture ? { position: "absolute", top: captureTop, width, height, overflow: "hidden" } : { flex: 1 }}
       onLayout={() => requestAnimationFrame(() => SplashScreen.hide())}
     >
+      {presentation === "reveal-workbench-tour" && testModeEnabled &&
+        process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL === "local" && review && (
+          <WorkbenchTour open={open} back={boardTab} move={move} />
+        )}
+      {pageSample && testModeEnabled && process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL === "local" && review &&
+        <BoardFrameSample key={pageSample} view={pageSample} input={boardInput} />}
+      {!page && testModeEnabled && process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL === "local" && review &&
+        (presentation === "reveal-create-profile-animation" || presentation === "reveal-create" || presentation === "reveal-workbench" ||
+          presentation === "reveal-workbench-input" || presentation === "reveal-merge" ||
+          presentation === "reveal-orders" || presentation === "stargate") &&
+        <BoardFrameSample key={presentation} view={presentation} input={boardInput} />}
       {vitalsRecording && (
         <View pointerEvents="none" style={{ position: "absolute", zIndex: 20, top: insets.top + 2, alignSelf: "center", borderRadius: 8, paddingHorizontal: 7, backgroundColor: "#163c35" }}>
           <Text style={{ color: "#fff5d9", fontSize: 11 }}>{language === "tr" ? "QA · Kayıt aktif" : "QA · Recording"}</Text>
         </View>
       )}
       {page?.kind === "season" && themeCityID !== "city6"
-        ? <CityThemeProvider cityID="city6"><CityBackdrop width={width} height={height} /></CityThemeProvider>
-        : <CityBackdrop width={width} height={height} />}
-      {(themeCityID === "city6" || page?.kind === "season") &&
+        ? <CityThemeProvider cityID="city6"><CityBackdrop layout={layout} /></CityThemeProvider>
+        : <CityBackdrop layout={layout} />}
+      {themeCityID === "city6" && !isPresentationPage &&
         presentation !== "reveal-create-profile-no-snow" &&
-        !(page?.kind === "season" && save.season?.pending) && !reduced && !save.reducedMotion && (
-        <FrostpineSnowfall width={width} height={height} />
+        !reduced && !save.reducedMotion && (
+        <FrostpineSnowfall width={width} height={height} paused={!!page} />
       )}
+      <FairPlayback layout={layout} sequence={page?.kind === "season" ? save.season?.pending?.sequence : undefined}>
       <View
         pointerEvents="auto"
         style={StyleSheet.absoluteFill}
-        onTouchStart={() => {
-          setTouching(true);
-          setActivity((n) => n + 1);
-        }}
-        onTouchEnd={() => {
-          setTouching(false);
-          setActivity((n) => n + 1);
-        }}
-        onTouchCancel={() => setTouching(false)}
+        onTouchStart={boardInput.start}
+        onTouchEnd={boardInput.end}
+        onTouchCancel={boardInput.end}
       >
         <WalletHUD
           save={save}
-          width={width}
-          height={height}
-          safeTop={top}
-          rankingPreview={presentation?.startsWith("ranking") === true}
+          layout={layout}
+          showTools={!page}
           open={open}
         />
-        {!page && (
-          <>
-            <BoardChrome
+        {/* Keep the board mounted across menus. A hidden layer has no input or running clocks. */}
+        <View
+          pointerEvents={page ? "none" : "box-none"}
+          accessibilityElementsHidden={!!page}
+          importantForAccessibility={page ? "no-hide-descendants" : "auto"}
+          style={[StyleSheet.absoluteFill, page && { opacity: 0 }]}
+        >
+          <View
+            style={{
+              position: "absolute",
+              top: boardTop,
+              left: layout.boardLeft,
+            }}
+          >
+            <Board
+              key={themeCityID}
+              readyOrderItems={highlights.ready}
+              partialOrderItems={highlights.partial}
+              readyPulse={readyPulse}
+              animateReadyIcons={presentation !== "reveal-create-profile-no-grow"}
+              board={activeBoard}
+              arrival={arrival}
+              columns={boardColumns(save.cityID)}
               language={language}
-              boardLeft={layout.boardLeft}
-              boardWidth={bw}
-              producerOffset={layout.producerOffset}
-              height={height}
-              width={width}
-              save={save}
-              progress={activeProgress}
-              guideTarget={guideTarget}
-              dispatch={dispatch}
-              open={open}
-              onPowerOpen={showPowerMenu}
-              onDeliver={deliverOrder}
-              hideProducerSparks={presentation === "reveal-create-sparks-off" || presentation === "reveal-create-profile-no-sparks"}
-              reduced={reduced || !!save.reducedMotion}
+              cellWidth={cellWidth}
+              cellHeight={cellHeight}
+              frameInset={frameInset}
+              selected={page ? null : selected}
+              selectedMatches={selectedMatches}
+              paused={!!page}
+              reduced={reduced || save.reducedMotion}
+              onSelect={select}
+              onTap={tapCell}
+              onMove={move}
+              onInfo={info}
             />
-            <View
-              style={{
-                position: "absolute",
-                top: boardTop,
-                left: layout.boardLeft,
-              }}
-            >
-              <Board
-                readyOrderItems={readyOrderItems}
-                partialOrderItems={partialOrderItems}
-                readyPulse={readyPulse}
-                animateReadyIcons={presentation !== "reveal-create-profile-no-grow"}
-                board={activeBoard}
-                columns={boardColumns(save.cityID)}
-                language={language}
-                cellWidth={cellWidth}
-                cellHeight={cellHeight}
-                frameInset={frameInset}
-                selected={selected}
-                reduced={reduced || save.reducedMotion}
-                onSelect={select}
-                onTap={tapCell}
-                onMove={move}
-                onInfo={info}
-              />
-              {save.cityID === "city6" && <FrostpineBoardSnow width={bw} />}
-              <IdleHint
-                key={save.cityID}
-                save={save}
-                orders={activeOrders}
-                reduced={reduced || save.reducedMotion}
-                enabled={
-                  !page &&
-                  (review && !tutorialPractice || !guideStep || guideStep === "done") &&
-                  !powerMenu &&
-                  !save.rewardQueue?.length
-                }
-                activity={activity}
-                touching={touching}
-                cell={cellWidth}
-                cellHeight={cellHeight}
-                inset={frameInset}
-                width={bw}
-              />
-            </View>
-          </>
-        )}
+            <IdleHint
+              key={save.cityID}
+              save={save}
+              orders={activeOrders}
+              reduced={reduced || save.reducedMotion}
+              enabled={
+                !page && selectedMatches.length === 0 && presentation !== "reveal-workbench-still" &&
+                (review && !tutorialPractice || !guideStep || guideStep === "done") &&
+                !powerMenu &&
+                !save.rewardQueue?.length
+              }
+              input={boardInput}
+              cell={cellWidth}
+              cellHeight={cellHeight}
+              inset={frameInset}
+              width={bw}
+            />
+          </View>
+          <BoardChrome
+            key={save.cityID + String(presentation)}
+            language={language}
+            layout={layout}
+            save={save}
+            progress={activeProgress}
+            strip={strip}
+            paused={!!page}
+            pageIndex={ticketPage}
+            onPage={setTicketPage}
+            guideTarget={guideTarget}
+            dispatch={dispatch}
+            open={open}
+            onPowerOpen={showPowerMenu}
+            onDeliver={deliverOrder}
+            profileDelivery={testModeEnabled && process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL === "local" && review
+              ? presentation === "reveal-workbench-series" ? "series"
+                : presentation === "reveal-workbench-delivery" ? "single" : undefined
+              : undefined}
+            hideProducerSparks={presentation === "reveal-create-sparks-off" || presentation === "reveal-create-profile-no-sparks"}
+            reduced={reduced || !!save.reducedMotion}
+          />
+        </View>
       </View>
       {presentation && isPresentationPage ? (
         <PresentationPage
@@ -846,15 +890,13 @@ function Game({
           />
         )
       )}
+      </FairPlayback>
       {!page && !isPresentationPage && (
         <GameNavigation key={save.cityID}
+          news={news}
           save={save}
-          boardEnd={boardTop + cellHeight * BOARD_ROWS + 2 * frameInset}
-          boardLeft={layout.boardLeft}
-          boardWidth={layout.boardWidth}
-          width={width}
-          height={height}
-          bottom={insets.bottom}
+          layout={layout}
+          showHint={showGuideFeedback || selected !== null}
           open={open}
           language={language}
           guide={boardGuide}
@@ -872,7 +914,7 @@ function Game({
           details={() => open({ kind: "producer", index: powerMenu.index })}
         />
       )}
-      {!!toast && !showGuideFeedback && (
+      {!!toast && !showGuideFeedback && (page || result?.kind !== "produce") && (
         <View
           pointerEvents="none"
           testID="actionFeedback"
@@ -889,7 +931,7 @@ function Game({
         >
           <View
             style={{
-              backgroundColor: "#fff0d6ee",
+              ...pageSurface.navy,
               flexDirection: "row", alignItems: "center", gap: 4,
               paddingHorizontal: 12,
               paddingVertical: 4,
@@ -910,7 +952,7 @@ function Game({
             left: 12,
             right: 12,
             bottom: insets.bottom + 62,
-            backgroundColor: colors.paper,
+            ...pageSurface.danger,
             padding: 8,
             borderRadius: 8,
           }}
@@ -946,16 +988,18 @@ function Game({
           openAccount={() => open({ kind: "profile" })}
         />
       )}
-      {!review && !page && !powerMenu && !touching && !save.rewardQueue?.length &&
+      {!review && !page && !powerMenu && !save.rewardQueue?.length &&
         (!guideStep || guideStep === "done") && seasonGuide && (
-        <View style={{ position: "absolute", left: 12, right: 12, bottom: insets.bottom + 70 }}>
-          <SeasonGuideCard tr={language === "tr"} step={seasonGuide}
-            dismiss={() => dispatch({ type: "season-guide-seen", step: seasonGuide })}
-            visit={() => {
-              dispatch({ type: "season-guide-seen", step: seasonGuide });
-              open({ kind: "season" });
-            }} />
-        </View>
+        <WhileIdle input={boardInput}>
+          <View style={{ position: "absolute", left: 12, right: 12, bottom: insets.bottom + 70 }}>
+            <SeasonGuideCard tr={language === "tr"} step={seasonGuide}
+              dismiss={() => dispatch({ type: "season-guide-seen", step: seasonGuide })}
+              visit={() => {
+                dispatch({ type: "season-guide-seen", step: seasonGuide });
+                open({ kind: "season" });
+              }} />
+          </View>
+        </WhileIdle>
       )}
       {!!save.rewardQueue?.[0] && (
         <RewardCelebration
@@ -985,7 +1029,7 @@ function Game({
             right: 8,
             bottom: 3,
             fontSize: 8,
-            color: colors.ink,
+            color: pageInk.text,
             fontFamily: fonts.body,
           }}
         >
@@ -1023,9 +1067,12 @@ export default function App() {
     >
       <SafeAreaProvider>
         <StatusBar hidden />
-        <StorePurchases>
-          <GameTheme />
-        </StorePurchases>
+        <PrepareAppleButton />
+        <GameAlerts>
+          <StorePurchases>
+            <GameTheme />
+          </StorePurchases>
+        </GameAlerts>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

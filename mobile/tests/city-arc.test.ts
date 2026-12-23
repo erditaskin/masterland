@@ -2,11 +2,31 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   activateOrderModel, advance, city, cityOrderStage, cityProducers, cityRule, cityRules, energyCap, energyIntervalMs, fresh, level,
-  orders, producerRequiredLevel, producerUnlockCost, product, transition, validateSave, type Order, type Save,
+  meetsCityLevel, newCity, orders, productionBatchSize, producerRequiredLevel, producerUnlockCost, product, transition, validateSave, type Order, type Save,
 } from "../src/game/engine";
 import { cityThresholds, deliverArc, emptyArc, generalFloor, settleArc, tierRange } from "../src/game/orders/cityArc";
+import { prioritizeOrderRail } from "../src/ui/orderRail";
+import { warmUpCard } from "../src/game/orders/warmUp";
 
 const now = 10;
+
+test("returning to a city refreshes only finished batches before the first action", () => {
+  const initial = fresh(now, "city1");
+  initial.cities.city6 = newCity("city6");
+  const save = activateOrderModel(initial, false);
+  const id = save.cities.city6!.owned[0]!;
+  const before = { remaining: 0, readyAt: now + 20 };
+  save.cities.city6!.batches[id] = before;
+  const travel = { type: "travel", id: "city6" } as const;
+  assert.deepEqual(city(transition(save, travel, now + 19).state).batches[id], before);
+  const arrived = transition(save, travel, now + 20).state;
+  assert.deepEqual(city(arrived).batches[id], { remaining: productionBatchSize, readyAt: 0 });
+  assert.deepEqual(save.cities.city6!.batches[id], { remaining: 0, readyAt: now + 20 });
+  const produced = transition(arrived, { type: "produce", id }, now + 21);
+  assert.equal(produced.kind, "produce");
+  assert.equal(city(produced.state).batches[id]?.remaining, productionBatchSize - 1);
+  assert.ok(validateSave(produced.state));
+});
 function deliver(save: Save, order: Order) {
   let index = 0;
   for (const line of order.requirements)
@@ -104,8 +124,7 @@ test("available cities sustain 500 deliveries with mandatory gates and real cata
     city7: [112, 52],
     city8: [113, 52],
   };
-  const ids = ["city6", "city1", "city2", "city3", "city4", "city5", "city17", "city7"];
-  if (cityRule("city8")) ids.push("city8");
+  const ids = cityRules.filter((rule) => rule.enabled).map((rule) => rule.id);
   for (const id of ids) {
     let save = activateOrderModel(fresh(now, id), false);
     const opening = orders(save)[0]!;
@@ -217,12 +236,13 @@ test("Meadowbrook replaces legacy wheat side cards and keeps rotating a narrow o
   assert.ok(save.gold > gold);
 });
 
-test("a clean save can fund all five city unlocks with orders and no purchases", () => {
+test("a clean save can afford all nine towns by 10/10 without purchases or repeated endgame orders", () => {
   let save = activateOrderModel(fresh(now), false);
-  for (const destination of ["city1", "city2", "city3", "city4", "city5"]) {
-    const rule = cityRule(destination, save)!;
+  for (const { id: destination } of cityRules.slice(1)) {
+    let rule = cityRule(destination, save)!;
     let completed = 0;
-    while (level(save) < rule.level || save.gold < rule.gold) {
+    while (!meetsCityLevel(save, rule) || save.gold < rule.gold) {
+      assert.ok(cityOrderStage(save) < 10, destination + " still locked after 10/10");
       const producer = cityProducers(save).find(({ id }) =>
         city(save).arc!.cards.some((card) => card.purpose === "gate" && card.producerID === id));
       if (producer && producerUnlockCost(save, producer) <= save.gold && !city(save).owned.includes(producer.id)) {
@@ -233,6 +253,7 @@ test("a clean save can fund all five city unlocks with orders and no purchases",
       const card = city(save).arc!.cards.find((order) => !order.producerID || city(save).owned.includes(order.producerID));
       assert.ok(card, destination);
       save = deliver(save, card);
+      rule = cityRule(destination, save)!;
       assert.ok(++completed < 500, destination);
     }
     const goldBefore = save.gold;
@@ -241,7 +262,7 @@ test("a clean save can fund all five city unlocks with orders and no purchases",
     assert.equal(result.state.gold, goldBefore - rule.gold);
     save = result.state;
   }
-  assert.equal(Object.keys(save.cities).length, 6);
+  assert.equal(Object.keys(save.cities).length, 10);
   assert.equal(cityOrderStage(save), 1);
 });
 
@@ -274,6 +295,100 @@ test("a resumed level-four gate keeps five cards without awarding repeatable XP"
   save = deliver(save, gate);
   assert.ok(city(save).arc!.entered.includes(fourth.id));
   assert.ok(orders(save).length > 1);
+});
+
+test("Mavikoy completion works on an existing save, only for its neighbour and only charges once", () => {
+  const save = activateOrderModel(fresh(now, "city3"), false);
+  const travel = { type: "travel", id: "city4" } as const;
+  save.xp = generalFloor(27);
+  save.gold = 10898;
+  const town = city(save);
+  town.owned = cityProducers(save).map((p) => p.id);
+  Object.assign(town.arc!, { stage: 9, entered: town.owned, opening: 2, cards: [] });
+  assert.equal(cityRule("city4", save)?.level, 30);
+  assert.equal(transition({ ...save, gold: 30000 }, travel, now).kind, "blocked");
+  assert.equal(transition({ ...save, xp: generalFloor(30), gold: 30000 }, travel, now).kind, "tap");
+  town.arc!.stage = 10;
+  town.orderXp = 21000;
+  const loaded = advance(activateOrderModel(JSON.parse(JSON.stringify(save)), true), now);
+  assert.equal(cityRule("city4", loaded)?.gold, 7500);
+  assert.equal(cityRule("city5", loaded)?.route?.completed, false);
+  assert.ok(loaded.cityInvitations?.includes("city4"));
+  assert.ok(!loaded.cityInvitations?.includes("city5"));
+  assert.equal(advance(loaded, now + 1).rewardQueue?.filter((r) => r.cityID === "city4").length, 1);
+  assert.equal(transition({ ...loaded, gold: 7499 }, travel, now).kind, "blocked");
+  const arrived = transition(loaded, travel, now).state;
+  assert.equal(arrived.gold, 3398);
+  const back = transition(arrived, { type: "travel", id: "city3" }, now).state;
+  assert.equal(transition(back, travel, now).state.gold, arrived.gold);
+  assert.equal(loaded.xp, arrived.xp);
+});
+
+test("no town can loop T1/T2 orders for the first producer after the two starters and producer gate", () => {
+  for (const { id } of cityRules) {
+    let save = activateOrderModel(fresh(now, id), false);
+    const [first, second] = cityProducers(save);
+    for (let i = 0; i < 2; i++) save = deliver(save, orders(save)[0]!);
+    const gate = orders(save)[0]!;
+    save.gold = second!.price;
+    const purchase = transition(save, { type: "buy", id: second!.id }, now);
+    assert.equal(purchase.kind, "unlock");
+    save = purchase.state;
+    save = deliver(save, gate);
+    const initial = save.xp;
+    for (let attempt = 0; attempt < 100; attempt++) {
+      save = activateOrderModel(JSON.parse(JSON.stringify(save)), true);
+      const easy = orders(save).find((o) => o.requirements.every((r) =>
+        first!.products.slice(0, 2).some((item) => item.id === r.item_id)));
+      if (!easy) break;
+      save = deliver(save, easy);
+    }
+    assert.equal(cityOrderStage(save), 2);
+    assert.ok(save.xp - initial <= 280, id);
+    assert.ok(orders(save).some((o) => o.requirements.length >= 2));
+    assert.ok(!save.warmUp && !save.cityInvitations?.length);
+  }
+});
+
+test("a resumed town with both starter rewards spent cannot strand the player or repay the intro", () => {
+  for (const { id } of cityRules) {
+    const save = activateOrderModel(fresh(now, id), false);
+    Object.assign(city(save).arc!, { opening: 2, cards: [] });
+    city(save).orderXp = 195;
+    const resumed = activateOrderModel(save, true);
+    assert.equal(cityOrderStage(resumed), 2);
+    assert.ok(city(resumed).arc!.cards.some((c) => c.purpose === "gate"));
+    assert.ok(city(resumed).arc!.cards.every((c) => c.purpose !== "starter"));
+    assert.equal(resumed.xp, save.xp);
+    assert.equal(resumed.gold, save.gold);
+    assert.deepEqual(orders(activateOrderModel(resumed, true)), orders(resumed));
+  }
+});
+
+test("completed towns keep a rotating T7 single-batch order while warm-ups cool down", () => {
+  for (const { id } of cityRules) {
+    let save = activateOrderModel(fresh(now, id), false);
+    const town = city(save);
+    town.owned = cityProducers(save).map((p) => p.id);
+    Object.assign(town.arc!, { stage: 10, opening: 2, entered: town.owned, cards: [] });
+    town.orderXp = 21000;
+    save.warmUp = { cityID: id, openedAt: now, cards: [] };
+    save = activateOrderModel(save, true);
+    let previous: string | undefined;
+    for (let i = 0; i < 20; i++) {
+      const short = prioritizeOrderRail(orders(save), save).slice(0, 3).find((o) => o.requirements.length === 1 && o.requirements[0]!.quantity === 1 &&
+        product(o.requirements[0]!.item_id).tier === 7);
+      assert.ok(short, id);
+      const warm = warmUpCard(id, now, cityProducers(save)[0]!.products[4]!, 1);
+      const withWarm = prioritizeOrderRail([...orders(save), warm], save);
+      assert.equal(withWarm[0]!.id, warm.id);
+      assert.ok(withWarm.slice(0, 3).some((order) => order.id === short.id), id);
+      assert.notEqual(short.requirements[0]!.item_id, previous);
+      previous = short.requirements[0]!.item_id;
+      save = deliver(save, short);
+      assert.equal(orders(save).length, 5);
+    }
+  }
 });
 
 test("quantity-only legacy side cards are replaced with distinct products", () => {

@@ -253,3 +253,99 @@ Karbasan’ın onaylı İngilizce adı Frostpine. Beş üretici ve Tier sırası
 ## 7 Aralık 2026 — Kullanıcı adı moderasyonu yayın kapsamı
 
 App Review 1.2, kullanıcı kaynaklı içerik için yayın öncesi filtreleme, bildirim ve zamanında müdahale, kötüye kullanım yapan kullanıcıları engelleme ve erişilebilir iletişim bilgisi bekler. Masterland'de yeni adlara Erdapi tarafında TR/EN filtre uygulanması ve mevcut destek bağlantısının erişilebilirliği inceleme hazırlığında değerlendirilir. Erdi, oyuncular arası engellemeyi bu özelliğin kapsamına almadı. App Review 1.2 kapsamına ilişkin yayın değerlendirmesi ayrı kalır.
+
+## 21 Aralık 2026 — Oyun arayüzü yenileme önerisi
+
+Karbasan oyun ekranı için ImageGen ile iki inceleme adayı hazırlandı. [Birinci konsept](../design/ui-rework-2026-12-21/karbasan-konsept-01.png) daha zengin malzeme ve çerçeve detayları içeriyor. [İkinci konsept](../design/ui-rework-2026-12-21/karbasan-konsept-02.png) daha kompakt kontroller, sade zemin ve daha okunabilir tipografi öneriyor. Katla Patla'nın bütünlüklü malzeme dili, Travel Town ve Merge Mansion'ın sipariş hiyerarşisi, Candy Crush ile Royal Match'in ürün okunabilirliği ve Hay Day'in samimi dünyası incelendi.
+
+İlk iki konsept mevcut arayüze fazla benzedikleri için Erdi daha modern bir tasarım istedi. [Üçüncü konsept](../design/ui-rework-2026-12-21/karbasan-konsept-03-modern.png) daha açık yüzeyler, yuvarlak modern tipografi, sade ortak navigasyon ve daha belirgin üç boyutlu ürünler öneriyor. Yeni sanat yönü henüz onaylanmadı. Görseller cihaz ölçülü üretim referansı değildir. Hücrelerin kesin kare geometrisi, güvenli alanlar, sipariş ve ürün durumlarının tutarlılığı ayrı inceleme gerektiriyor. Uygulama koduna geçilmedi.
+
+Üçüncü konseptin daha modern yönü olumlu bulundu. Çocuk oyunu hissini azaltmak için dördüncü konseptte daha yalın tipografi, mat renkli arayüz yüzeyleri, doğal malzemeleri belirginleştiren üç boyutlu ürünler ve sinematik şehir manzaraları denendi. Ortak arayüz üç şehir üzerinde gösteriliyor. [Karbasan](../design/ui-rework-2026-12-21/karbasan-konsept-04-premium.png), [Yeşildere](../design/ui-rework-2026-12-21/yesildere-konsept-04-premium.png) ve [Saklıkoy](../design/ui-rework-2026-12-21/saklikoy-konsept-04-premium.png). Şehir teması renk ve görsellerde farklılaşırken yerleşim ve bileşen biçimleri ortak tutuluyor. Bu set görsel inceleme adayıdır. Ortak profil ve navigasyon ikonlarının tutarlılığı, gerçek tahta geometrisi ve mevcut oyun durumları üretim referansında yeniden ele alınmalıdır.
+
+### Üretici ve sipariş etkileşimi
+
+Erdi'nin paylaştığı dört Candy Crush kaydı ve üç ekran görseli incelendi. 20 Aralık saat 16.59 kaydının 24–27. saniyelerinde hedef parçaların tahtadan hedef göstergesine hareketi ve göstergedeki düşüşler özellikle incelendi. Bölüm başlangıcı, sonuç ekranı, ödül çarkı, etkinlik sayfası ve şehir yolu da referans alındı.
+
+Beşinci konseptin üretici düğmeleri yükseltilmiş üç boyutlu istasyonlar olarak çizildi. [Karbasan](../design/ui-rework-2026-12-21/karbasan-konsept-05-etkilesim.png) üretim anını, [Yeşildere](../design/ui-rework-2026-12-21/yesildere-konsept-05-etkilesim.png) ürünlerin siparişe uçuşunu ve [Saklıkoy](../design/ui-rework-2026-12-21/saklikoy-konsept-05-etkilesim.png) ödülün sayaçlara ulaşmasını gösteriyor. Görseldeki örnek üretici sayaçları ve tamamlanmamış kartların yeşil düğmeleri oyun kuralı kabulü değildir. Teslim düğmesi yalnız ürün şartları sağlandığında kullanılabilmelidir.
+
+[Etkileşim prototipi](../design/ui-rework-2026-12-21/etkilesim-demusu.html) mevcut ürün atlasıyla hazırlanmış bağımsız tarayıcı demosudur. Üretim geri bildirimi, ürünün boş hücreye ulaşması, siparişe doğru sıralı ürün uçuşu, varışta miktar ve ödül göstergelerinin değişmesi incelenebilir. Chrome testinde üretim 82'den 81 enerjiye, teslim 4.200'den 4.360 altına ve 1.800'den 1.710 kalan XP'ye geçti. Sıfırlama başlangıca döndü. Önerilen animasyon süreleri ve görsel yoğunluk onay bekliyor. Canlı uygulama kodu değişmedi.
+
+Altıncı konsept seti, aynı etkileşimli üretici yaklaşımını daha zengin şehir manzaraları, belirgin üretici durumları ve daha bütünlüklü çevre aydınlatması ile yeniden yorumluyor. [Karbasan](../design/ui-rework-2026-12-21/karbasan-konsept-06.png), [Yeşildere](../design/ui-rework-2026-12-21/yesildere-konsept-06.png), [Saklıkoy](../design/ui-rework-2026-12-21/saklikoy-konsept-06.png). Görsel aday, uygulama onayı bekliyor.
+
+### 21 Aralık 2026 — Oynanabilir şehir ekranı önerisi 08
+
+[Üç şehir](../design/ui-rework-2026-12-21/08-onizleme.png) için [tarayıcı prototipi](../design/ui-rework-2026-12-21/08/Masterland.html), [sesli gösterim](../design/ui-rework-2026-12-21/08/Masterland-Hareket.mp4) ve [hareket planı](../design/ui-rework-2026-12-21/08/Hareket-plani.md) hazırlandı. Öneri, beş üreticiyi 6 × 8 tahtanın altına taşıyor. Siparişte her ürün kendi simgesine ulaşıyor. Ardından altın cüzdana, XP şehir ustalığına gidiyor. Raf konumu, hareket süreleri ve görsel dil onay bekliyor.
+
+Chrome'da üç şehirde üretim, iki birleştirme ve teslim akışı denendi. Karbasan orta siparişinde çift dokunuş sonucu 4.200 altın 4.410'a, 1.200 şehir XP'si 1.320'ye bir defa yükseldi. Kısa ekran yerleşimi iPhone 16 Pro iOS 18.6 simülatöründe Safari'de incelendi. Örnek ekonomi ve oturum içi kayıt bu prototipe aittir. Expo uygulamasına taşınmadı.
+
+### 21 Aralık 2026 — Üç sipariş görünümü 09
+
+Erdi, ürün kutuları, ürünler ve görevler için farklı bir görsel yaklaşım istedi. [Karşılaştırma](../design/ui-rework-2026-12-21/09-onizleme.png), [oynanabilir prototip](../design/ui-rework-2026-12-21/09/Masterland.html), [video](../design/ui-rework-2026-12-21/09/Masterland-Hareket.mp4) ve [tasarım notları](../design/ui-rework-2026-12-21/09-tasarim-notlari.md) hazırlandı. A üç müşteriyi aynı anda, B tek büyük siparişle sıradaki iki müşteriyi, C ürün başına ilerleme halkalarını gösteriyor. Her düzen üç şehirde seçilebilir. Varsayılan eşleştirme ve önerilen A düzeni onay bekliyor.
+
+Yeni 132 ürün çizimi ve 15 kutu yalnız bu prototipte kullanılıyor. Üç şehir ve üç düzenin dokuz eşleşmesinde teslim, beş pencere boyutunda etkileşim alanları kontrol edildi. Karbasan görünümü iPhone 16 Pro simülatöründe Safari'de incelendi. Mobil uygulama değişmedi.
+
+### 21 Aralık 2026 — Karbasan arka planı ve alt üretici sırası 10
+
+[Yan yana görünüm](../design/ui-rework-2026-12-21/10-onizleme.png), [oynanabilir deneme](../design/ui-rework-2026-12-21/10/Masterland.html) ve [sesli video](../design/ui-rework-2026-12-21/10/Masterland-Hareket.mp4) aynı başlangıç tahtasıyla üç yaklaşımı karşılaştırıyor. [A · Göl kıyısı](../design/ui-rework-2026-12-21/10/A-Gol-Kiyisi.png) referanstaki üç açık renk kartı, sıcak taş yüzeyi ve metal kaideleri koruyor. [B · Ay ışığı](../design/ui-rework-2026-12-21/10/B-Ay-Isigi.png) tek büyük sipariş, müşteri sırası ve koyu tahta kullanıyor. [C · Gün doğumu](../design/ui-rework-2026-12-21/10/C-Gun-Dogumu.png) ürün sayaçlarını halkalarda topluyor. Üçünde de manzara yukarıda bitiyor, arka plan yumuşakça koyulaşıyor ve üreticiler tahtanın hemen altında kalıyor.
+
+Bilgisayarda sağdan, telefonda Şehirler menüsünden A, B veya C seçilebilir. Üç tasarımı izle düğmesi seçili şehirde aynı siparişi her düzende tekrarlıyor ve önceki oyun durumuna dönüyor. Üreticideki ışıklar yalnızca prototip geri bildirimidir. Yeni bir bekleme veya kilit kuralı getirilmedi. Siparişler ve ödül miktarları örnektir. Mobil koda taşınacak görünüm seçilmedi.
+
+Chrome'da üç şehir, üç düzen ve beş pencere boyutu için 45 yerleşim kontrolü yapıldı. Üreticilerin tahtanın altına ve ustalık çubuğunun üstüne sığdığı doğrulandı. A seçeneğinin kısa görünümü iPhone 16 Pro simülatöründe Safari'de incelendi. [Üretim komutları](../design/ui-rework-2026-12-21/10-imagegen-prompts.txt) ve önceki adaylar korundu.
+
+### 22 Aralık 2026 — Oyun ekranı 06 için cihaz kabulü
+
+Görsel seçim kapandı. Uygulamanın hedefi üreticilerin şehir ilerlemesinin üzerinde olduğu 06 tasarımıdır. Çizimdeki Depo yerine mevcut Siparişler sayfası kullanıldı. Bu eşleme bir uygulama tercihidir. Şehir ilerleme çubuğu şehir ayrıntısını, kitap koleksiyonu, pusula başarıları açar.
+
+Fiziksel iPhone'da Release sürümüyle 60 FPS kontrolü açık. Hızlı üretim, sürükleme, birleşme, birden fazla ürünle teslim ve uzun süre boşta süzülme sırasında ekrana gerçekten sunulan kareler ölçülmeli. Simülatörün arayüz iş parçacığındaki örnekleme tek başına cihaz kabulü sağlamaz.
+
+### 22 Aralık 2026 — 06 dokunma ve görsel uyum kontrolü
+
+[Son ölçümde](verification/2026-12-22-board06/ince-ayar/README.md) tekil sürükleme hedefe yaklaştı. Otomatik erişilebilirlik sorgularını da içeren karma senaryolar Karbasan'da 54,87 FPS, Yıldızkapı'da 52,93 FPS verdi. Fiziksel iPhone'da kare sunumu ve giriş gecikmesi henüz ölçülmedi. Önceki ölçümde görülen son hücre değişimi tek başına sürükleme kanıtı sayılmamalı. Yeni kayıt ara konumları da gösteriyor.
+
+Üç çizimde seçili kenarların farkı en fazla üç fiziksel piksel. Görsellerdeki manzara, ürün, yazı ve ışıkların birebir eşleşmesi ile yedi diğer şehrin sanat yönetimi için görsel kabul açık. Yalnızca üç şehirde onaylı 06 çizimi var.
+
+### 22 Aralık 2026 — Karbasan cihaz kabulü
+
+Karbasan tasarım kararı kapandı. [Usta Tezgâhı](../design/karbasan-v01/Plan.md) için fiziksel cihazda kare sunumu, giriş gecikmesi ve uzun oturum kontrolü açık. Simülatörde arayüz iş parçacığının ölçümü fiziksel cihaz sonucunun yerine geçmez. Referansta görünmeyen sayfalar için çanta menüsü ve şehir başlığından ipucu erişimi uygulama tercihleridir.
+
+[Son ölçümde](verification/karbasan-v01/README.md) sabit ekran ve beş bölge görsel eşiği geçti. Üç turda özellikle ilk dokunma ve teslimde 33,3 ms üzeri aralıklar görüldü. XCTest sorgularını da içeren karma senaryoda ortalama 50,18 FPS ölçüldü. Teslim ve basma gecikmesinin kaynağını fiziksel cihazda Instruments ile incelemek gerekiyor.
+
+### 22 Aralık 2026 — Şehirler ve yan ekranlar
+
+[Release simülatörü kontrolleri](verification/karbasan-pages/README.md) sonrasında fiziksel iPhone'da uzun oturum, ısınma, enerji tüketimi ve yoğun dokunmada sunulan kareler ölçülmeli. On şehir aynı yerleşimde sınandı. Atlas, panayır, hesap ve diğer yeni ekranların ayrı onaylı piksel referansları yok. Görsel kabul açık.
+
+### 22 Aralık 2026 — Açılış ve karma girişte kalan gecikme
+
+[Son testlerde](verification/karbasan-fps/README.md) şehir listesi ve hesap açılışları üç turda 51,95 ve 54,22 FPS ölçüldü. XCTest karma giriş ölçümü Karbasan'da 50,00, Yıldızkapı'da 47,16 FPS. Test sorgularının maliyetini fiziksel dokunmadan ayırmak gerekiyor. İlk ölçüm paketi telefona kuruldu. Son imzalı sürümün kurulumu için iPhone 13 Pro tekrar erişilebilir olmalı. Cihazda kilit açıkken kare sunumunu, enerji tüketimini ve ısıyı doğrulamak gerekiyor.
+
+### 23 Aralık 2026 — Tahta rehberinin zaman bilgisi
+
+Görev sırası kontrolünde ESLint, `mobile/src/App.tsx` içindeki mevcut `resolveBoardGuide` çağrısında render sırasında `Date.now()` okunmasını hata olarak bildirdi. Aynı hesaplamada `language` bağımlılığı için uyarı var. Rehberin üretici bekleme süresi ve dil değişimindeki davranışını korumak için bu iki satır yerleşim değişikliğinin dışında tutuldu.
+
+### 23 Aralık 2026 — Şehir geçişi denemesi
+
+Yerel adayda Demirocak için genel seviye 30 veya Mavikoy 10/10 ve 7.500 altın deneniyor. Erdi'nin hedefi oyuncunun ilerleyebilmesi ve erken aşamada kolay siparişleri tekrarlayarak ilerleyememesi. [Dokuz geçişin tutarları ve ölçümleri](verification/progression-orders-fair/README.md) tasarım önerisidir. Canlı ekonomi için kesinleşmedi. 10/10 yolunda önceki şehri bitiren oyuncu genel seviye şartından erken çıkabilir. Gerçek oyuncu davranışında şehir bitiş seviyesini, altın harcamalarını ve kısa siparişlerin uzun siparişlere oranını izlemek gerekir.
+
+### 23 Aralık 2026 — Gerçek cihazda uzun kare aralıkları
+
+[Derleme 44](verification/progression-iphone/README.md) ölçümünde sekiz teslimin birinde 25 ms, Şehirler açılışında 46,23 ms, Profil açılışında 40,15 ms görüldü. Sayfa geçişleri birer örnektir. İki seri denemede de tüm teslim efektleri kendi sürelerini tamamladı. Titreşimin oyuncuya nasıl hissettirdiği ve kalıcı kayıtla uzun oyun oturumları ayrıca değerlendirilmeli.
+
+### 23 Aralık 2026 — Telefonun dokunuş geri bildirimi
+
+Derleme 45’teki sekiz hafif vuruş isteği yerel modülde tamamlandı. Erdi, hem iPhone ana ekranında hem oyundaki denemede titreşim hissetmedi. Sistem ayarlarının gerçek değerleri test aracıyla okunamadı. Önce [genel titreşim](https://support.apple.com/tr-tr/guide/iphone/iphd722c9100/ios) ve [Sistem Dokunuşları](https://support.apple.com/tr-tr/guide/iphone/iph07c867f28/ios) kontrol edilmeli. [Expo Haptics](https://docs.expo.dev/versions/latest/sdk/haptics/) düşük güç modunun da bu geri bildirimi durdurabileceğini belirtiyor.
+
+Aynı gün kapandı. Erdi genel telefon ayarının soruna yol açtığını doğruladı. Uygulama tarafındaki şiddet tercihi ayrı olarak güncellendi.
+
+### 23 Aralık 2026 — Ortak şehir düzeninin cihaz ölçümü
+
+[Simülatör sonuçlarında](verification/city-standard-perf/README.md) seri teslim ve hızlı üretim 60 FPS verdi. Şehirler, Profil ve bazı Panayır açılışlarında kare süresi 16,67 ms'yi aştı. Gerçek cihaz Xcode'a bağlı olmadığından güncel sürümde uzun oturum pil ve termal ölçümü açık. Önceki iPhone sonuçları bu sürüme genellenmemeli.
+
+Mavikoy 10/10 sonunda tüm altını harcayan bir oyuncunun 1× üretimle sadece kısa ana siparişleri seçtiği uç senaryoda 30 teslim gerekiyor. Görev bulunuyor, ancak bu yol uzun. Ekonomi değişikliği yapılmadı.
+
+### 23 Aralık 2026 — 58 numaralı telefon denemesi
+
+58 numaralı uygulama telefonda doğrulandı. Kurulumdan sonra kilitli kalan telefondaki ölçüm ve kablosuz pil testi bekliyor. Şehirler ve Profil açılışlarında simülatörde hâlâ uzun kareler görüldü. [Ayrıntılar](verification/device-energy-pages/README.md). Önceki 48 numaralı sürümün kısa güç kaydı ekran kapalıyken alındığından oyun performansı karşılaştırmasına dahil edilmemeli.
+
+### 23 Aralık 2026 — Yeni iOS adayı
+
+[Yayın öncesi raporda](verification/release-audit-20261223/README.md) sürüm numaraları, arşivdeki ödeme ayarı ve henüz Git tarafından izlenmeyen çalışma dosyaları listelendi. Son paketle fiziksel cihazda sayfa açılışları, pil ve termal durum tekrar ölçülmeli. Simülatörde Şehirler, Hesap ve Panayır açılışlarında 33 ms üstü kareler görülüyor.

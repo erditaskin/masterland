@@ -18,7 +18,7 @@ export function presentationReview(
   if (!testMode || channel !== "local" || !url) return null;
   const boardProfile = /^masterland-reveal:\/\/presentation-review\/reveal-create-profile-(quiet|animation|disk|no-snow|no-sparks|no-grow)$/.exec(url);
   if (boardProfile) return "reveal-create-profile-" + boardProfile[1];
-  const reveal = /^masterland-reveal:\/\/presentation-review\/(reveal-create-sparks-off|reveal-create|reveal-merge|reveal-orders|reveal-explore)(?:\?lang=en)?$/.exec(url);
+  const reveal = /^masterland-reveal:\/\/presentation-review\/(reveal-workbench(?:-still|-input|-tour|-delivery|-series)?|reveal-create-sparks-off|reveal-create|reveal-merge|reveal-orders|reveal-explore)(?:\?lang=en)?$/.exec(url);
   if (reveal) return reveal[1]!;
   if (url === "masterland-manespring://presentation-review/manespring") return "manespring";
   if (url === "masterland-stargate://presentation-review/stargate") return "stargate";

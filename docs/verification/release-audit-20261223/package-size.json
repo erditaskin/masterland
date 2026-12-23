@@ -1,0 +1,19 @@
+{
+  "before": {
+    "count": 652,
+    "assetBytes": 182140071,
+    "bytecodeBytes": 4833713
+  },
+  "after": {
+    "count": 502,
+    "assetBytes": 91916053,
+    "bytecodeBytes": 4741720
+  },
+  "removedFromPackage": 150,
+  "assetBytesSaved": 90224018,
+  "bytecodeBytesSaved": 91993,
+  "removedFromMobile": 450,
+  "removedFromMobileBytes": 160759683,
+  "productionFilesUnchanged": 502,
+  "excludedResourcesRetainedForToolsAndReferences": 28
+}

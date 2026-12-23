@@ -1,0 +1,382 @@
+{
+  "steady": {
+    "surprise": {
+      "view": "fair-surprise",
+      "sampledAt": 1797983854662,
+      "count": 175,
+      "duration": 2916.6666666716337,
+      "fps": 59.999999999897824,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    "bonus": {
+      "view": "fair-bonus",
+      "sampledAt": 1797983858246,
+      "count": 152,
+      "duration": 2650,
+      "fps": 57.35849056603774,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 1,
+      "framesOver33ms": 1,
+      "longest": 134.18341666460037
+    },
+    "regular": {
+      "view": "fair-regular",
+      "sampledAt": 1797983864495,
+      "count": 159,
+      "duration": 2650,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    }
+  },
+  "final": {
+    "surprise": {
+      "view": "fair-surprise",
+      "sampledAt": 1797984063913,
+      "count": 175,
+      "duration": 2916.6666666716337,
+      "fps": 59.999999999897824,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    "bonus": {
+      "view": "fair-bonus",
+      "sampledAt": 1797984067518,
+      "count": 155,
+      "duration": 2650,
+      "fps": 58.490566037735846,
+      "p95ms": 16.66666668653488,
+      "p99ms": 19.513458341360092,
+      "framesOver20ms": 1,
+      "framesOver33ms": 1,
+      "longest": 80.48654165863991
+    },
+    "regular": {
+      "view": "fair-regular",
+      "sampledAt": 1797984073785,
+      "count": 159,
+      "duration": 2650,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    }
+  },
+  "single": {
+    "surprise": {
+      "view": "fair-surprise",
+      "sampledAt": 1797984097017,
+      "count": 174,
+      "duration": 2900,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    "bonus": {
+      "view": "fair-bonus",
+      "sampledAt": 1797984100597,
+      "count": 155,
+      "duration": 2650.000000014901,
+      "fps": 58.49056603740695,
+      "p95ms": 16.66666668653488,
+      "p99ms": 19.9133333414793,
+      "framesOver20ms": 1,
+      "framesOver33ms": 1,
+      "longest": 80.08666667342186
+    },
+    "regular": {
+      "view": "fair-regular",
+      "sampledAt": 1797984107005,
+      "count": 159,
+      "duration": 2650,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    }
+  },
+  "repeat": {
+    "surprise": {
+      "view": "fair-surprise",
+      "sampledAt": 1797984130530,
+      "count": 174,
+      "duration": 2900,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    "bonus": {
+      "view": "fair-bonus",
+      "sampledAt": 1797984133681,
+      "count": 159,
+      "duration": 2650.8635000139475,
+      "fps": 59.980455424869454,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 17.530166685581207
+    },
+    "regular": {
+      "view": "fair-regular",
+      "sampledAt": 1797984139882,
+      "count": 159,
+      "duration": 2650,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    }
+  },
+  "index2": {
+    "surprise": {
+      "view": "fair-surprise",
+      "sampledAt": 1797984274831,
+      "count": 174,
+      "duration": 2900,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488,
+      "longFrameAt": 13,
+      "slowFrames": []
+    },
+    "bonus": {
+      "view": "fair-bonus",
+      "sampledAt": 1797984278418,
+      "count": 155,
+      "duration": 2650.000000014901,
+      "fps": 58.49056603740695,
+      "p95ms": 16.66666668653488,
+      "p99ms": 19.312374994158745,
+      "framesOver20ms": 1,
+      "framesOver33ms": 1,
+      "longest": 80.68762500584126,
+      "longFrameAt": 0,
+      "slowFrames": [
+        [
+          0,
+          80.68762500584126
+        ]
+      ]
+    },
+    "regular": {
+      "view": "fair-regular",
+      "sampledAt": 1797984284614,
+      "count": 159,
+      "duration": 2650,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488,
+      "longFrameAt": 11,
+      "slowFrames": []
+    }
+  },
+  "show": {
+    "surprise": {
+      "view": "fair-surprise",
+      "sampledAt": 1797984366951,
+      "count": 161,
+      "duration": 2900,
+      "fps": 55.51724137931034,
+      "p95ms": 16.66666668653488,
+      "p99ms": 26.332333341240883,
+      "framesOver20ms": 2,
+      "framesOver33ms": 1,
+      "longest": 223.66766665875912,
+      "longFrameAt": 141,
+      "slowFrames": [
+        [
+          141,
+          223.66766665875912
+        ],
+        [
+          142,
+          26.332333341240883
+        ]
+      ]
+    },
+    "bonus": {
+      "view": "fair-bonus",
+      "sampledAt": 1797984370716,
+      "count": 159,
+      "duration": 2651.7950833290815,
+      "fps": 59.959384116660445,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 18.461750000715256,
+      "longFrameAt": 0,
+      "slowFrames": []
+    },
+    "regular": {
+      "view": "fair-regular",
+      "sampledAt": 1797984377186,
+      "count": 159,
+      "duration": 2650,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488,
+      "longFrameAt": 7,
+      "slowFrames": []
+    }
+  },
+  "calm": {
+    "surprise": {
+      "view": "fair-surprise",
+      "sampledAt": 1797984401850,
+      "count": 174,
+      "duration": 2900.000000014901,
+      "fps": 59.9999999996917,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488,
+      "longFrameAt": 12,
+      "slowFrames": []
+    },
+    "bonus": {
+      "view": "fair-bonus",
+      "sampledAt": 1797984405617,
+      "count": 160,
+      "duration": 2663.786791667342,
+      "fps": 60.06486724106448,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488,
+      "longFrameAt": 12,
+      "slowFrames": []
+    },
+    "regular": {
+      "view": "fair-regular",
+      "sampledAt": 1797984411916,
+      "count": 159,
+      "duration": 2650.000000014901,
+      "fps": 59.99999999966261,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488,
+      "longFrameAt": 8,
+      "slowFrames": []
+    }
+  },
+  "next": {
+    "surprise": {
+      "view": "fair-surprise",
+      "sampledAt": 1797984439983,
+      "count": 174,
+      "duration": 2900,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488,
+      "longFrameAt": 4,
+      "slowFrames": []
+    },
+    "bonus": {
+      "view": "fair-bonus",
+      "sampledAt": 1797984443649,
+      "count": 159,
+      "duration": 2651.1046249866486,
+      "fps": 59.97500004391594,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 17.77129165828228,
+      "longFrameAt": 0,
+      "slowFrames": []
+    },
+    "regular": {
+      "view": "fair-regular",
+      "sampledAt": 1797984449852,
+      "count": 159,
+      "duration": 2650.000000014901,
+      "fps": 59.99999999966261,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488,
+      "longFrameAt": 12,
+      "slowFrames": []
+    }
+  },
+  "release": {
+    "surprise": {
+      "view": "fair-surprise",
+      "sampledAt": 1797984496251,
+      "count": 174,
+      "duration": 2900,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    "bonus": {
+      "view": "fair-bonus",
+      "sampledAt": 1797984500017,
+      "count": 160,
+      "duration": 2663.8475416749716,
+      "fps": 60.06349744002067,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    "regular": {
+      "view": "fair-regular",
+      "sampledAt": 1797984506185,
+      "count": 159,
+      "duration": 2650,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    }
+  }
+}

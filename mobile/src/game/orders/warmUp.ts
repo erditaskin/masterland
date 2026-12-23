@@ -80,10 +80,15 @@ export function planWarmUp({
     }
     // Reserve actual free slots for new tiles and storage withdrawals. This
     // conservative bound avoids promising routes that might need a discard.
-    if (carry || pulls > group.remaining || pulls + moves > space) return;
+    // A single chain can merge as it is built. Producing T5 from T1 takes 16 pulls
+    // but at most five simultaneous cells. Keep the conservative bound for mixed orders.
+    const placements = source && lines.length === 1 && lines[0]!.quantity === 1 && moves === 0 && pulls > 0
+      ? Math.min(pulls, chain.find((item) => item.id === lines[0]!.item_id)!.tier - source.tier + 1)
+      : pulls + moves;
+    if (carry || pulls > group.remaining || placements > space) return;
     const spent = pulls * (source?.energy ?? 0);
     if (spent > energyLimit) return;
-    return { energy: spent, moves: merges + moves, placements: pulls + moves };
+    return { energy: spent, moves: merges + moves, placements };
   }
 
   function effort(lines: readonly Requirement[]) {
@@ -114,7 +119,8 @@ export function planWarmUp({
       main.some((order) => effort(order.requirements))) return;
   const reserved = new Set(main.flatMap((order) => order.requirements.map((line) => line.item_id)));
   const known = new Set(discovered);
-  const minTier = Math.max(3, stage - (late ? 4 : 1));
+  // From an empty board, T5 takes 15 merges at 1×. T6 takes 31 and exceeds the 24-move budget.
+  const minTier = late ? Math.min(5, Math.max(3, stage - 4)) : Math.max(3, stage - 1);
   const candidates: { order: Order; score: number; discovery: boolean; tie: number }[] = [];
   for (const [index, group] of groups.entries()) {
     let best: (typeof candidates)[number] | undefined;

@@ -1,0 +1,78 @@
+{
+  "steady": [
+    {
+      "view": "fair-surprise",
+      "sampledAt": 1797983209973,
+      "count": 175,
+      "duration": 2916.6666666567326,
+      "fps": 60.00000000020436,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    {
+      "view": "fair-bonus",
+      "sampledAt": 1797983213742,
+      "count": 159,
+      "duration": 2650.361875012517,
+      "fps": 59.99180772219985,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 17.028541669249535
+    },
+    {
+      "view": "fair-regular",
+      "sampledAt": 1797983220169,
+      "count": 160,
+      "duration": 2666.6666666716337,
+      "fps": 59.99999999988824,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    }
+  ],
+  "recorded": [
+    {
+      "view": "fair-surprise",
+      "sampledAt": 1797983178294,
+      "count": 175,
+      "duration": 2916.6666666716337,
+      "fps": 59.999999999897824,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    {
+      "view": "fair-bonus",
+      "sampledAt": 1797983182072,
+      "count": 159,
+      "duration": 2651.1984166651964,
+      "fps": 59.97287830308746,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 17.865083321928978
+    },
+    {
+      "view": "fair-regular",
+      "sampledAt": 1797983188474,
+      "count": 160,
+      "duration": 2666.6666666567326,
+      "fps": 60.000000000223515,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    }
+  ]
+}

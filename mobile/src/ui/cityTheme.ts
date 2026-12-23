@@ -25,15 +25,6 @@ export interface CityTheme {
   readonly selectedInk: string;
 }
 
-export const semanticColors = Object.freeze({
-  success: "#34852b",
-  successLight: "#e1f2b3",
-  pending: "#8b652d",
-  danger: "#a93929",
-  disabled: "#a7aaa9",
-  disabledInk: "#f6f5f0",
-});
-
 const definitions = {
   city1: {
     orderReadyFill: "#c9d976",

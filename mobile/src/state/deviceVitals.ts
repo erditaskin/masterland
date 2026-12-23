@@ -23,12 +23,12 @@ export function startDeviceVitals(onRecording: () => void) {
 
   const startedAt = Date.now();
   const file = FS.documentDirectory + "karbasan-device-vitals-" + startedAt + ".json";
-  const samples: Array<DeviceVitals & {
+  const samples: (DeviceVitals & {
     at: number;
     event: "start" | "sample" | "resume" | "pause" | "first-production" | "first-merge";
     produced: number;
     merged: number;
-  }> = [];
+  })[] = [];
   let foreground = AppState.currentState === "active";
   let produced = 0;
   let merged = 0;

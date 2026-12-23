@@ -1,0 +1,4097 @@
+{
+ "schema": 2,
+ "boardLayoutVersion": 2,
+ "progressionVersion": 2,
+ "xp": 58140,
+ "gold": 17251,
+ "gems": 238,
+ "onboarding": "done",
+ "welcomeEnergy": "available",
+ "stamina": 73,
+ "claimedAchievements": [],
+ "energyAt": 1798050540000,
+ "discoveries": [
+  "frostpine-item-1-1",
+  "frostpine-item-1-2",
+  "frostpine-item-1-3",
+  "frostpine-item-1-4",
+  "frostpine-item-1-5",
+  "frostpine-item-1-6",
+  "frostpine-item-1-7",
+  "frostpine-item-2-1",
+  "frostpine-item-2-2",
+  "frostpine-item-2-3",
+  "frostpine-item-2-4",
+  "frostpine-item-2-5",
+  "frostpine-item-2-6",
+  "frostpine-item-2-7",
+  "frostpine-item-2-8",
+  "frostpine-item-2-9",
+  "frostpine-item-3-1",
+  "frostpine-item-3-2",
+  "frostpine-item-3-3",
+  "frostpine-item-3-4",
+  "frostpine-item-3-5",
+  "frostpine-item-3-6",
+  "frostpine-item-3-7",
+  "frostpine-item-3-8",
+  "frostpine-item-4-1",
+  "frostpine-item-4-2",
+  "frostpine-item-4-3",
+  "frostpine-item-4-4",
+  "frostpine-item-4-5",
+  "frostpine-item-4-6",
+  "frostpine-item-4-7",
+  "frostpine-item-4-8",
+  "frostpine-item-4-9",
+  "frostpine-item-4-10",
+  "frostpine-item-4-11",
+  "frostpine-item-4-12",
+  "frostpine-item-5-1",
+  "frostpine-item-5-2",
+  "frostpine-item-5-3",
+  "frostpine-item-5-4",
+  "frostpine-item-5-5",
+  "frostpine-item-5-6",
+  "frostpine-item-5-7",
+  "frostpine-item-5-8",
+  "frostpine-item-5-9",
+  "frostpine-item-5-10",
+  "item1",
+  "item2",
+  "item27",
+  "item49",
+  "item100",
+  "item101",
+  "item102",
+  "item29",
+  "item50",
+  "item51",
+  "item52",
+  "item103",
+  "item104",
+  "item105",
+  "item106",
+  "item53",
+  "item6",
+  "item54",
+  "item7",
+  "item107",
+  "item108",
+  "item109",
+  "item110",
+  "item111",
+  "item33",
+  "item34",
+  "item35",
+  "item36",
+  "item112",
+  "item113",
+  "item114",
+  "item115",
+  "item116",
+  "item117",
+  "item37",
+  "item55",
+  "item56",
+  "item57",
+  "item118",
+  "item119",
+  "item120",
+  "item121",
+  "item122",
+  "item123",
+  "item124",
+  "item125",
+  "item126",
+  "item127",
+  "item128",
+  "item129",
+  "item130",
+  "item131",
+  "item132",
+  "item133",
+  "item134",
+  "item135",
+  "item136",
+  "item137",
+  "item138",
+  "item139",
+  "item140",
+  "item141",
+  "item142",
+  "item143",
+  "item144",
+  "item145",
+  "item146",
+  "item147",
+  "item148",
+  "item149",
+  "item150",
+  "item151",
+  "item152",
+  "item153",
+  "item154",
+  "item155",
+  "item156",
+  "item157",
+  "item158",
+  "item159",
+  "item160",
+  "item161",
+  "item162",
+  "item163",
+  "item164",
+  "item165",
+  "item166",
+  "item15",
+  "item16",
+  "item17",
+  "item18",
+  "item19",
+  "item20",
+  "item195",
+  "item196",
+  "item21",
+  "item22",
+  "item23",
+  "item24",
+  "item25",
+  "item26",
+  "item197",
+  "item198",
+  "item167",
+  "item199",
+  "item200",
+  "item168",
+  "item201",
+  "item202",
+  "item203",
+  "item204",
+  "item205",
+  "item206",
+  "item169",
+  "item207",
+  "item208",
+  "item209",
+  "item210",
+  "item170",
+  "item211",
+  "item212",
+  "item213",
+  "item214",
+  "item215",
+  "item216",
+  "item217",
+  "item218",
+  "item173",
+  "item219",
+  "item220",
+  "item221",
+  "item222",
+  "item223",
+  "item224",
+  "item225",
+  "item226",
+  "item227",
+  "item228",
+  "item229",
+  "item230",
+  "item176",
+  "item246",
+  "item231",
+  "item179",
+  "item232",
+  "item233",
+  "item234",
+  "item235",
+  "item236",
+  "item237",
+  "item238",
+  "item239",
+  "item175",
+  "item180",
+  "item240",
+  "item241",
+  "item242",
+  "item243",
+  "item244",
+  "item245",
+  "item174",
+  "item247",
+  "item248",
+  "item249",
+  "item250",
+  "item251",
+  "item183",
+  "item252",
+  "item189",
+  "item253",
+  "item254",
+  "item255",
+  "item256",
+  "item185",
+  "item257",
+  "item258",
+  "item259",
+  "item260",
+  "item261",
+  "item262",
+  "item263",
+  "item264",
+  "item265",
+  "item266",
+  "item267",
+  "item268",
+  "item269",
+  "item270",
+  "item271",
+  "item272",
+  "item273",
+  "item274",
+  "item275",
+  "item276",
+  "item277",
+  "item278",
+  "item279",
+  "item280",
+  "item281",
+  "item282",
+  "city17-item-1-1",
+  "city17-item-1-2",
+  "city17-item-1-3",
+  "city17-item-1-4",
+  "city17-item-1-5",
+  "city17-item-1-6",
+  "city17-item-1-7",
+  "city17-item-2-1",
+  "city17-item-2-2",
+  "city17-item-2-3",
+  "city17-item-2-4",
+  "city17-item-2-5",
+  "city17-item-2-6",
+  "city17-item-2-7",
+  "city17-item-3-1",
+  "city17-item-3-2",
+  "city17-item-3-3",
+  "city17-item-3-4",
+  "city17-item-3-5",
+  "city17-item-4-1",
+  "city17-item-4-2",
+  "city17-item-4-3",
+  "city17-item-4-4",
+  "city17-item-4-5",
+  "city17-item-4-6",
+  "city17-item-4-7",
+  "city17-item-4-8",
+  "city17-item-5-1",
+  "city17-item-5-2",
+  "city17-item-5-3",
+  "city17-item-5-4",
+  "city17-item-5-5",
+  "city17-item-5-6",
+  "city17-item-5-7",
+  "city7-item-1-1",
+  "city7-item-1-2",
+  "city7-item-1-3",
+  "city7-item-1-4",
+  "city7-item-1-5",
+  "city7-item-1-6",
+  "city7-item-1-7",
+  "city7-item-2-1",
+  "city7-item-2-2",
+  "city7-item-2-3",
+  "city7-item-2-4",
+  "city7-item-2-5",
+  "city7-item-2-6",
+  "city7-item-2-7",
+  "city7-item-3-1",
+  "city7-item-3-2",
+  "city7-item-3-3",
+  "city7-item-3-4",
+  "city7-item-3-5",
+  "city7-item-3-6",
+  "city7-item-3-7",
+  "city7-item-3-8",
+  "city7-item-4-1",
+  "city7-item-4-2",
+  "city7-item-4-3",
+  "city7-item-4-4",
+  "city7-item-4-5",
+  "city7-item-4-6",
+  "city7-item-4-7",
+  "city7-item-5-1",
+  "city7-item-5-2",
+  "city7-item-5-3",
+  "city7-item-5-4",
+  "city7-item-5-5",
+  "city7-item-5-6",
+  "city7-item-5-7",
+  "city8-item-1-1",
+  "city8-item-1-2",
+  "city8-item-1-3",
+  "city8-item-1-4",
+  "city8-item-1-5",
+  "city8-item-1-6",
+  "city8-item-1-7",
+  "city8-item-1-8",
+  "city8-item-2-1",
+  "city8-item-2-2",
+  "city8-item-2-3",
+  "city8-item-2-4",
+  "city8-item-2-5",
+  "city8-item-2-6",
+  "city8-item-2-7",
+  "city8-item-3-1",
+  "city8-item-3-2",
+  "city8-item-3-3",
+  "city8-item-3-4",
+  "city8-item-3-5",
+  "city8-item-3-6",
+  "city8-item-3-7",
+  "city8-item-3-8",
+  "city8-item-4-1",
+  "city8-item-4-2",
+  "city8-item-4-3",
+  "city8-item-4-4",
+  "city8-item-4-5",
+  "city8-item-4-6",
+  "city8-item-4-7",
+  "city8-item-4-8",
+  "city8-item-5-1",
+  "city8-item-5-2",
+  "city8-item-5-3",
+  "city8-item-5-4",
+  "city8-item-5-5",
+  "city8-item-5-6",
+  "city8-item-5-7",
+  "city8-item-5-8",
+  "city9-item-1-1",
+  "city9-item-1-2",
+  "city9-item-1-3",
+  "city9-item-1-4",
+  "city9-item-1-5",
+  "city9-item-1-6",
+  "city9-item-1-7",
+  "city9-item-1-8",
+  "city9-item-2-1",
+  "city9-item-2-2",
+  "city9-item-2-3",
+  "city9-item-2-4",
+  "city9-item-2-5",
+  "city9-item-2-6",
+  "city9-item-2-7",
+  "city9-item-2-8",
+  "city9-item-3-1",
+  "city9-item-3-2",
+  "city9-item-3-3",
+  "city9-item-3-4",
+  "city9-item-3-5",
+  "city9-item-3-6",
+  "city9-item-3-7",
+  "city9-item-3-8",
+  "city9-item-4-1",
+  "city9-item-4-2",
+  "city9-item-4-3",
+  "city9-item-4-4",
+  "city9-item-4-5",
+  "city9-item-4-6",
+  "city9-item-4-7",
+  "city9-item-4-8",
+  "city9-item-5-1",
+  "city9-item-5-2",
+  "city9-item-5-3",
+  "city9-item-5-4",
+  "city9-item-5-5",
+  "city9-item-5-6",
+  "city9-item-5-7",
+  "city9-item-5-8"
+ ],
+ "titles": [],
+ "mastery": {},
+ "cityID": "city3",
+ "cities": {
+  "city6": {
+   "board": [
+    {
+     "id": "tile-15",
+     "item": "frostpine-item-2-8"
+    },
+    {
+     "id": "tile-32",
+     "item": "frostpine-item-4-8"
+    },
+    {
+     "id": "tile-1",
+     "item": "frostpine-item-1-1"
+    },
+    {
+     "id": "tile-18",
+     "item": "frostpine-item-3-2"
+    },
+    {
+     "id": "tile-35",
+     "item": "frostpine-item-4-11"
+    },
+    {
+     "id": "tile-4",
+     "item": "frostpine-item-1-4"
+    },
+    {
+     "id": "tile-21",
+     "item": "frostpine-item-3-5"
+    },
+    {
+     "id": "tile-38",
+     "item": "frostpine-item-5-2"
+    },
+    {
+     "id": "tile-7",
+     "item": "frostpine-item-1-7"
+    },
+    {
+     "id": "tile-24",
+     "item": "frostpine-item-3-8"
+    },
+    {
+     "id": "tile-41",
+     "item": "frostpine-item-5-5"
+    },
+    {
+     "id": "tile-10",
+     "item": "frostpine-item-2-3"
+    },
+    {
+     "id": "tile-27",
+     "item": "frostpine-item-4-3"
+    },
+    {
+     "id": "tile-44",
+     "item": "frostpine-item-5-8"
+    },
+    {
+     "id": "tile-13",
+     "item": "frostpine-item-2-6"
+    },
+    {
+     "id": "tile-30",
+     "item": "frostpine-item-4-6"
+    },
+    null,
+    {
+     "id": "tile-16",
+     "item": "frostpine-item-2-9"
+    },
+    {
+     "id": "tile-33",
+     "item": "frostpine-item-4-9"
+    },
+    {
+     "id": "tile-2",
+     "item": "frostpine-item-1-2"
+    },
+    {
+     "id": "tile-19",
+     "item": "frostpine-item-3-3"
+    },
+    {
+     "id": "tile-36",
+     "item": "frostpine-item-4-12"
+    },
+    {
+     "id": "tile-5",
+     "item": "frostpine-item-1-5"
+    },
+    {
+     "id": "tile-22",
+     "item": "frostpine-item-3-6"
+    },
+    {
+     "id": "tile-39",
+     "item": "frostpine-item-5-3"
+    },
+    {
+     "id": "tile-8",
+     "item": "frostpine-item-2-1"
+    },
+    {
+     "id": "tile-25",
+     "item": "frostpine-item-4-1"
+    },
+    {
+     "id": "tile-42",
+     "item": "frostpine-item-5-6"
+    },
+    {
+     "id": "tile-11",
+     "item": "frostpine-item-2-4"
+    },
+    {
+     "id": "tile-28",
+     "item": "frostpine-item-4-4"
+    },
+    {
+     "id": "tile-45",
+     "item": "frostpine-item-5-9"
+    },
+    {
+     "id": "tile-14",
+     "item": "frostpine-item-2-7"
+    },
+    {
+     "id": "tile-31",
+     "item": "frostpine-item-4-7"
+    },
+    null,
+    {
+     "id": "tile-17",
+     "item": "frostpine-item-3-1"
+    },
+    {
+     "id": "tile-34",
+     "item": "frostpine-item-4-10"
+    },
+    {
+     "id": "tile-3",
+     "item": "frostpine-item-1-3"
+    },
+    {
+     "id": "tile-20",
+     "item": "frostpine-item-3-4"
+    },
+    {
+     "id": "tile-37",
+     "item": "frostpine-item-5-1"
+    },
+    {
+     "id": "tile-6",
+     "item": "frostpine-item-1-6"
+    },
+    {
+     "id": "tile-23",
+     "item": "frostpine-item-3-7"
+    },
+    {
+     "id": "tile-40",
+     "item": "frostpine-item-5-4"
+    },
+    {
+     "id": "tile-9",
+     "item": "frostpine-item-2-2"
+    },
+    {
+     "id": "tile-26",
+     "item": "frostpine-item-4-2"
+    },
+    {
+     "id": "tile-43",
+     "item": "frostpine-item-5-7"
+    },
+    {
+     "id": "tile-12",
+     "item": "frostpine-item-2-5"
+    },
+    {
+     "id": "tile-29",
+     "item": "frostpine-item-4-5"
+    },
+    {
+     "id": "tile-46",
+     "item": "frostpine-item-5-10"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "storage": [],
+   "storageCapacity": 12,
+   "owned": [
+    "frostpine-producer-1",
+    "frostpine-producer-2",
+    "frostpine-producer-3",
+    "frostpine-producer-4",
+    "frostpine-producer-5"
+   ],
+   "opened": [
+    "frostpine-item-1-1",
+    "frostpine-item-1-2",
+    "frostpine-item-1-3",
+    "frostpine-item-1-4",
+    "frostpine-item-1-5",
+    "frostpine-item-1-6",
+    "frostpine-item-1-7",
+    "frostpine-item-2-1",
+    "frostpine-item-2-2",
+    "frostpine-item-2-3",
+    "frostpine-item-2-4",
+    "frostpine-item-2-5",
+    "frostpine-item-2-6",
+    "frostpine-item-2-7",
+    "frostpine-item-2-8",
+    "frostpine-item-2-9",
+    "frostpine-item-3-1",
+    "frostpine-item-3-2",
+    "frostpine-item-3-3",
+    "frostpine-item-3-4",
+    "frostpine-item-3-5",
+    "frostpine-item-3-6",
+    "frostpine-item-3-7",
+    "frostpine-item-3-8",
+    "frostpine-item-4-1",
+    "frostpine-item-4-2",
+    "frostpine-item-4-3",
+    "frostpine-item-4-4",
+    "frostpine-item-4-5",
+    "frostpine-item-4-6",
+    "frostpine-item-4-7",
+    "frostpine-item-4-8",
+    "frostpine-item-4-9",
+    "frostpine-item-4-10",
+    "frostpine-item-4-11",
+    "frostpine-item-4-12",
+    "frostpine-item-5-1",
+    "frostpine-item-5-2",
+    "frostpine-item-5-3",
+    "frostpine-item-5-4",
+    "frostpine-item-5-5",
+    "frostpine-item-5-6",
+    "frostpine-item-5-7",
+    "frostpine-item-5-8",
+    "frostpine-item-5-9",
+    "frostpine-item-5-10"
+   ],
+   "batches": {
+    "frostpine-producer-3": {
+     "remaining": 0,
+     "readyAt": 1798050200000
+    },
+    "frostpine-producer-5": {
+     "remaining": 9,
+     "readyAt": 0
+    }
+   },
+   "introIndex": 0,
+   "repeatIndex": 0,
+   "orderXp": 21000,
+   "arc": {
+    "stage": 10,
+    "entered": [
+     "frostpine-producer-1",
+     "frostpine-producer-2",
+     "frostpine-producer-3",
+     "frostpine-producer-4",
+     "frostpine-producer-5"
+    ],
+    "used": [],
+    "mixed": false,
+    "opening": 2,
+    "sequence": 1,
+    "lowerCards": 0,
+    "history": [],
+    "cards": [
+     {
+      "id": "city6-opening",
+      "requirements": [
+       {
+        "item_id": "frostpine-item-1-2",
+        "quantity": 1
+       }
+      ],
+      "gold": 48,
+      "xp": 24,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city6-repeat-0-mix-frostpine-item-4-10",
+      "requirements": [
+       {
+        "item_id": "frostpine-item-4-10",
+        "quantity": 1
+       },
+       {
+        "item_id": "frostpine-item-2-8",
+        "quantity": 1
+       },
+       {
+        "item_id": "frostpine-item-3-8",
+        "quantity": 1
+       },
+       {
+        "item_id": "frostpine-item-5-8",
+        "quantity": 1
+       }
+      ],
+      "gold": 33168,
+      "xp": 8972,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city6-repeat-0-mix-frostpine-item-5-10",
+      "requirements": [
+       {
+        "item_id": "frostpine-item-5-10",
+        "quantity": 1
+       },
+       {
+        "item_id": "frostpine-item-2-9",
+        "quantity": 1
+       }
+      ],
+      "gold": 28424,
+      "xp": 7684,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city6-repeat-0-single-frostpine-item-4-10",
+      "requirements": [
+       {
+        "item_id": "frostpine-item-4-10",
+        "quantity": 1
+       }
+      ],
+      "gold": 18948,
+      "xp": 5120,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city6-arc-1",
+      "stage": 10,
+      "purpose": "normal",
+      "requirements": [
+       {
+        "item_id": "frostpine-item-5-10",
+        "quantity": 1
+       }
+      ],
+      "xp": 1100,
+      "gold": 506,
+      "titles": []
+     }
+    ],
+    "previousXp": 18000,
+    "legacyReady": [],
+    "legacyPowers": []
+   }
+  },
+  "city1": {
+   "board": [
+    {
+     "id": "tile-61",
+     "item": "item106"
+    },
+    {
+     "id": "tile-78",
+     "item": "item115"
+    },
+    {
+     "id": "tile-47",
+     "item": "item1"
+    },
+    {
+     "id": "tile-64",
+     "item": "item54"
+    },
+    {
+     "id": "tile-81",
+     "item": "item37"
+    },
+    {
+     "id": "tile-50",
+     "item": "item49"
+    },
+    {
+     "id": "tile-67",
+     "item": "item108"
+    },
+    {
+     "id": "tile-84",
+     "item": "item57"
+    },
+    {
+     "id": "tile-53",
+     "item": "item102"
+    },
+    {
+     "id": "tile-70",
+     "item": "item111"
+    },
+    {
+     "id": "tile-87",
+     "item": "item120"
+    },
+    {
+     "id": "tile-56",
+     "item": "item51"
+    },
+    {
+     "id": "tile-73",
+     "item": "item35"
+    },
+    {
+     "id": "tile-90",
+     "item": "item123"
+    },
+    {
+     "id": "tile-59",
+     "item": "item104"
+    },
+    {
+     "id": "tile-76",
+     "item": "item113"
+    },
+    null,
+    {
+     "id": "tile-62",
+     "item": "item53"
+    },
+    {
+     "id": "tile-79",
+     "item": "item116"
+    },
+    {
+     "id": "tile-48",
+     "item": "item2"
+    },
+    {
+     "id": "tile-65",
+     "item": "item7"
+    },
+    {
+     "id": "tile-82",
+     "item": "item55"
+    },
+    {
+     "id": "tile-51",
+     "item": "item100"
+    },
+    {
+     "id": "tile-68",
+     "item": "item109"
+    },
+    {
+     "id": "tile-85",
+     "item": "item118"
+    },
+    {
+     "id": "tile-54",
+     "item": "item29"
+    },
+    {
+     "id": "tile-71",
+     "item": "item33"
+    },
+    {
+     "id": "tile-88",
+     "item": "item121"
+    },
+    {
+     "id": "tile-57",
+     "item": "item52"
+    },
+    {
+     "id": "tile-74",
+     "item": "item36"
+    },
+    {
+     "id": "tile-91",
+     "item": "item124"
+    },
+    {
+     "id": "tile-60",
+     "item": "item105"
+    },
+    {
+     "id": "tile-77",
+     "item": "item114"
+    },
+    null,
+    {
+     "id": "tile-63",
+     "item": "item6"
+    },
+    {
+     "id": "tile-80",
+     "item": "item117"
+    },
+    {
+     "id": "tile-49",
+     "item": "item27"
+    },
+    {
+     "id": "tile-66",
+     "item": "item107"
+    },
+    {
+     "id": "tile-83",
+     "item": "item56"
+    },
+    {
+     "id": "tile-52",
+     "item": "item101"
+    },
+    {
+     "id": "tile-69",
+     "item": "item110"
+    },
+    {
+     "id": "tile-86",
+     "item": "item119"
+    },
+    {
+     "id": "tile-55",
+     "item": "item50"
+    },
+    {
+     "id": "tile-72",
+     "item": "item34"
+    },
+    {
+     "id": "tile-89",
+     "item": "item122"
+    },
+    {
+     "id": "tile-58",
+     "item": "item103"
+    },
+    {
+     "id": "tile-75",
+     "item": "item112"
+    },
+    {
+     "id": "tile-92",
+     "item": "item125"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "storage": [],
+   "storageCapacity": 12,
+   "owned": [
+    "producer1",
+    "producer5",
+    "producer8",
+    "producer6",
+    "producer7"
+   ],
+   "opened": [
+    "item1",
+    "item2",
+    "item27",
+    "item49",
+    "item100",
+    "item101",
+    "item102",
+    "item29",
+    "item50",
+    "item51",
+    "item52",
+    "item103",
+    "item104",
+    "item105",
+    "item106",
+    "item53",
+    "item6",
+    "item54",
+    "item7",
+    "item107",
+    "item108",
+    "item109",
+    "item110",
+    "item111",
+    "item33",
+    "item34",
+    "item35",
+    "item36",
+    "item112",
+    "item113",
+    "item114",
+    "item115",
+    "item116",
+    "item117",
+    "item37",
+    "item55",
+    "item56",
+    "item57",
+    "item118",
+    "item119",
+    "item120",
+    "item121",
+    "item122",
+    "item123",
+    "item124",
+    "item125"
+   ],
+   "batches": {
+    "producer8": {
+     "remaining": 0,
+     "readyAt": 1798050200000
+    },
+    "producer7": {
+     "remaining": 9,
+     "readyAt": 0
+    }
+   },
+   "introIndex": 0,
+   "repeatIndex": 0,
+   "orderXp": 21000,
+   "arc": {
+    "stage": 10,
+    "entered": [
+     "producer1",
+     "producer5",
+     "producer8",
+     "producer6",
+     "producer7"
+    ],
+    "used": [],
+    "mixed": false,
+    "opening": 2,
+    "sequence": 3,
+    "lowerCards": 0,
+    "history": [],
+    "cards": [
+     {
+      "id": "quest25",
+      "requirements": [
+       {
+        "item_id": "item2",
+        "quantity": 1
+       }
+      ],
+      "gold": 60,
+      "xp": 20,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city1-repeat-0-warmup",
+      "requirements": [
+       {
+        "item_id": "item1",
+        "quantity": 1
+       }
+      ],
+      "gold": 12,
+      "xp": 0,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city1-arc-1",
+      "stage": 10,
+      "purpose": "normal",
+      "requirements": [
+       {
+        "item_id": "item117",
+        "quantity": 1
+       }
+      ],
+      "xp": 1100,
+      "gold": 506,
+      "titles": []
+     },
+     {
+      "id": "city1-arc-2",
+      "stage": 10,
+      "purpose": "normal",
+      "requirements": [
+       {
+        "item_id": "item106",
+        "quantity": 1
+       },
+       {
+        "item_id": "item111",
+        "quantity": 1
+       },
+       {
+        "item_id": "item123",
+        "quantity": 1
+       }
+      ],
+      "xp": 1505,
+      "gold": 693,
+      "titles": []
+     },
+     {
+      "id": "city1-arc-3",
+      "stage": 10,
+      "purpose": "normal",
+      "requirements": [
+       {
+        "item_id": "item106",
+        "quantity": 2
+       },
+       {
+        "item_id": "item111",
+        "quantity": 1
+       },
+       {
+        "item_id": "item117",
+        "quantity": 1
+       }
+      ],
+      "xp": 1685,
+      "gold": 776,
+      "titles": []
+     }
+    ],
+    "previousXp": 18000,
+    "legacyReady": [
+     "achievement2",
+     "achievement3",
+     "achievement4",
+     "achievement5"
+    ],
+    "legacyPowers": []
+   }
+  },
+  "city2": {
+   "board": [
+    {
+     "id": "tile-107",
+     "item": "item140"
+    },
+    {
+     "id": "tile-124",
+     "item": "item157"
+    },
+    {
+     "id": "tile-93",
+     "item": "item126"
+    },
+    {
+     "id": "tile-110",
+     "item": "item143"
+    },
+    {
+     "id": "tile-127",
+     "item": "item160"
+    },
+    {
+     "id": "tile-96",
+     "item": "item129"
+    },
+    {
+     "id": "tile-113",
+     "item": "item146"
+    },
+    {
+     "id": "tile-130",
+     "item": "item163"
+    },
+    {
+     "id": "tile-99",
+     "item": "item132"
+    },
+    {
+     "id": "tile-116",
+     "item": "item149"
+    },
+    {
+     "id": "tile-133",
+     "item": "item166"
+    },
+    {
+     "id": "tile-102",
+     "item": "item135"
+    },
+    {
+     "id": "tile-119",
+     "item": "item152"
+    },
+    null,
+    {
+     "id": "tile-105",
+     "item": "item138"
+    },
+    {
+     "id": "tile-122",
+     "item": "item155"
+    },
+    null,
+    {
+     "id": "tile-108",
+     "item": "item141"
+    },
+    {
+     "id": "tile-125",
+     "item": "item158"
+    },
+    {
+     "id": "tile-94",
+     "item": "item127"
+    },
+    {
+     "id": "tile-111",
+     "item": "item144"
+    },
+    {
+     "id": "tile-128",
+     "item": "item161"
+    },
+    {
+     "id": "tile-97",
+     "item": "item130"
+    },
+    {
+     "id": "tile-114",
+     "item": "item147"
+    },
+    {
+     "id": "tile-131",
+     "item": "item164"
+    },
+    {
+     "id": "tile-100",
+     "item": "item133"
+    },
+    {
+     "id": "tile-117",
+     "item": "item150"
+    },
+    null,
+    {
+     "id": "tile-103",
+     "item": "item136"
+    },
+    {
+     "id": "tile-120",
+     "item": "item153"
+    },
+    null,
+    {
+     "id": "tile-106",
+     "item": "item139"
+    },
+    {
+     "id": "tile-123",
+     "item": "item156"
+    },
+    null,
+    {
+     "id": "tile-109",
+     "item": "item142"
+    },
+    {
+     "id": "tile-126",
+     "item": "item159"
+    },
+    {
+     "id": "tile-95",
+     "item": "item128"
+    },
+    {
+     "id": "tile-112",
+     "item": "item145"
+    },
+    {
+     "id": "tile-129",
+     "item": "item162"
+    },
+    {
+     "id": "tile-98",
+     "item": "item131"
+    },
+    {
+     "id": "tile-115",
+     "item": "item148"
+    },
+    {
+     "id": "tile-132",
+     "item": "item165"
+    },
+    {
+     "id": "tile-101",
+     "item": "item134"
+    },
+    {
+     "id": "tile-118",
+     "item": "item151"
+    },
+    null,
+    {
+     "id": "tile-104",
+     "item": "item137"
+    },
+    {
+     "id": "tile-121",
+     "item": "item154"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "storage": [],
+   "storageCapacity": 12,
+   "owned": [
+    "producer10",
+    "producer11",
+    "producer12",
+    "producer13",
+    "producer14"
+   ],
+   "opened": [
+    "item126",
+    "item127",
+    "item128",
+    "item129",
+    "item130",
+    "item131",
+    "item132",
+    "item133",
+    "item134",
+    "item135",
+    "item136",
+    "item137",
+    "item138",
+    "item139",
+    "item140",
+    "item141",
+    "item142",
+    "item143",
+    "item144",
+    "item145",
+    "item146",
+    "item147",
+    "item148",
+    "item149",
+    "item150",
+    "item151",
+    "item152",
+    "item153",
+    "item154",
+    "item155",
+    "item156",
+    "item157",
+    "item158",
+    "item159",
+    "item160",
+    "item161",
+    "item162",
+    "item163",
+    "item164",
+    "item165",
+    "item166"
+   ],
+   "batches": {
+    "producer12": {
+     "remaining": 0,
+     "readyAt": 1798050200000
+    },
+    "producer14": {
+     "remaining": 9,
+     "readyAt": 0
+    }
+   },
+   "introIndex": 0,
+   "repeatIndex": 0,
+   "orderXp": 10821,
+   "arc": {
+    "stage": 8,
+    "entered": [
+     "producer10",
+     "producer11",
+     "producer12",
+     "producer13",
+     "producer14"
+    ],
+    "used": [],
+    "mixed": false,
+    "opening": 2,
+    "sequence": 1,
+    "lowerCards": 1,
+    "history": [],
+    "cards": [
+     {
+      "id": "quest100",
+      "requirements": [
+       {
+        "item_id": "item130",
+        "quantity": 1
+       }
+      ],
+      "gold": 80,
+      "xp": 15,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city2-repeat-0-mix-item131",
+      "requirements": [
+       {
+        "item_id": "item131",
+        "quantity": 1
+       },
+       {
+        "item_id": "item137",
+        "quantity": 1
+       },
+       {
+        "item_id": "item138",
+        "quantity": 1
+       },
+       {
+        "item_id": "item145",
+        "quantity": 1
+       }
+      ],
+      "gold": 2032,
+      "xp": 972,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city2-repeat-0-mix-item146",
+      "requirements": [
+       {
+        "item_id": "item146",
+        "quantity": 1
+       },
+       {
+        "item_id": "item154",
+        "quantity": 1
+       }
+      ],
+      "gold": 1016,
+      "xp": 484,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city2-repeat-0-mix-item155",
+      "requirements": [
+       {
+        "item_id": "item155",
+        "quantity": 1
+       },
+       {
+        "item_id": "item164",
+        "quantity": 1
+       }
+      ],
+      "gold": 1016,
+      "xp": 484,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city2-arc-1",
+      "stage": 8,
+      "purpose": "variety",
+      "requirements": [
+       {
+        "item_id": "item131",
+        "quantity": 1
+       },
+       {
+        "item_id": "item139",
+        "quantity": 1
+       }
+      ],
+      "xp": 668,
+      "gold": 308,
+      "titles": []
+     }
+    ],
+    "previousXp": 18000,
+    "legacyReady": [
+     "achievement8",
+     "achievement9"
+    ],
+    "legacyPowers": []
+   }
+  },
+  "city3": {
+   "board": [
+    {
+     "id": "tile-148",
+     "item": "item197"
+    },
+    {
+     "id": "tile-165",
+     "item": "item170"
+    },
+    {
+     "id": "tile-134",
+     "item": "item15"
+    },
+    {
+     "id": "tile-151",
+     "item": "item199"
+    },
+    {
+     "id": "tile-168",
+     "item": "item213"
+    },
+    {
+     "id": "tile-137",
+     "item": "item18"
+    },
+    {
+     "id": "tile-154",
+     "item": "item201"
+    },
+    {
+     "id": "tile-171",
+     "item": "item216"
+    },
+    {
+     "id": "tile-140",
+     "item": "item195"
+    },
+    {
+     "id": "tile-157",
+     "item": "item204"
+    },
+    null,
+    {
+     "id": "tile-143",
+     "item": "item22"
+    },
+    {
+     "id": "tile-160",
+     "item": "item169"
+    },
+    null,
+    {
+     "id": "tile-146",
+     "item": "item25"
+    },
+    {
+     "id": "tile-163",
+     "item": "item209"
+    },
+    null,
+    {
+     "id": "tile-149",
+     "item": "item198"
+    },
+    {
+     "id": "tile-166",
+     "item": "item211"
+    },
+    {
+     "id": "tile-135",
+     "item": "item16"
+    },
+    {
+     "id": "tile-152",
+     "item": "item200"
+    },
+    {
+     "id": "tile-169",
+     "item": "item214"
+    },
+    {
+     "id": "tile-138",
+     "item": "item19"
+    },
+    {
+     "id": "tile-155",
+     "item": "item202"
+    },
+    {
+     "id": "tile-172",
+     "item": "item217"
+    },
+    {
+     "id": "tile-141",
+     "item": "item196"
+    },
+    {
+     "id": "tile-158",
+     "item": "item205"
+    },
+    null,
+    {
+     "id": "tile-144",
+     "item": "item23"
+    },
+    {
+     "id": "tile-161",
+     "item": "item207"
+    },
+    null,
+    {
+     "id": "tile-147",
+     "item": "item26"
+    },
+    {
+     "id": "tile-164",
+     "item": "item210"
+    },
+    null,
+    {
+     "id": "tile-150",
+     "item": "item167"
+    },
+    {
+     "id": "tile-167",
+     "item": "item212"
+    },
+    {
+     "id": "tile-136",
+     "item": "item17"
+    },
+    {
+     "id": "tile-153",
+     "item": "item168"
+    },
+    {
+     "id": "tile-170",
+     "item": "item215"
+    },
+    {
+     "id": "tile-139",
+     "item": "item20"
+    },
+    {
+     "id": "tile-156",
+     "item": "item203"
+    },
+    null,
+    {
+     "id": "tile-142",
+     "item": "item21"
+    },
+    {
+     "id": "tile-159",
+     "item": "item206"
+    },
+    null,
+    {
+     "id": "tile-145",
+     "item": "item24"
+    },
+    {
+     "id": "tile-162",
+     "item": "item208"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "storage": [],
+   "storageCapacity": 12,
+   "owned": [
+    "producer3",
+    "producer4",
+    "producer15",
+    "producer16",
+    "producer17"
+   ],
+   "opened": [
+    "item15",
+    "item16",
+    "item17",
+    "item18",
+    "item19",
+    "item20",
+    "item195",
+    "item196",
+    "item21",
+    "item22",
+    "item23",
+    "item24",
+    "item25",
+    "item26",
+    "item197",
+    "item198",
+    "item167",
+    "item199",
+    "item200",
+    "item168",
+    "item201",
+    "item202",
+    "item203",
+    "item204",
+    "item205",
+    "item206",
+    "item169",
+    "item207",
+    "item208",
+    "item209",
+    "item210",
+    "item170",
+    "item211",
+    "item212",
+    "item213",
+    "item214",
+    "item215",
+    "item216",
+    "item217"
+   ],
+   "batches": {
+    "producer15": {
+     "remaining": 80,
+     "readyAt": 0
+    },
+    "producer17": {
+     "remaining": 9,
+     "readyAt": 0
+    }
+   },
+   "introIndex": 0,
+   "repeatIndex": 0,
+   "orderXp": 8183,
+   "arc": {
+    "stage": 7,
+    "entered": [
+     "producer3",
+     "producer4",
+     "producer15",
+     "producer16",
+     "producer17"
+    ],
+    "used": [],
+    "mixed": false,
+    "opening": 2,
+    "sequence": 1,
+    "lowerCards": 1,
+    "history": [],
+    "cards": [
+     {
+      "id": "city3-repeat-0-mix-item18",
+      "requirements": [
+       {
+        "item_id": "item18",
+        "quantity": 1
+       },
+       {
+        "item_id": "item19",
+        "quantity": 1
+       },
+       {
+        "item_id": "item20",
+        "quantity": 1
+       }
+      ],
+      "gold": 1580,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city3-repeat-0-mix-item24",
+      "requirements": [
+       {
+        "item_id": "item24",
+        "quantity": 1
+       },
+       {
+        "item_id": "item25",
+        "quantity": 1
+       }
+      ],
+      "gold": 680,
+      "xp": 244,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city3-repeat-0-mix-item26",
+      "requirements": [
+       {
+        "item_id": "item26",
+        "quantity": 1
+       },
+       {
+        "item_id": "item168",
+        "quantity": 1
+       }
+      ],
+      "gold": 1128,
+      "xp": 404,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city3-repeat-0-mix-item201",
+      "requirements": [
+       {
+        "item_id": "item201",
+        "quantity": 1
+       },
+       {
+        "item_id": "item202",
+        "quantity": 1
+       },
+       {
+        "item_id": "item169",
+        "quantity": 1
+       }
+      ],
+      "gold": 1580,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city3-arc-1",
+      "stage": 7,
+      "purpose": "variety",
+      "requirements": [
+       {
+        "item_id": "item19",
+        "quantity": 1
+       },
+       {
+        "item_id": "item26",
+        "quantity": 1
+       }
+      ],
+      "xp": 513,
+      "gold": 236,
+      "titles": []
+     }
+    ],
+    "previousXp": 18000,
+    "legacyReady": [],
+    "legacyPowers": []
+   },
+   "powers": {}
+  },
+  "city4": {
+   "board": [
+    {
+     "id": "tile-187",
+     "item": "item176"
+    },
+    {
+     "id": "tile-204",
+     "item": "item243"
+    },
+    {
+     "id": "tile-173",
+     "item": "item218"
+    },
+    {
+     "id": "tile-190",
+     "item": "item179"
+    },
+    {
+     "id": "tile-207",
+     "item": "item174"
+    },
+    {
+     "id": "tile-176",
+     "item": "item220"
+    },
+    {
+     "id": "tile-193",
+     "item": "item234"
+    },
+    null,
+    {
+     "id": "tile-179",
+     "item": "item223"
+    },
+    {
+     "id": "tile-196",
+     "item": "item237"
+    },
+    null,
+    {
+     "id": "tile-182",
+     "item": "item226"
+    },
+    {
+     "id": "tile-199",
+     "item": "item175"
+    },
+    null,
+    {
+     "id": "tile-185",
+     "item": "item229"
+    },
+    {
+     "id": "tile-202",
+     "item": "item241"
+    },
+    null,
+    {
+     "id": "tile-188",
+     "item": "item246"
+    },
+    {
+     "id": "tile-205",
+     "item": "item244"
+    },
+    {
+     "id": "tile-174",
+     "item": "item173"
+    },
+    {
+     "id": "tile-191",
+     "item": "item232"
+    },
+    {
+     "id": "tile-208",
+     "item": "item247"
+    },
+    {
+     "id": "tile-177",
+     "item": "item221"
+    },
+    {
+     "id": "tile-194",
+     "item": "item235"
+    },
+    null,
+    {
+     "id": "tile-180",
+     "item": "item224"
+    },
+    {
+     "id": "tile-197",
+     "item": "item238"
+    },
+    null,
+    {
+     "id": "tile-183",
+     "item": "item227"
+    },
+    {
+     "id": "tile-200",
+     "item": "item180"
+    },
+    null,
+    {
+     "id": "tile-186",
+     "item": "item230"
+    },
+    {
+     "id": "tile-203",
+     "item": "item242"
+    },
+    null,
+    {
+     "id": "tile-189",
+     "item": "item231"
+    },
+    {
+     "id": "tile-206",
+     "item": "item245"
+    },
+    {
+     "id": "tile-175",
+     "item": "item219"
+    },
+    {
+     "id": "tile-192",
+     "item": "item233"
+    },
+    {
+     "id": "tile-209",
+     "item": "item248"
+    },
+    {
+     "id": "tile-178",
+     "item": "item222"
+    },
+    {
+     "id": "tile-195",
+     "item": "item236"
+    },
+    null,
+    {
+     "id": "tile-181",
+     "item": "item225"
+    },
+    {
+     "id": "tile-198",
+     "item": "item239"
+    },
+    null,
+    {
+     "id": "tile-184",
+     "item": "item228"
+    },
+    {
+     "id": "tile-201",
+     "item": "item240"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "storage": [],
+   "storageCapacity": 12,
+   "owned": [
+    "producer18",
+    "producer19",
+    "producer20",
+    "producer21",
+    "producer22"
+   ],
+   "opened": [
+    "item218",
+    "item173",
+    "item219",
+    "item220",
+    "item221",
+    "item222",
+    "item223",
+    "item224",
+    "item225",
+    "item226",
+    "item227",
+    "item228",
+    "item229",
+    "item230",
+    "item176",
+    "item246",
+    "item231",
+    "item179",
+    "item232",
+    "item233",
+    "item234",
+    "item235",
+    "item236",
+    "item237",
+    "item238",
+    "item239",
+    "item175",
+    "item180",
+    "item240",
+    "item241",
+    "item242",
+    "item243",
+    "item244",
+    "item245",
+    "item174",
+    "item247",
+    "item248"
+   ],
+   "batches": {
+    "producer20": {
+     "remaining": 0,
+     "readyAt": 1798050200000
+    },
+    "producer22": {
+     "remaining": 9,
+     "readyAt": 0
+    }
+   },
+   "introIndex": 0,
+   "repeatIndex": 0,
+   "orderXp": 8183,
+   "arc": {
+    "stage": 7,
+    "entered": [
+     "producer18",
+     "producer19",
+     "producer20",
+     "producer21",
+     "producer22"
+    ],
+    "used": [],
+    "mixed": false,
+    "opening": 2,
+    "sequence": 1,
+    "lowerCards": 1,
+    "history": [],
+    "cards": [
+     {
+      "id": "city4-repeat-0-mix-item220",
+      "requirements": [
+       {
+        "item_id": "item220",
+        "quantity": 1
+       },
+       {
+        "item_id": "item221",
+        "quantity": 1
+       },
+       {
+        "item_id": "item222",
+        "quantity": 1
+       }
+      ],
+      "gold": 2476,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city4-repeat-0-mix-item227",
+      "requirements": [
+       {
+        "item_id": "item227",
+        "quantity": 1
+       },
+       {
+        "item_id": "item228",
+        "quantity": 1
+       }
+      ],
+      "gold": 1064,
+      "xp": 244,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city4-repeat-0-mix-item229",
+      "requirements": [
+       {
+        "item_id": "item229",
+        "quantity": 1
+       },
+       {
+        "item_id": "item179",
+        "quantity": 1
+       }
+      ],
+      "gold": 1768,
+      "xp": 404,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city4-repeat-0-mix-item232",
+      "requirements": [
+       {
+        "item_id": "item232",
+        "quantity": 1
+       },
+       {
+        "item_id": "item233",
+        "quantity": 1
+       },
+       {
+        "item_id": "item238",
+        "quantity": 1
+       }
+      ],
+      "gold": 2476,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city4-arc-1",
+      "stage": 7,
+      "purpose": "variety",
+      "requirements": [
+       {
+        "item_id": "item221",
+        "quantity": 1
+       },
+       {
+        "item_id": "item229",
+        "quantity": 1
+       }
+      ],
+      "xp": 513,
+      "gold": 236,
+      "titles": []
+     }
+    ],
+    "previousXp": 18000,
+    "legacyReady": [],
+    "legacyPowers": []
+   }
+  },
+  "city5": {
+   "board": [
+    {
+     "id": "tile-224",
+     "item": "item260"
+    },
+    {
+     "id": "tile-241",
+     "item": "item277"
+    },
+    {
+     "id": "tile-210",
+     "item": "item249"
+    },
+    {
+     "id": "tile-227",
+     "item": "item263"
+    },
+    {
+     "id": "tile-244",
+     "item": "item280"
+    },
+    {
+     "id": "tile-213",
+     "item": "item183"
+    },
+    {
+     "id": "tile-230",
+     "item": "item266"
+    },
+    null,
+    {
+     "id": "tile-216",
+     "item": "item253"
+    },
+    {
+     "id": "tile-233",
+     "item": "item269"
+    },
+    null,
+    {
+     "id": "tile-219",
+     "item": "item256"
+    },
+    {
+     "id": "tile-236",
+     "item": "item272"
+    },
+    null,
+    {
+     "id": "tile-222",
+     "item": "item258"
+    },
+    {
+     "id": "tile-239",
+     "item": "item275"
+    },
+    null,
+    {
+     "id": "tile-225",
+     "item": "item261"
+    },
+    {
+     "id": "tile-242",
+     "item": "item278"
+    },
+    {
+     "id": "tile-211",
+     "item": "item250"
+    },
+    {
+     "id": "tile-228",
+     "item": "item264"
+    },
+    {
+     "id": "tile-245",
+     "item": "item281"
+    },
+    {
+     "id": "tile-214",
+     "item": "item252"
+    },
+    {
+     "id": "tile-231",
+     "item": "item267"
+    },
+    null,
+    {
+     "id": "tile-217",
+     "item": "item254"
+    },
+    {
+     "id": "tile-234",
+     "item": "item270"
+    },
+    null,
+    {
+     "id": "tile-220",
+     "item": "item185"
+    },
+    {
+     "id": "tile-237",
+     "item": "item273"
+    },
+    null,
+    {
+     "id": "tile-223",
+     "item": "item259"
+    },
+    {
+     "id": "tile-240",
+     "item": "item276"
+    },
+    null,
+    {
+     "id": "tile-226",
+     "item": "item262"
+    },
+    {
+     "id": "tile-243",
+     "item": "item279"
+    },
+    {
+     "id": "tile-212",
+     "item": "item251"
+    },
+    {
+     "id": "tile-229",
+     "item": "item265"
+    },
+    {
+     "id": "tile-246",
+     "item": "item282"
+    },
+    {
+     "id": "tile-215",
+     "item": "item189"
+    },
+    {
+     "id": "tile-232",
+     "item": "item268"
+    },
+    null,
+    {
+     "id": "tile-218",
+     "item": "item255"
+    },
+    {
+     "id": "tile-235",
+     "item": "item271"
+    },
+    null,
+    {
+     "id": "tile-221",
+     "item": "item257"
+    },
+    {
+     "id": "tile-238",
+     "item": "item274"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "storage": [],
+   "storageCapacity": 12,
+   "owned": [
+    "producer23",
+    "producer24",
+    "producer25",
+    "producer26",
+    "producer27"
+   ],
+   "opened": [
+    "item249",
+    "item250",
+    "item251",
+    "item183",
+    "item252",
+    "item189",
+    "item253",
+    "item254",
+    "item255",
+    "item256",
+    "item185",
+    "item257",
+    "item258",
+    "item259",
+    "item260",
+    "item261",
+    "item262",
+    "item263",
+    "item264",
+    "item265",
+    "item266",
+    "item267",
+    "item268",
+    "item269",
+    "item270",
+    "item271",
+    "item272",
+    "item273",
+    "item274",
+    "item275",
+    "item276",
+    "item277",
+    "item278",
+    "item279",
+    "item280",
+    "item281",
+    "item282"
+   ],
+   "batches": {
+    "producer25": {
+     "remaining": 0,
+     "readyAt": 1798050200000
+    },
+    "producer27": {
+     "remaining": 9,
+     "readyAt": 0
+    }
+   },
+   "introIndex": 0,
+   "repeatIndex": 0,
+   "orderXp": 8183,
+   "arc": {
+    "stage": 7,
+    "entered": [
+     "producer23",
+     "producer24",
+     "producer25",
+     "producer26",
+     "producer27"
+    ],
+    "used": [],
+    "mixed": false,
+    "opening": 2,
+    "sequence": 1,
+    "lowerCards": 1,
+    "history": [],
+    "cards": [
+     {
+      "id": "city5-repeat-0-mix-item183",
+      "requirements": [
+       {
+        "item_id": "item183",
+        "quantity": 1
+       },
+       {
+        "item_id": "item252",
+        "quantity": 1
+       },
+       {
+        "item_id": "item189",
+        "quantity": 1
+       }
+      ],
+      "gold": 1188,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city5-repeat-0-mix-item257",
+      "requirements": [
+       {
+        "item_id": "item257",
+        "quantity": 1
+       },
+       {
+        "item_id": "item258",
+        "quantity": 1
+       }
+      ],
+      "gold": 512,
+      "xp": 244,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city5-repeat-0-mix-item259",
+      "requirements": [
+       {
+        "item_id": "item259",
+        "quantity": 1
+       },
+       {
+        "item_id": "item264",
+        "quantity": 1
+       }
+      ],
+      "gold": 848,
+      "xp": 404,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city5-repeat-0-mix-item265",
+      "requirements": [
+       {
+        "item_id": "item265",
+        "quantity": 1
+       },
+       {
+        "item_id": "item266",
+        "quantity": 1
+       },
+       {
+        "item_id": "item272",
+        "quantity": 1
+       }
+      ],
+      "gold": 1188,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city5-arc-1",
+      "stage": 7,
+      "purpose": "variety",
+      "requirements": [
+       {
+        "item_id": "item252",
+        "quantity": 1
+       },
+       {
+        "item_id": "item259",
+        "quantity": 1
+       }
+      ],
+      "xp": 513,
+      "gold": 236,
+      "titles": []
+     }
+    ],
+    "previousXp": 18000,
+    "legacyReady": [],
+    "legacyPowers": []
+   }
+  },
+  "city17": {
+   "board": [
+    {
+     "id": "tile-261",
+     "item": "city17-item-3-1"
+    },
+    {
+     "id": "tile-278",
+     "item": "city17-item-5-5"
+    },
+    {
+     "id": "tile-247",
+     "item": "city17-item-1-1"
+    },
+    {
+     "id": "tile-264",
+     "item": "city17-item-3-4"
+    },
+    null,
+    {
+     "id": "tile-250",
+     "item": "city17-item-1-4"
+    },
+    {
+     "id": "tile-267",
+     "item": "city17-item-4-2"
+    },
+    null,
+    {
+     "id": "tile-253",
+     "item": "city17-item-1-7"
+    },
+    {
+     "id": "tile-270",
+     "item": "city17-item-4-5"
+    },
+    null,
+    {
+     "id": "tile-256",
+     "item": "city17-item-2-3"
+    },
+    {
+     "id": "tile-273",
+     "item": "city17-item-4-8"
+    },
+    null,
+    {
+     "id": "tile-259",
+     "item": "city17-item-2-6"
+    },
+    {
+     "id": "tile-276",
+     "item": "city17-item-5-3"
+    },
+    null,
+    {
+     "id": "tile-262",
+     "item": "city17-item-3-2"
+    },
+    {
+     "id": "tile-279",
+     "item": "city17-item-5-6"
+    },
+    {
+     "id": "tile-248",
+     "item": "city17-item-1-2"
+    },
+    {
+     "id": "tile-265",
+     "item": "city17-item-3-5"
+    },
+    null,
+    {
+     "id": "tile-251",
+     "item": "city17-item-1-5"
+    },
+    {
+     "id": "tile-268",
+     "item": "city17-item-4-3"
+    },
+    null,
+    {
+     "id": "tile-254",
+     "item": "city17-item-2-1"
+    },
+    {
+     "id": "tile-271",
+     "item": "city17-item-4-6"
+    },
+    null,
+    {
+     "id": "tile-257",
+     "item": "city17-item-2-4"
+    },
+    {
+     "id": "tile-274",
+     "item": "city17-item-5-1"
+    },
+    null,
+    {
+     "id": "tile-260",
+     "item": "city17-item-2-7"
+    },
+    {
+     "id": "tile-277",
+     "item": "city17-item-5-4"
+    },
+    null,
+    {
+     "id": "tile-263",
+     "item": "city17-item-3-3"
+    },
+    {
+     "id": "tile-280",
+     "item": "city17-item-5-7"
+    },
+    {
+     "id": "tile-249",
+     "item": "city17-item-1-3"
+    },
+    {
+     "id": "tile-266",
+     "item": "city17-item-4-1"
+    },
+    null,
+    {
+     "id": "tile-252",
+     "item": "city17-item-1-6"
+    },
+    {
+     "id": "tile-269",
+     "item": "city17-item-4-4"
+    },
+    null,
+    {
+     "id": "tile-255",
+     "item": "city17-item-2-2"
+    },
+    {
+     "id": "tile-272",
+     "item": "city17-item-4-7"
+    },
+    null,
+    {
+     "id": "tile-258",
+     "item": "city17-item-2-5"
+    },
+    {
+     "id": "tile-275",
+     "item": "city17-item-5-2"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "storage": [],
+   "storageCapacity": 12,
+   "owned": [
+    "city17-producer-1",
+    "city17-producer-2",
+    "city17-producer-3",
+    "city17-producer-4",
+    "city17-producer-5"
+   ],
+   "opened": [
+    "city17-item-1-1",
+    "city17-item-1-2",
+    "city17-item-1-3",
+    "city17-item-1-4",
+    "city17-item-1-5",
+    "city17-item-1-6",
+    "city17-item-1-7",
+    "city17-item-2-1",
+    "city17-item-2-2",
+    "city17-item-2-3",
+    "city17-item-2-4",
+    "city17-item-2-5",
+    "city17-item-2-6",
+    "city17-item-2-7",
+    "city17-item-3-1",
+    "city17-item-3-2",
+    "city17-item-3-3",
+    "city17-item-3-4",
+    "city17-item-3-5",
+    "city17-item-4-1",
+    "city17-item-4-2",
+    "city17-item-4-3",
+    "city17-item-4-4",
+    "city17-item-4-5",
+    "city17-item-4-6",
+    "city17-item-4-7",
+    "city17-item-4-8",
+    "city17-item-5-1",
+    "city17-item-5-2",
+    "city17-item-5-3",
+    "city17-item-5-4",
+    "city17-item-5-5",
+    "city17-item-5-6",
+    "city17-item-5-7"
+   ],
+   "batches": {
+    "city17-producer-3": {
+     "remaining": 0,
+     "readyAt": 1798050200000
+    },
+    "city17-producer-5": {
+     "remaining": 9,
+     "readyAt": 0
+    }
+   },
+   "introIndex": 0,
+   "repeatIndex": 0,
+   "orderXp": 8183,
+   "arc": {
+    "stage": 7,
+    "entered": [
+     "city17-producer-1",
+     "city17-producer-2",
+     "city17-producer-3",
+     "city17-producer-4",
+     "city17-producer-5"
+    ],
+    "used": [],
+    "mixed": false,
+    "opening": 2,
+    "sequence": 1,
+    "lowerCards": 0,
+    "history": [],
+    "cards": [
+     {
+      "id": "city17-repeat-0-mix-city17-item-1-4",
+      "requirements": [
+       {
+        "item_id": "city17-item-1-4",
+        "quantity": 1
+       },
+       {
+        "item_id": "city17-item-1-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city17-item-1-6",
+        "quantity": 1
+       }
+      ],
+      "gold": 6060,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city17-repeat-0-mix-city17-item-2-4",
+      "requirements": [
+       {
+        "item_id": "city17-item-2-4",
+        "quantity": 1
+       },
+       {
+        "item_id": "city17-item-2-5",
+        "quantity": 1
+       }
+      ],
+      "gold": 2600,
+      "xp": 244,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city17-repeat-0-mix-city17-item-2-6",
+      "requirements": [
+       {
+        "item_id": "city17-item-2-6",
+        "quantity": 1
+       },
+       {
+        "item_id": "city17-item-3-4",
+        "quantity": 1
+       }
+      ],
+      "gold": 4328,
+      "xp": 404,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city17-repeat-0-mix-city17-item-3-5",
+      "requirements": [
+       {
+        "item_id": "city17-item-3-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city17-item-4-4",
+        "quantity": 1
+       },
+       {
+        "item_id": "city17-item-4-5",
+        "quantity": 1
+       }
+      ],
+      "gold": 4332,
+      "xp": 408,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city17-arc-1",
+      "stage": 7,
+      "purpose": "variety",
+      "requirements": [
+       {
+        "item_id": "city17-item-1-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city17-item-3-5",
+        "quantity": 1
+       }
+      ],
+      "xp": 458,
+      "gold": 211,
+      "titles": []
+     }
+    ],
+    "previousXp": 18000,
+    "legacyReady": [],
+    "legacyPowers": []
+   }
+  },
+  "city7": {
+   "board": [
+    {
+     "id": "tile-295",
+     "item": "city7-item-3-1"
+    },
+    {
+     "id": "tile-312",
+     "item": "city7-item-5-3"
+    },
+    {
+     "id": "tile-281",
+     "item": "city7-item-1-1"
+    },
+    {
+     "id": "tile-298",
+     "item": "city7-item-3-4"
+    },
+    {
+     "id": "tile-315",
+     "item": "city7-item-5-6"
+    },
+    {
+     "id": "tile-284",
+     "item": "city7-item-1-4"
+    },
+    {
+     "id": "tile-301",
+     "item": "city7-item-3-7"
+    },
+    null,
+    {
+     "id": "tile-287",
+     "item": "city7-item-1-7"
+    },
+    {
+     "id": "tile-304",
+     "item": "city7-item-4-2"
+    },
+    null,
+    {
+     "id": "tile-290",
+     "item": "city7-item-2-3"
+    },
+    {
+     "id": "tile-307",
+     "item": "city7-item-4-5"
+    },
+    null,
+    {
+     "id": "tile-293",
+     "item": "city7-item-2-6"
+    },
+    {
+     "id": "tile-310",
+     "item": "city7-item-5-1"
+    },
+    null,
+    {
+     "id": "tile-296",
+     "item": "city7-item-3-2"
+    },
+    {
+     "id": "tile-313",
+     "item": "city7-item-5-4"
+    },
+    {
+     "id": "tile-282",
+     "item": "city7-item-1-2"
+    },
+    {
+     "id": "tile-299",
+     "item": "city7-item-3-5"
+    },
+    {
+     "id": "tile-316",
+     "item": "city7-item-5-7"
+    },
+    {
+     "id": "tile-285",
+     "item": "city7-item-1-5"
+    },
+    {
+     "id": "tile-302",
+     "item": "city7-item-3-8"
+    },
+    null,
+    {
+     "id": "tile-288",
+     "item": "city7-item-2-1"
+    },
+    {
+     "id": "tile-305",
+     "item": "city7-item-4-3"
+    },
+    null,
+    {
+     "id": "tile-291",
+     "item": "city7-item-2-4"
+    },
+    {
+     "id": "tile-308",
+     "item": "city7-item-4-6"
+    },
+    null,
+    {
+     "id": "tile-294",
+     "item": "city7-item-2-7"
+    },
+    {
+     "id": "tile-311",
+     "item": "city7-item-5-2"
+    },
+    null,
+    {
+     "id": "tile-297",
+     "item": "city7-item-3-3"
+    },
+    {
+     "id": "tile-314",
+     "item": "city7-item-5-5"
+    },
+    {
+     "id": "tile-283",
+     "item": "city7-item-1-3"
+    },
+    {
+     "id": "tile-300",
+     "item": "city7-item-3-6"
+    },
+    null,
+    {
+     "id": "tile-286",
+     "item": "city7-item-1-6"
+    },
+    {
+     "id": "tile-303",
+     "item": "city7-item-4-1"
+    },
+    null,
+    {
+     "id": "tile-289",
+     "item": "city7-item-2-2"
+    },
+    {
+     "id": "tile-306",
+     "item": "city7-item-4-4"
+    },
+    null,
+    {
+     "id": "tile-292",
+     "item": "city7-item-2-5"
+    },
+    {
+     "id": "tile-309",
+     "item": "city7-item-4-7"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "storage": [],
+   "storageCapacity": 12,
+   "owned": [
+    "city7-producer-1",
+    "city7-producer-2",
+    "city7-producer-3",
+    "city7-producer-4",
+    "city7-producer-5"
+   ],
+   "opened": [
+    "city7-item-1-1",
+    "city7-item-1-2",
+    "city7-item-1-3",
+    "city7-item-1-4",
+    "city7-item-1-5",
+    "city7-item-1-6",
+    "city7-item-1-7",
+    "city7-item-2-1",
+    "city7-item-2-2",
+    "city7-item-2-3",
+    "city7-item-2-4",
+    "city7-item-2-5",
+    "city7-item-2-6",
+    "city7-item-2-7",
+    "city7-item-3-1",
+    "city7-item-3-2",
+    "city7-item-3-3",
+    "city7-item-3-4",
+    "city7-item-3-5",
+    "city7-item-3-6",
+    "city7-item-3-7",
+    "city7-item-3-8",
+    "city7-item-4-1",
+    "city7-item-4-2",
+    "city7-item-4-3",
+    "city7-item-4-4",
+    "city7-item-4-5",
+    "city7-item-4-6",
+    "city7-item-4-7",
+    "city7-item-5-1",
+    "city7-item-5-2",
+    "city7-item-5-3",
+    "city7-item-5-4",
+    "city7-item-5-5",
+    "city7-item-5-6",
+    "city7-item-5-7"
+   ],
+   "batches": {
+    "city7-producer-3": {
+     "remaining": 0,
+     "readyAt": 1798050200000
+    },
+    "city7-producer-5": {
+     "remaining": 9,
+     "readyAt": 0
+    }
+   },
+   "introIndex": 0,
+   "repeatIndex": 0,
+   "orderXp": 8183,
+   "arc": {
+    "stage": 7,
+    "entered": [
+     "city7-producer-1",
+     "city7-producer-2",
+     "city7-producer-3",
+     "city7-producer-4",
+     "city7-producer-5"
+    ],
+    "used": [],
+    "mixed": false,
+    "opening": 2,
+    "sequence": 1,
+    "lowerCards": 1,
+    "history": [],
+    "cards": [
+     {
+      "id": "city7-repeat-0-mix-city7-item-1-4",
+      "requirements": [
+       {
+        "item_id": "city7-item-1-4",
+        "quantity": 1
+       },
+       {
+        "item_id": "city7-item-1-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city7-item-1-6",
+        "quantity": 1
+       }
+      ],
+      "gold": 7684,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city7-repeat-0-mix-city7-item-2-4",
+      "requirements": [
+       {
+        "item_id": "city7-item-2-4",
+        "quantity": 1
+       },
+       {
+        "item_id": "city7-item-2-5",
+        "quantity": 1
+       }
+      ],
+      "gold": 3296,
+      "xp": 244,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city7-repeat-0-mix-city7-item-2-6",
+      "requirements": [
+       {
+        "item_id": "city7-item-2-6",
+        "quantity": 1
+       },
+       {
+        "item_id": "city7-item-3-4",
+        "quantity": 1
+       }
+      ],
+      "gold": 5488,
+      "xp": 404,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city7-repeat-0-mix-city7-item-3-5",
+      "requirements": [
+       {
+        "item_id": "city7-item-3-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city7-item-3-6",
+        "quantity": 1
+       },
+       {
+        "item_id": "city7-item-4-4",
+        "quantity": 1
+       }
+      ],
+      "gold": 7684,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city7-arc-1",
+      "stage": 7,
+      "purpose": "variety",
+      "requirements": [
+       {
+        "item_id": "city7-item-1-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city7-item-2-6",
+        "quantity": 1
+       }
+      ],
+      "xp": 575,
+      "gold": 264,
+      "titles": []
+     }
+    ],
+    "previousXp": 18000,
+    "legacyReady": [],
+    "legacyPowers": []
+   }
+  },
+  "city8": {
+   "board": [
+    {
+     "id": "tile-331",
+     "item": "city8-item-2-7"
+    },
+    {
+     "id": "tile-348",
+     "item": "city8-item-5-1"
+    },
+    {
+     "id": "tile-317",
+     "item": "city8-item-1-1"
+    },
+    {
+     "id": "tile-334",
+     "item": "city8-item-3-3"
+    },
+    {
+     "id": "tile-351",
+     "item": "city8-item-5-4"
+    },
+    {
+     "id": "tile-320",
+     "item": "city8-item-1-4"
+    },
+    {
+     "id": "tile-337",
+     "item": "city8-item-3-6"
+    },
+    {
+     "id": "tile-354",
+     "item": "city8-item-5-7"
+    },
+    {
+     "id": "tile-323",
+     "item": "city8-item-1-7"
+    },
+    {
+     "id": "tile-340",
+     "item": "city8-item-4-1"
+    },
+    null,
+    {
+     "id": "tile-326",
+     "item": "city8-item-2-2"
+    },
+    {
+     "id": "tile-343",
+     "item": "city8-item-4-4"
+    },
+    null,
+    {
+     "id": "tile-329",
+     "item": "city8-item-2-5"
+    },
+    {
+     "id": "tile-346",
+     "item": "city8-item-4-7"
+    },
+    null,
+    {
+     "id": "tile-332",
+     "item": "city8-item-3-1"
+    },
+    {
+     "id": "tile-349",
+     "item": "city8-item-5-2"
+    },
+    {
+     "id": "tile-318",
+     "item": "city8-item-1-2"
+    },
+    {
+     "id": "tile-335",
+     "item": "city8-item-3-4"
+    },
+    {
+     "id": "tile-352",
+     "item": "city8-item-5-5"
+    },
+    {
+     "id": "tile-321",
+     "item": "city8-item-1-5"
+    },
+    {
+     "id": "tile-338",
+     "item": "city8-item-3-7"
+    },
+    {
+     "id": "tile-355",
+     "item": "city8-item-5-8"
+    },
+    {
+     "id": "tile-324",
+     "item": "city8-item-1-8"
+    },
+    {
+     "id": "tile-341",
+     "item": "city8-item-4-2"
+    },
+    null,
+    {
+     "id": "tile-327",
+     "item": "city8-item-2-3"
+    },
+    {
+     "id": "tile-344",
+     "item": "city8-item-4-5"
+    },
+    null,
+    {
+     "id": "tile-330",
+     "item": "city8-item-2-6"
+    },
+    {
+     "id": "tile-347",
+     "item": "city8-item-4-8"
+    },
+    null,
+    {
+     "id": "tile-333",
+     "item": "city8-item-3-2"
+    },
+    {
+     "id": "tile-350",
+     "item": "city8-item-5-3"
+    },
+    {
+     "id": "tile-319",
+     "item": "city8-item-1-3"
+    },
+    {
+     "id": "tile-336",
+     "item": "city8-item-3-5"
+    },
+    {
+     "id": "tile-353",
+     "item": "city8-item-5-6"
+    },
+    {
+     "id": "tile-322",
+     "item": "city8-item-1-6"
+    },
+    {
+     "id": "tile-339",
+     "item": "city8-item-3-8"
+    },
+    null,
+    {
+     "id": "tile-325",
+     "item": "city8-item-2-1"
+    },
+    {
+     "id": "tile-342",
+     "item": "city8-item-4-3"
+    },
+    null,
+    {
+     "id": "tile-328",
+     "item": "city8-item-2-4"
+    },
+    {
+     "id": "tile-345",
+     "item": "city8-item-4-6"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "storage": [],
+   "storageCapacity": 12,
+   "owned": [
+    "city8-producer-1",
+    "city8-producer-2",
+    "city8-producer-3",
+    "city8-producer-4",
+    "city8-producer-5"
+   ],
+   "opened": [
+    "city8-item-1-1",
+    "city8-item-1-2",
+    "city8-item-1-3",
+    "city8-item-1-4",
+    "city8-item-1-5",
+    "city8-item-1-6",
+    "city8-item-1-7",
+    "city8-item-1-8",
+    "city8-item-2-1",
+    "city8-item-2-2",
+    "city8-item-2-3",
+    "city8-item-2-4",
+    "city8-item-2-5",
+    "city8-item-2-6",
+    "city8-item-2-7",
+    "city8-item-3-1",
+    "city8-item-3-2",
+    "city8-item-3-3",
+    "city8-item-3-4",
+    "city8-item-3-5",
+    "city8-item-3-6",
+    "city8-item-3-7",
+    "city8-item-3-8",
+    "city8-item-4-1",
+    "city8-item-4-2",
+    "city8-item-4-3",
+    "city8-item-4-4",
+    "city8-item-4-5",
+    "city8-item-4-6",
+    "city8-item-4-7",
+    "city8-item-4-8",
+    "city8-item-5-1",
+    "city8-item-5-2",
+    "city8-item-5-3",
+    "city8-item-5-4",
+    "city8-item-5-5",
+    "city8-item-5-6",
+    "city8-item-5-7",
+    "city8-item-5-8"
+   ],
+   "batches": {
+    "city8-producer-3": {
+     "remaining": 0,
+     "readyAt": 1798050200000
+    },
+    "city8-producer-5": {
+     "remaining": 9,
+     "readyAt": 0
+    }
+   },
+   "introIndex": 0,
+   "repeatIndex": 0,
+   "orderXp": 8183,
+   "arc": {
+    "stage": 7,
+    "entered": [
+     "city8-producer-1",
+     "city8-producer-2",
+     "city8-producer-3",
+     "city8-producer-4",
+     "city8-producer-5"
+    ],
+    "used": [],
+    "mixed": false,
+    "opening": 2,
+    "sequence": 1,
+    "lowerCards": 1,
+    "history": [],
+    "cards": [
+     {
+      "id": "city8-repeat-0-mix-city8-item-1-4",
+      "requirements": [
+       {
+        "item_id": "city8-item-1-4",
+        "quantity": 1
+       },
+       {
+        "item_id": "city8-item-1-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city8-item-1-6",
+        "quantity": 1
+       }
+      ],
+      "gold": 9532,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city8-repeat-0-mix-city8-item-2-4",
+      "requirements": [
+       {
+        "item_id": "city8-item-2-4",
+        "quantity": 1
+       },
+       {
+        "item_id": "city8-item-2-5",
+        "quantity": 1
+       }
+      ],
+      "gold": 4088,
+      "xp": 244,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city8-repeat-0-mix-city8-item-2-6",
+      "requirements": [
+       {
+        "item_id": "city8-item-2-6",
+        "quantity": 1
+       },
+       {
+        "item_id": "city8-item-3-4",
+        "quantity": 1
+       }
+      ],
+      "gold": 6808,
+      "xp": 404,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city8-repeat-0-mix-city8-item-3-5",
+      "requirements": [
+       {
+        "item_id": "city8-item-3-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city8-item-3-6",
+        "quantity": 1
+       },
+       {
+        "item_id": "city8-item-4-4",
+        "quantity": 1
+       }
+      ],
+      "gold": 9532,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city8-arc-1",
+      "stage": 7,
+      "purpose": "variety",
+      "requirements": [
+       {
+        "item_id": "city8-item-1-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city8-item-2-6",
+        "quantity": 1
+       }
+      ],
+      "xp": 580,
+      "gold": 267,
+      "titles": []
+     }
+    ],
+    "previousXp": 18000,
+    "legacyReady": [],
+    "legacyPowers": []
+   }
+  },
+  "city9": {
+   "board": [
+    {
+     "id": "tile-370",
+     "item": "city9-item-2-7"
+    },
+    {
+     "id": "tile-387",
+     "item": "city9-item-4-8"
+    },
+    {
+     "id": "tile-356",
+     "item": "city9-item-1-1"
+    },
+    {
+     "id": "tile-373",
+     "item": "city9-item-3-2"
+    },
+    {
+     "id": "tile-390",
+     "item": "city9-item-5-3"
+    },
+    {
+     "id": "tile-359",
+     "item": "city9-item-1-4"
+    },
+    {
+     "id": "tile-376",
+     "item": "city9-item-3-5"
+    },
+    {
+     "id": "tile-393",
+     "item": "city9-item-5-6"
+    },
+    {
+     "id": "tile-362",
+     "item": "city9-item-1-7"
+    },
+    {
+     "id": "tile-379",
+     "item": "city9-item-3-8"
+    },
+    null,
+    {
+     "id": "tile-365",
+     "item": "city9-item-2-2"
+    },
+    {
+     "id": "tile-382",
+     "item": "city9-item-4-3"
+    },
+    null,
+    {
+     "id": "tile-368",
+     "item": "city9-item-2-5"
+    },
+    {
+     "id": "tile-385",
+     "item": "city9-item-4-6"
+    },
+    null,
+    {
+     "id": "tile-371",
+     "item": "city9-item-2-8"
+    },
+    {
+     "id": "tile-388",
+     "item": "city9-item-5-1"
+    },
+    {
+     "id": "tile-357",
+     "item": "city9-item-1-2"
+    },
+    {
+     "id": "tile-374",
+     "item": "city9-item-3-3"
+    },
+    {
+     "id": "tile-391",
+     "item": "city9-item-5-4"
+    },
+    {
+     "id": "tile-360",
+     "item": "city9-item-1-5"
+    },
+    {
+     "id": "tile-377",
+     "item": "city9-item-3-6"
+    },
+    {
+     "id": "tile-394",
+     "item": "city9-item-5-7"
+    },
+    {
+     "id": "tile-363",
+     "item": "city9-item-1-8"
+    },
+    {
+     "id": "tile-380",
+     "item": "city9-item-4-1"
+    },
+    null,
+    {
+     "id": "tile-366",
+     "item": "city9-item-2-3"
+    },
+    {
+     "id": "tile-383",
+     "item": "city9-item-4-4"
+    },
+    null,
+    {
+     "id": "tile-369",
+     "item": "city9-item-2-6"
+    },
+    {
+     "id": "tile-386",
+     "item": "city9-item-4-7"
+    },
+    null,
+    {
+     "id": "tile-372",
+     "item": "city9-item-3-1"
+    },
+    {
+     "id": "tile-389",
+     "item": "city9-item-5-2"
+    },
+    {
+     "id": "tile-358",
+     "item": "city9-item-1-3"
+    },
+    {
+     "id": "tile-375",
+     "item": "city9-item-3-4"
+    },
+    {
+     "id": "tile-392",
+     "item": "city9-item-5-5"
+    },
+    {
+     "id": "tile-361",
+     "item": "city9-item-1-6"
+    },
+    {
+     "id": "tile-378",
+     "item": "city9-item-3-7"
+    },
+    {
+     "id": "tile-395",
+     "item": "city9-item-5-8"
+    },
+    {
+     "id": "tile-364",
+     "item": "city9-item-2-1"
+    },
+    {
+     "id": "tile-381",
+     "item": "city9-item-4-2"
+    },
+    null,
+    {
+     "id": "tile-367",
+     "item": "city9-item-2-4"
+    },
+    {
+     "id": "tile-384",
+     "item": "city9-item-4-5"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "storage": [],
+   "storageCapacity": 12,
+   "owned": [
+    "city9-producer-1",
+    "city9-producer-2",
+    "city9-producer-3",
+    "city9-producer-4",
+    "city9-producer-5"
+   ],
+   "opened": [
+    "city9-item-1-1",
+    "city9-item-1-2",
+    "city9-item-1-3",
+    "city9-item-1-4",
+    "city9-item-1-5",
+    "city9-item-1-6",
+    "city9-item-1-7",
+    "city9-item-1-8",
+    "city9-item-2-1",
+    "city9-item-2-2",
+    "city9-item-2-3",
+    "city9-item-2-4",
+    "city9-item-2-5",
+    "city9-item-2-6",
+    "city9-item-2-7",
+    "city9-item-2-8",
+    "city9-item-3-1",
+    "city9-item-3-2",
+    "city9-item-3-3",
+    "city9-item-3-4",
+    "city9-item-3-5",
+    "city9-item-3-6",
+    "city9-item-3-7",
+    "city9-item-3-8",
+    "city9-item-4-1",
+    "city9-item-4-2",
+    "city9-item-4-3",
+    "city9-item-4-4",
+    "city9-item-4-5",
+    "city9-item-4-6",
+    "city9-item-4-7",
+    "city9-item-4-8",
+    "city9-item-5-1",
+    "city9-item-5-2",
+    "city9-item-5-3",
+    "city9-item-5-4",
+    "city9-item-5-5",
+    "city9-item-5-6",
+    "city9-item-5-7",
+    "city9-item-5-8"
+   ],
+   "batches": {
+    "city9-producer-3": {
+     "remaining": 0,
+     "readyAt": 1798050200000
+    },
+    "city9-producer-5": {
+     "remaining": 9,
+     "readyAt": 0
+    }
+   },
+   "introIndex": 0,
+   "repeatIndex": 0,
+   "orderXp": 8183,
+   "arc": {
+    "stage": 7,
+    "entered": [
+     "city9-producer-1",
+     "city9-producer-2",
+     "city9-producer-3",
+     "city9-producer-4",
+     "city9-producer-5"
+    ],
+    "used": [],
+    "mixed": false,
+    "opening": 2,
+    "sequence": 1,
+    "lowerCards": 1,
+    "history": [],
+    "cards": [
+     {
+      "id": "city9-repeat-0-mix-city9-item-1-4",
+      "requirements": [
+       {
+        "item_id": "city9-item-1-4",
+        "quantity": 1
+       },
+       {
+        "item_id": "city9-item-1-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city9-item-1-6",
+        "quantity": 1
+       }
+      ],
+      "gold": 1188,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city9-repeat-0-mix-city9-item-2-4",
+      "requirements": [
+       {
+        "item_id": "city9-item-2-4",
+        "quantity": 1
+       },
+       {
+        "item_id": "city9-item-2-5",
+        "quantity": 1
+       }
+      ],
+      "gold": 512,
+      "xp": 244,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city9-repeat-0-mix-city9-item-2-6",
+      "requirements": [
+       {
+        "item_id": "city9-item-2-6",
+        "quantity": 1
+       },
+       {
+        "item_id": "city9-item-3-4",
+        "quantity": 1
+       }
+      ],
+      "gold": 848,
+      "xp": 404,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city9-repeat-0-mix-city9-item-3-5",
+      "requirements": [
+       {
+        "item_id": "city9-item-3-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city9-item-3-6",
+        "quantity": 1
+       },
+       {
+        "item_id": "city9-item-4-4",
+        "quantity": 1
+       }
+      ],
+      "gold": 1188,
+      "xp": 568,
+      "titles": [],
+      "stage": 0,
+      "purpose": "normal"
+     },
+     {
+      "id": "city9-arc-1",
+      "stage": 7,
+      "purpose": "variety",
+      "requirements": [
+       {
+        "item_id": "city9-item-1-5",
+        "quantity": 1
+       },
+       {
+        "item_id": "city9-item-2-6",
+        "quantity": 1
+       }
+      ],
+      "xp": 585,
+      "gold": 269,
+      "titles": []
+     }
+    ],
+    "previousXp": 18000,
+    "legacyReady": [],
+    "legacyPowers": []
+   }
+  }
+ },
+ "sound": false,
+ "reducedMotion": true,
+ "serial": 395,
+ "orderModelVersion": 1,
+ "generalOrderOffset": 742730,
+ "season": {
+  "seed": "9e10f754-c732-4236-9956-49660f958721",
+  "balances": {
+   "christmas-market": 137
+  },
+  "sequence": 0,
+  "guide": {
+   "christmas-market": {
+    "welcome": "seen",
+    "affordable": "seen",
+    "first-ticket": "seen"
+   }
+  }
+ },
+ "rewardQueue": [],
+ "transactions": []
+}

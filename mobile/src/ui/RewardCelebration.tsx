@@ -50,7 +50,7 @@ export function RewardCelebration({
   const destination = notice.cityID ? cityRule(notice.cityID, save) : undefined;
   const visited = notice.id.startsWith("city-visited-");
   const townGift = visited && notice.gems > 0;
-  const nextCity = reachedLevel ? cityRules.map((rule) => cityRule(rule.id, save)!).find((rule) => rule.level === Number(reachedLevel)) : undefined;
+  const nextCity = reachedLevel ? cityRules.map((rule) => cityRule(rule.id, save)!).find((rule) => !save?.cities[rule.id] && rule.level === Number(reachedLevel)) : undefined;
   const nextCityShortage = nextCity ? Math.max(0, nextCity.gold - gold) : 0;
   const title = destination ? accountText(`${notice.title} açılmaya hazır!`, `Ready to unlock ${notice.title}!`)
     : visited ? accountText(`${notice.title} keşfedildi!`, `You discovered ${notice.title}!`) : reachedLevel
@@ -80,7 +80,7 @@ export function RewardCelebration({
         justifyContent: small ? "flex-end" : "center",
         alignItems: "center",
         paddingBottom: small ? Math.max(80, height * 0.1) : 0,
-        backgroundColor: small ? "transparent" : "#071619cc",
+        backgroundColor: small ? "transparent" : "#04132bcc",
       }}
     >
       <Animated.View
@@ -124,7 +124,7 @@ export function RewardCelebration({
               >
                 {notice.itemID && <Item id={notice.itemID} size={55} />}
                 <View style={{ flex: 1 }}>
-                  <Label title size={18}>
+                  <Label color="#ffda8e" title size={18}>
                     {title}
                   </Label>
                   <RewardAmounts reward={notice} size={12} />
@@ -154,21 +154,21 @@ export function RewardCelebration({
                 ) : (
                   <Sprite kind="icons" index={6} size={72} />
                 )}
-                <Label title size={25} style={{ textAlign: "center" }}>
+                <Label color="#ffda8e" title size={25} style={{ textAlign: "center" }}>
                   {title}
                 </Label>
                 {!!notice.message && (
-                  <Label size={13} style={{ textAlign: "center" }}>
+                  <Label color="#fff7e6" size={13} style={{ textAlign: "center" }}>
                     {notice.message}
                   </Label>
                 )}
                 {nextCity && nextCityShortage > 0 && (
-                  <Label size={14} style={{ textAlign: "center" }}>
+                  <Label color="#fff7e6" size={14} style={{ textAlign: "center" }}>
                     {accountText(`${name(nextCity.id)} için seviyen yeterli. ${nextCityShortage.toLocaleString("tr-TR")} altın daha gerekiyor.`,
                       `You reached the level for ${name(nextCity.id)}. Earn ${nextCityShortage.toLocaleString("en-US")} more gold to unlock it.`)}
                   </Label>
                 )}
-                {visited && <Label size={14} style={{ textAlign: "center" }}>
+                {visited && <Label color="#fff7e6" size={14} style={{ textAlign: "center" }}>
                   {townGift
                     ? notice.energy > 0
                       ? accountText("Yeni şehir hediyen geldi! Enerjin 100’e tamamlandı.", "A new town gift! Your energy was refilled to 100.")

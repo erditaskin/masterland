@@ -1,3 +1,4 @@
+import { pageInk } from "./pageTheme";
 import { useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
 import { cloudSync, cloudSyncEnabled } from "../account/cloudSync";
@@ -7,7 +8,7 @@ import { AppButton, Button } from "./Controls";
 import { DesignContent } from "./DesignContent";
 import { DesignBox, DesignImage, DesignText } from "./DesignSpace";
 import { PaperCard } from "./PagePrimitives";
-import { cityArt } from "./cityArt";
+import { panoramas } from "./boardArt";
 
 export function SaveChoiceView({
   local,
@@ -49,9 +50,9 @@ export function SaveChoiceView({
             />
             {save && (
               <DesignImage
-                source={(cityArt[save.cityID] ?? cityArt.city1)!.scene}
+                source={panoramas[save.cityID] ?? panoramas.city1!}
                 rect={[110, y + 20, 294, 245]}
-                crop={[0, 130, 789, 430]}
+                fit="cover"
                 radius={25}
               />
             )}
@@ -63,7 +64,7 @@ export function SaveChoiceView({
                 ? `Seviye ${level(save)} · ${Object.keys(save.cities).length} şehir`
                 : "Bu hesapta henüz bulut kaydı yok."}
             </DesignText>
-            <DesignText rect={[436, y + 178, 615, 66]} size={36} bold color="#275a3e">
+            <DesignText rect={[436, y + 178, 615, 66]} size={36} bold color={pageInk.success}>
               {choice === key ? "✓ Seçildi" : key === "device" ? "Cihaz kaydını seç" : save ? "Bulut kaydını seç" : ""}
             </DesignText>
             <DesignBox rect={[90, y, 1026, 285]}>

@@ -1,0 +1,3048 @@
+{
+  "sahne": {
+    "w": 1206,
+    "h": 2622,
+    "filename": "01-Karbasan-1206x2622",
+    "layers": [
+      {
+        "group": "Scene",
+        "id": "karbasan",
+        "label": "karbasan",
+        "x": 0,
+        "y": 0,
+        "w": 1206,
+        "h": 2622,
+        "pad": 0,
+        "file": "Assets/00-Sahne/karbasan.png",
+        "cropY": 49
+      },
+      {
+        "group": "HUD",
+        "id": "badge",
+        "label": "badge",
+        "x": 20,
+        "y": 169,
+        "w": 152,
+        "h": 154,
+        "pad": 23,
+        "file": "Assets/04-Arayuz/badge.png",
+        "shadow": [
+          0,
+          6,
+          11,
+          "071634",
+          0.73
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "crossed-tools",
+        "label": "crossed-tools",
+        "x": 69,
+        "y": 200,
+        "w": 55,
+        "h": 50,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/crossed-tools.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "user-level",
+        "label": "user-level",
+        "x": 46,
+        "y": 217,
+        "w": 101,
+        "h": 82,
+        "pad": 11,
+        "text": "60",
+        "size": 37,
+        "color": "FFF7E6",
+        "shadow": [
+          0,
+          3,
+          5,
+          "100B23",
+          0.85
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "city-name",
+        "label": "city-name",
+        "x": 160,
+        "y": 181,
+        "w": 442,
+        "h": 104,
+        "pad": 11,
+        "text": "Karbasan",
+        "size": 51,
+        "color": "FFF1D3",
+        "tracking": 1.1,
+        "left": true,
+        "shadow": [
+          0,
+          3,
+          5,
+          "100B23",
+          0.85
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "wallet",
+        "label": "wallet-1",
+        "x": 635,
+        "y": 202,
+        "w": 134,
+        "h": 67,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/wallet.png",
+        "opacity": 0.85,
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "bolt",
+        "label": "bolt",
+        "x": 643,
+        "y": 201,
+        "w": 55,
+        "h": 68,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/bolt.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "balance-1",
+        "label": "balance-1",
+        "x": 681,
+        "y": 201,
+        "w": 87,
+        "h": 68,
+        "pad": 9,
+        "text": "84",
+        "size": 31,
+        "color": "FFF4DC",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "wallet",
+        "label": "wallet-2",
+        "x": 767,
+        "y": 202,
+        "w": 182,
+        "h": 67,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/wallet.png",
+        "opacity": 0.85,
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "coin",
+        "label": "coin",
+        "x": 774,
+        "y": 202,
+        "w": 65,
+        "h": 66,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/coin.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "balance-2",
+        "label": "balance-2",
+        "x": 815,
+        "y": 201,
+        "w": 135,
+        "h": 68,
+        "pad": 9,
+        "text": "4.200",
+        "size": 31,
+        "color": "FFF4DC",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "wallet",
+        "label": "wallet-3",
+        "x": 948,
+        "y": 202,
+        "w": 150,
+        "h": 67,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/wallet.png",
+        "opacity": 0.85,
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "ruby",
+        "label": "ruby",
+        "x": 951,
+        "y": 204,
+        "w": 72,
+        "h": 62,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/ruby.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "balance-3",
+        "label": "balance-3",
+        "x": 997,
+        "y": 201,
+        "w": 103,
+        "h": 68,
+        "pad": 9,
+        "text": "25",
+        "size": 31,
+        "color": "FFF4DC",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "divider",
+        "label": "divider-1",
+        "x": 147,
+        "y": 205,
+        "w": 21,
+        "h": 61,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/divider.png",
+        "opacity": 0.89,
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "divider",
+        "label": "divider-2",
+        "x": 758,
+        "y": 205,
+        "w": 21,
+        "h": 61,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/divider.png",
+        "opacity": 0.89,
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "divider",
+        "label": "divider-3",
+        "x": 939,
+        "y": 205,
+        "w": 21,
+        "h": 61,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/divider.png",
+        "opacity": 0.89,
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "divider",
+        "label": "divider-4",
+        "x": 1090,
+        "y": 205,
+        "w": 21,
+        "h": 61,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/divider.png",
+        "opacity": 0.89,
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "HUD",
+        "id": "gear",
+        "label": "gear",
+        "x": 1094,
+        "y": 184,
+        "w": 102,
+        "h": 101,
+        "pad": 23,
+        "file": "Assets/04-Arayuz/gear.png",
+        "shadow": [
+          0,
+          6,
+          11,
+          "071634",
+          0.73
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "ticket",
+        "label": "ticket",
+        "x": 1,
+        "y": 480,
+        "w": 781,
+        "h": 240,
+        "pad": 23,
+        "file": "Assets/06-Siparis-Raf/ticket.png",
+        "shadow": [
+          0,
+          6,
+          11,
+          "071634",
+          0.73
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "train-stamp",
+        "label": "train-stamp",
+        "x": 48,
+        "y": 571,
+        "w": 76,
+        "h": 62,
+        "pad": 7,
+        "file": "Assets/04-Arayuz/train-stamp.png",
+        "shadow": [
+          0,
+          2,
+          3,
+          "500A09",
+          0.6
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "frostpine-item-1-7",
+        "label": "slot-1",
+        "x": 134,
+        "y": 507,
+        "w": 172,
+        "h": 185,
+        "pad": 24,
+        "file": "Assets/01-Urunler/01/frostpine-item-1-7.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "frostpine-item-5-6",
+        "label": "slot-2",
+        "x": 271,
+        "y": 530,
+        "w": 208,
+        "h": 138,
+        "pad": 24,
+        "file": "Assets/01-Urunler/05/frostpine-item-5-6.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "check",
+        "label": "check",
+        "x": 233,
+        "y": 624,
+        "w": 63,
+        "h": 64,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/check.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "check",
+        "label": "check",
+        "x": 395,
+        "y": 624,
+        "w": 63,
+        "h": 64,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/check.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "coin",
+        "label": "coin",
+        "x": 491,
+        "y": 512,
+        "w": 53,
+        "h": 54,
+        "pad": 7,
+        "file": "Assets/04-Arayuz/coin.png",
+        "shadow": [
+          0,
+          2,
+          3,
+          "4B2108",
+          0.4
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "xp",
+        "label": "xp",
+        "x": 491,
+        "y": 556,
+        "w": 53,
+        "h": 52,
+        "pad": 7,
+        "file": "Assets/04-Arayuz/xp.png",
+        "shadow": [
+          0,
+          2,
+          3,
+          "4B2108",
+          0.4
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "gold-reward",
+        "label": "gold-reward",
+        "x": 548,
+        "y": 512,
+        "w": 146,
+        "h": 53,
+        "pad": 0,
+        "text": "+308",
+        "size": 33,
+        "color": "392729",
+        "left": true
+      },
+      {
+        "group": "Order",
+        "id": "xp-reward",
+        "label": "xp-reward",
+        "x": 548,
+        "y": 555,
+        "w": 146,
+        "h": 53,
+        "pad": 0,
+        "text": "+1336",
+        "size": 33,
+        "color": "392729",
+        "left": true
+      },
+      {
+        "group": "Order",
+        "id": "deliver",
+        "label": "deliver",
+        "x": 458,
+        "y": 597,
+        "w": 246,
+        "h": 95,
+        "pad": 12,
+        "file": "Assets/06-Siparis-Raf/deliver.png",
+        "shadow": [
+          0,
+          3,
+          6,
+          "531C0A",
+          0.55
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "delivery",
+        "label": "delivery",
+        "x": 474,
+        "y": 608,
+        "w": 214,
+        "h": 71,
+        "pad": 9,
+        "text": "Teslim et",
+        "size": 33,
+        "color": "FFF8E7",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "wallet",
+        "label": "wallet",
+        "x": 1081,
+        "y": 644,
+        "w": 96,
+        "h": 38,
+        "pad": 0,
+        "file": "Assets/04-Arayuz/wallet.png",
+        "opacity": 0.8
+      },
+      {
+        "group": "Order",
+        "id": "dot-on",
+        "label": "pager-1",
+        "x": 1087,
+        "y": 646,
+        "w": 34,
+        "h": 34,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/dot-on.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "dot",
+        "label": "pager-2",
+        "x": 1112,
+        "y": 646,
+        "w": 34,
+        "h": 34,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/dot.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Order",
+        "id": "dot",
+        "label": "pager-3",
+        "x": 1137,
+        "y": 646,
+        "w": 34,
+        "h": 34,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/dot.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Board",
+        "id": "top",
+        "label": "top",
+        "x": 21,
+        "y": 694,
+        "w": 1164,
+        "h": 68,
+        "pad": 15,
+        "file": "Assets/05-Tahta/Cerceve/top.png",
+        "shadow": [
+          0,
+          -3,
+          8,
+          "07122E",
+          0.67
+        ]
+      },
+      {
+        "group": "Board",
+        "id": "bottom",
+        "label": "bottom",
+        "x": 8,
+        "y": 1983,
+        "w": 1190,
+        "h": 94,
+        "pad": 28,
+        "file": "Assets/05-Tahta/Cerceve/bottom.png",
+        "shadow": [
+          0,
+          10,
+          12,
+          "000518",
+          0.85
+        ]
+      },
+      {
+        "group": "Board",
+        "id": "left",
+        "label": "left",
+        "x": 36,
+        "y": 747,
+        "w": 39,
+        "h": 1264,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Cerceve/left.png"
+      },
+      {
+        "group": "Board",
+        "id": "right",
+        "label": "right",
+        "x": 1131,
+        "y": 747,
+        "w": 39,
+        "h": 1264,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Cerceve/right.png"
+      },
+      {
+        "group": "Board",
+        "id": "nw",
+        "label": "cell-1-1",
+        "x": 75,
+        "y": 747,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/nw.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-b",
+        "label": "cell-1-2",
+        "x": 251,
+        "y": 747,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-b.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-c",
+        "label": "cell-1-3",
+        "x": 427,
+        "y": 747,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-c.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-1-4",
+        "x": 603,
+        "y": 747,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-a",
+        "label": "cell-1-5",
+        "x": 779,
+        "y": 747,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-a.png"
+      },
+      {
+        "group": "Board",
+        "id": "ne",
+        "label": "cell-1-6",
+        "x": 955,
+        "y": 747,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/ne.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-2-1",
+        "x": 75,
+        "y": 905,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-a",
+        "label": "cell-2-2",
+        "x": 251,
+        "y": 905,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-a.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-b",
+        "label": "cell-2-3",
+        "x": 427,
+        "y": 905,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-b.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-c",
+        "label": "cell-2-4",
+        "x": 603,
+        "y": 905,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-c.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-2-5",
+        "x": 779,
+        "y": 905,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-a",
+        "label": "cell-2-6",
+        "x": 955,
+        "y": 905,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-a.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-c",
+        "label": "cell-3-1",
+        "x": 75,
+        "y": 1063,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-c.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-3-2",
+        "x": 251,
+        "y": 1063,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-a",
+        "label": "cell-3-3",
+        "x": 427,
+        "y": 1063,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-a.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-b",
+        "label": "cell-3-4",
+        "x": 603,
+        "y": 1063,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-b.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-c",
+        "label": "cell-3-5",
+        "x": 779,
+        "y": 1063,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-c.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-3-6",
+        "x": 955,
+        "y": 1063,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-b",
+        "label": "cell-4-1",
+        "x": 75,
+        "y": 1221,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-b.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-c",
+        "label": "cell-4-2",
+        "x": 251,
+        "y": 1221,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-c.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-4-3",
+        "x": 427,
+        "y": 1221,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-a",
+        "label": "cell-4-4",
+        "x": 603,
+        "y": 1221,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-a.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-b",
+        "label": "cell-4-5",
+        "x": 779,
+        "y": 1221,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-b.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-c",
+        "label": "cell-4-6",
+        "x": 955,
+        "y": 1221,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-c.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-a",
+        "label": "cell-5-1",
+        "x": 75,
+        "y": 1379,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-a.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-b",
+        "label": "cell-5-2",
+        "x": 251,
+        "y": 1379,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-b.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-c",
+        "label": "cell-5-3",
+        "x": 427,
+        "y": 1379,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-c.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-5-4",
+        "x": 603,
+        "y": 1379,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-a",
+        "label": "cell-5-5",
+        "x": 779,
+        "y": 1379,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-a.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-b",
+        "label": "cell-5-6",
+        "x": 955,
+        "y": 1379,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-b.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-6-1",
+        "x": 75,
+        "y": 1537,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-a",
+        "label": "cell-6-2",
+        "x": 251,
+        "y": 1537,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-a.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-b",
+        "label": "cell-6-3",
+        "x": 427,
+        "y": 1537,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-b.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-c",
+        "label": "cell-6-4",
+        "x": 603,
+        "y": 1537,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-c.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-6-5",
+        "x": 779,
+        "y": 1537,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-a",
+        "label": "cell-6-6",
+        "x": 955,
+        "y": 1537,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-a.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-c",
+        "label": "cell-7-1",
+        "x": 75,
+        "y": 1695,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-c.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-7-2",
+        "x": 251,
+        "y": 1695,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-a",
+        "label": "cell-7-3",
+        "x": 427,
+        "y": 1695,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-a.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-b",
+        "label": "cell-7-4",
+        "x": 603,
+        "y": 1695,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-b.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-c",
+        "label": "cell-7-5",
+        "x": 779,
+        "y": 1695,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-c.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-7-6",
+        "x": 955,
+        "y": 1695,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "sw",
+        "label": "cell-8-1",
+        "x": 75,
+        "y": 1853,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/sw.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-c",
+        "label": "cell-8-2",
+        "x": 251,
+        "y": 1853,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-c.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-d",
+        "label": "cell-8-3",
+        "x": 427,
+        "y": 1853,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-d.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-a",
+        "label": "cell-8-4",
+        "x": 603,
+        "y": 1853,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-a.png"
+      },
+      {
+        "group": "Board",
+        "id": "base-b",
+        "label": "cell-8-5",
+        "x": 779,
+        "y": 1853,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/base-b.png"
+      },
+      {
+        "group": "Board",
+        "id": "se",
+        "label": "cell-8-6",
+        "x": 955,
+        "y": 1853,
+        "w": 176,
+        "h": 158,
+        "pad": 0,
+        "file": "Assets/05-Tahta/Hucre/se.png"
+      },
+      {
+        "group": "Ready",
+        "id": "cell-ready",
+        "label": "ready-3-3",
+        "x": 404,
+        "y": 1040,
+        "w": 222,
+        "h": 204,
+        "pad": 23,
+        "file": "Assets/05-Tahta/cell-ready.png",
+        "shadow": [
+          0,
+          0,
+          15,
+          "5CFFC3",
+          0.8
+        ]
+      },
+      {
+        "group": "Ready",
+        "id": "cell-ready",
+        "label": "ready-5-4",
+        "x": 580,
+        "y": 1356,
+        "w": 222,
+        "h": 204,
+        "pad": 23,
+        "file": "Assets/05-Tahta/cell-ready.png",
+        "shadow": [
+          0,
+          0,
+          15,
+          "5CFFC3",
+          0.8
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-1-1",
+        "label": "R1C2 frostpine-item-1-1",
+        "x": 262,
+        "y": 749,
+        "w": 155,
+        "h": 152,
+        "pad": 24,
+        "file": "Assets/01-Urunler/01/frostpine-item-1-1.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-4-3",
+        "label": "R1C4 frostpine-item-4-3",
+        "x": 611,
+        "y": 734,
+        "w": 160,
+        "h": 183,
+        "pad": 24,
+        "file": "Assets/01-Urunler/04/frostpine-item-4-3.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-2-3",
+        "label": "R1C6 frostpine-item-2-3",
+        "x": 948,
+        "y": 739,
+        "w": 190,
+        "h": 172,
+        "pad": 24,
+        "file": "Assets/01-Urunler/02/frostpine-item-2-3.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-2-8",
+        "label": "R2C1 frostpine-item-2-8",
+        "x": 67,
+        "y": 888,
+        "w": 192,
+        "h": 190,
+        "pad": 24,
+        "file": "Assets/01-Urunler/02/frostpine-item-2-8.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-4-2",
+        "label": "R2C3 frostpine-item-4-2",
+        "x": 419,
+        "y": 902,
+        "w": 193,
+        "h": 162,
+        "pad": 24,
+        "file": "Assets/01-Urunler/04/frostpine-item-4-2.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-5-4",
+        "label": "R2C5 frostpine-item-5-4",
+        "x": 769,
+        "y": 905,
+        "w": 197,
+        "h": 157,
+        "pad": 24,
+        "file": "Assets/01-Urunler/05/frostpine-item-5-4.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-3-4",
+        "label": "R2C6 frostpine-item-3-4",
+        "x": 962,
+        "y": 892,
+        "w": 163,
+        "h": 183,
+        "pad": 24,
+        "file": "Assets/01-Urunler/03/frostpine-item-3-4.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-5-5",
+        "label": "R3C2 frostpine-item-5-5",
+        "x": 243,
+        "y": 1056,
+        "w": 193,
+        "h": 170,
+        "pad": 24,
+        "file": "Assets/01-Urunler/05/frostpine-item-5-5.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-1-7",
+        "label": "glow-1",
+        "x": 420,
+        "y": 1039,
+        "w": 191,
+        "h": 204,
+        "pad": 33,
+        "file": "Assets/01-Urunler/01/frostpine-item-1-7.png",
+        "onlyShadow": true,
+        "shadow": [
+          0,
+          0,
+          22,
+          "0EFF9A",
+          0.99
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-1-7",
+        "label": "R3C3 frostpine-item-1-7",
+        "x": 437,
+        "y": 1056,
+        "w": 157,
+        "h": 170,
+        "pad": 16,
+        "file": "Assets/01-Urunler/01/frostpine-item-1-7.png",
+        "shadow": [
+          0,
+          5,
+          7,
+          "063A31",
+          0.47
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-1-1",
+        "label": "R3C4 frostpine-item-1-1",
+        "x": 614,
+        "y": 1065,
+        "w": 155,
+        "h": 152,
+        "pad": 24,
+        "file": "Assets/01-Urunler/01/frostpine-item-1-1.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-1-1",
+        "label": "R3C6 frostpine-item-1-1",
+        "x": 966,
+        "y": 1065,
+        "w": 155,
+        "h": 152,
+        "pad": 24,
+        "file": "Assets/01-Urunler/01/frostpine-item-1-1.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-3-1",
+        "label": "R4C1 frostpine-item-3-1",
+        "x": 98,
+        "y": 1208,
+        "w": 131,
+        "h": 183,
+        "pad": 24,
+        "file": "Assets/01-Urunler/03/frostpine-item-3-1.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-2-3",
+        "label": "R4C3 frostpine-item-2-3",
+        "x": 420,
+        "y": 1213,
+        "w": 190,
+        "h": 172,
+        "pad": 24,
+        "file": "Assets/01-Urunler/02/frostpine-item-2-3.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-2-8",
+        "label": "R4C5 frostpine-item-2-8",
+        "x": 771,
+        "y": 1204,
+        "w": 192,
+        "h": 190,
+        "pad": 24,
+        "file": "Assets/01-Urunler/02/frostpine-item-2-8.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-4-3",
+        "label": "R5C2 frostpine-item-4-3",
+        "x": 259,
+        "y": 1366,
+        "w": 160,
+        "h": 183,
+        "pad": 24,
+        "file": "Assets/01-Urunler/04/frostpine-item-4-3.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-5-6",
+        "label": "glow-2",
+        "x": 575,
+        "y": 1378,
+        "w": 232,
+        "h": 159,
+        "pad": 33,
+        "file": "Assets/01-Urunler/05/frostpine-item-5-6.png",
+        "onlyShadow": true,
+        "shadow": [
+          0,
+          0,
+          22,
+          "0EFF9A",
+          0.99
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-5-6",
+        "label": "R5C4 frostpine-item-5-6",
+        "x": 592,
+        "y": 1395,
+        "w": 198,
+        "h": 125,
+        "pad": 16,
+        "file": "Assets/01-Urunler/05/frostpine-item-5-6.png",
+        "shadow": [
+          0,
+          5,
+          7,
+          "063A31",
+          0.47
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-4-2",
+        "label": "R5C5 frostpine-item-4-2",
+        "x": 771,
+        "y": 1376,
+        "w": 193,
+        "h": 162,
+        "pad": 24,
+        "file": "Assets/01-Urunler/04/frostpine-item-4-2.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-1-1",
+        "label": "R6C1 frostpine-item-1-1",
+        "x": 86,
+        "y": 1539,
+        "w": 155,
+        "h": 152,
+        "pad": 24,
+        "file": "Assets/01-Urunler/01/frostpine-item-1-1.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-3-4",
+        "label": "R6C3 frostpine-item-3-4",
+        "x": 434,
+        "y": 1524,
+        "w": 163,
+        "h": 183,
+        "pad": 24,
+        "file": "Assets/01-Urunler/03/frostpine-item-3-4.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-5-5",
+        "label": "R6C4 frostpine-item-5-5",
+        "x": 595,
+        "y": 1530,
+        "w": 193,
+        "h": 170,
+        "pad": 24,
+        "file": "Assets/01-Urunler/05/frostpine-item-5-5.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-5-4",
+        "label": "R6C6 frostpine-item-5-4",
+        "x": 945,
+        "y": 1537,
+        "w": 197,
+        "h": 157,
+        "pad": 24,
+        "file": "Assets/01-Urunler/05/frostpine-item-5-4.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-1-7",
+        "label": "R7C1 frostpine-item-1-7",
+        "x": 77,
+        "y": 1680,
+        "w": 173,
+        "h": 186,
+        "pad": 24,
+        "file": "Assets/01-Urunler/01/frostpine-item-1-7.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-2-3",
+        "label": "R7C2 frostpine-item-2-3",
+        "x": 244,
+        "y": 1687,
+        "w": 190,
+        "h": 172,
+        "pad": 24,
+        "file": "Assets/01-Urunler/02/frostpine-item-2-3.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-1-1",
+        "label": "R7C4 frostpine-item-1-1",
+        "x": 614,
+        "y": 1697,
+        "w": 155,
+        "h": 152,
+        "pad": 24,
+        "file": "Assets/01-Urunler/01/frostpine-item-1-1.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-2-8",
+        "label": "R7C6 frostpine-item-2-8",
+        "x": 947,
+        "y": 1678,
+        "w": 192,
+        "h": 190,
+        "pad": 24,
+        "file": "Assets/01-Urunler/02/frostpine-item-2-8.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-4-2",
+        "label": "R8C2 frostpine-item-4-2",
+        "x": 243,
+        "y": 1850,
+        "w": 193,
+        "h": 162,
+        "pad": 24,
+        "file": "Assets/01-Urunler/04/frostpine-item-4-2.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Pieces",
+        "id": "frostpine-item-4-3",
+        "label": "R8C4 frostpine-item-4-3",
+        "x": 611,
+        "y": 1840,
+        "w": 160,
+        "h": 183,
+        "pad": 24,
+        "file": "Assets/01-Urunler/04/frostpine-item-4-3.png",
+        "shadow": [
+          -4,
+          9,
+          10,
+          "0A2145",
+          0.57
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "arc",
+        "label": "arc",
+        "x": 0,
+        "y": 2245,
+        "w": 1206,
+        "h": 164,
+        "pad": 17,
+        "file": "Assets/04-Arayuz/arc.png",
+        "shadow": [
+          0,
+          6,
+          11,
+          "071634",
+          0.73
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "empty-case",
+        "label": "frostpine-producer-1 base",
+        "x": 1,
+        "y": 2066,
+        "w": 291,
+        "h": 310,
+        "pad": 36,
+        "file": "Assets/02-Ureticiler/empty-case.png",
+        "deg": -6,
+        "shadow": [
+          0,
+          10,
+          15,
+          "00081E",
+          0.95
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "snowman",
+        "label": "frostpine-producer-1 actor",
+        "x": 28,
+        "y": 2054,
+        "w": 229,
+        "h": 263,
+        "pad": 24,
+        "file": "Assets/03-Atolye-Objeleri/snowman.png",
+        "deg": -6,
+        "shadow": [
+          0,
+          2,
+          12,
+          "D3670B",
+          0.53
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "bolt",
+        "label": "energy-1",
+        "x": 121,
+        "y": 2291,
+        "w": 40,
+        "h": 48,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/bolt.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ],
+        "deg": -6
+      },
+      {
+        "group": "Workshops",
+        "id": "cost-1",
+        "label": "cost-1",
+        "x": 143,
+        "y": 2278,
+        "w": 51,
+        "h": 68,
+        "pad": 9,
+        "text": "1",
+        "size": 31,
+        "color": "FFF2CA",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "empty-case",
+        "label": "frostpine-producer-2 base",
+        "x": 227,
+        "y": 2035,
+        "w": 292,
+        "h": 311,
+        "pad": 36,
+        "file": "Assets/02-Ureticiler/empty-case.png",
+        "deg": -3,
+        "shadow": [
+          0,
+          10,
+          15,
+          "00081E",
+          0.95
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "oven",
+        "label": "frostpine-producer-2 actor",
+        "x": 249,
+        "y": 2027,
+        "w": 245,
+        "h": 256,
+        "pad": 24,
+        "file": "Assets/03-Atolye-Objeleri/oven.png",
+        "deg": -3,
+        "shadow": [
+          0,
+          2,
+          12,
+          "D3670B",
+          0.53
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "bolt",
+        "label": "energy-2",
+        "x": 343,
+        "y": 2260,
+        "w": 40,
+        "h": 48,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/bolt.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ],
+        "deg": -3
+      },
+      {
+        "group": "Workshops",
+        "id": "cost-2",
+        "label": "cost-2",
+        "x": 365,
+        "y": 2248,
+        "w": 51,
+        "h": 68,
+        "pad": 9,
+        "text": "1",
+        "size": 31,
+        "color": "FFF2CA",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "empty-case",
+        "label": "frostpine-producer-3 base",
+        "x": 449,
+        "y": 2004,
+        "w": 308,
+        "h": 329,
+        "pad": 36,
+        "file": "Assets/02-Ureticiler/empty-case.png",
+        "deg": 0,
+        "shadow": [
+          0,
+          4,
+          16,
+          "23FFCC",
+          1
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "gift-house",
+        "label": "frostpine-producer-3 actor",
+        "x": 464,
+        "y": 1983,
+        "w": 279,
+        "h": 285,
+        "pad": 24,
+        "file": "Assets/03-Atolye-Objeleri/gift-house.png",
+        "deg": 0,
+        "shadow": [
+          0,
+          2,
+          12,
+          "D3670B",
+          0.53
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "bolt",
+        "label": "energy-3",
+        "x": 568,
+        "y": 2244,
+        "w": 40,
+        "h": 48,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/bolt.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ],
+        "deg": 0
+      },
+      {
+        "group": "Workshops",
+        "id": "cost-3",
+        "label": "cost-3",
+        "x": 590,
+        "y": 2234,
+        "w": 51,
+        "h": 68,
+        "pad": 9,
+        "text": "1",
+        "size": 31,
+        "color": "FFF2CA",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "empty-case",
+        "label": "frostpine-producer-4 base",
+        "x": 687,
+        "y": 2035,
+        "w": 292,
+        "h": 311,
+        "pad": 36,
+        "file": "Assets/02-Ureticiler/empty-case.png",
+        "deg": 3,
+        "shadow": [
+          0,
+          10,
+          15,
+          "00081E",
+          0.95
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "ornaments",
+        "label": "frostpine-producer-4 actor",
+        "x": 721,
+        "y": 2036,
+        "w": 228,
+        "h": 246,
+        "pad": 24,
+        "file": "Assets/03-Atolye-Objeleri/ornaments.png",
+        "deg": 3,
+        "shadow": [
+          0,
+          2,
+          12,
+          "D3670B",
+          0.53
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "bolt",
+        "label": "energy-4",
+        "x": 793,
+        "y": 2258,
+        "w": 40,
+        "h": 48,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/bolt.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ],
+        "deg": 3
+      },
+      {
+        "group": "Workshops",
+        "id": "cost-4",
+        "label": "cost-4",
+        "x": 815,
+        "y": 2250,
+        "w": 51,
+        "h": 68,
+        "pad": 9,
+        "text": "1",
+        "size": 31,
+        "color": "FFF2CA",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "empty-case",
+        "label": "frostpine-producer-5 base",
+        "x": 915,
+        "y": 2066,
+        "w": 291,
+        "h": 310,
+        "pad": 36,
+        "file": "Assets/02-Ureticiler/empty-case.png",
+        "deg": 6,
+        "shadow": [
+          0,
+          10,
+          15,
+          "00081E",
+          0.95
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "toy-bench",
+        "label": "frostpine-producer-5 actor",
+        "x": 940,
+        "y": 2094,
+        "w": 245,
+        "h": 219,
+        "pad": 24,
+        "file": "Assets/03-Atolye-Objeleri/toy-bench.png",
+        "deg": 6,
+        "shadow": [
+          0,
+          2,
+          12,
+          "D3670B",
+          0.53
+        ]
+      },
+      {
+        "group": "Workshops",
+        "id": "bolt",
+        "label": "energy-5",
+        "x": 1015,
+        "y": 2287,
+        "w": 40,
+        "h": 48,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/bolt.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ],
+        "deg": 6
+      },
+      {
+        "group": "Workshops",
+        "id": "cost-5",
+        "label": "cost-5",
+        "x": 1037,
+        "y": 2280,
+        "w": 51,
+        "h": 68,
+        "pad": 9,
+        "text": "1",
+        "size": 31,
+        "color": "FFF2CA",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Mastery",
+        "id": "track",
+        "label": "track",
+        "x": 219,
+        "y": 2415,
+        "w": 731,
+        "h": 66,
+        "pad": 23,
+        "file": "Assets/04-Arayuz/track.png",
+        "shadow": [
+          0,
+          6,
+          11,
+          "071634",
+          0.73
+        ]
+      },
+      {
+        "group": "Mastery",
+        "id": "track-on",
+        "label": "track-on",
+        "x": 242,
+        "y": 2438,
+        "w": 355,
+        "h": 20,
+        "pad": 0,
+        "file": "Assets/04-Arayuz/track-on.png"
+      },
+      {
+        "group": "Mastery",
+        "id": "bead",
+        "label": "progress-1",
+        "x": 332,
+        "y": 2420,
+        "w": 56,
+        "h": 56,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/bead.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Mastery",
+        "id": "bead",
+        "label": "progress-2",
+        "x": 441,
+        "y": 2420,
+        "w": 56,
+        "h": 56,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/bead.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Mastery",
+        "id": "bead",
+        "label": "progress-3",
+        "x": 550,
+        "y": 2420,
+        "w": 56,
+        "h": 56,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/bead.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Mastery",
+        "id": "beadOff",
+        "label": "progress-4",
+        "x": 659,
+        "y": 2420,
+        "w": 56,
+        "h": 56,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/beadOff.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Mastery",
+        "id": "beadOff",
+        "label": "progress-5",
+        "x": 768,
+        "y": 2420,
+        "w": 56,
+        "h": 56,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/beadOff.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Mastery",
+        "id": "beadOff",
+        "label": "progress-6",
+        "x": 877,
+        "y": 2420,
+        "w": 56,
+        "h": 56,
+        "pad": 9,
+        "file": "Assets/04-Arayuz/beadOff.png",
+        "shadow": [
+          0,
+          3,
+          4,
+          "2C1021",
+          0.53
+        ]
+      },
+      {
+        "group": "Mastery",
+        "id": "crest",
+        "label": "crest",
+        "x": 173,
+        "y": 2374,
+        "w": 129,
+        "h": 145,
+        "pad": 23,
+        "file": "Assets/04-Arayuz/crest.png",
+        "shadow": [
+          0,
+          6,
+          11,
+          "071634",
+          0.73
+        ]
+      },
+      {
+        "group": "Mastery",
+        "id": "city-level",
+        "label": "city-level",
+        "x": 199,
+        "y": 2395,
+        "w": 78,
+        "h": 91,
+        "pad": 11,
+        "text": "8",
+        "size": 43,
+        "color": "FFDA76",
+        "shadow": [
+          0,
+          3,
+          5,
+          "100B23",
+          0.85
+        ]
+      },
+      {
+        "group": "Navigation",
+        "id": "map",
+        "label": "map",
+        "x": 18,
+        "y": 2359,
+        "w": 191,
+        "h": 178,
+        "pad": 23,
+        "file": "Assets/04-Arayuz/map.png",
+        "shadow": [
+          0,
+          6,
+          11,
+          "071634",
+          0.73
+        ]
+      },
+      {
+        "group": "Navigation",
+        "id": "bag",
+        "label": "bag",
+        "x": 972,
+        "y": 2343,
+        "w": 216,
+        "h": 194,
+        "pad": 23,
+        "file": "Assets/04-Arayuz/bag.png",
+        "shadow": [
+          0,
+          6,
+          11,
+          "071634",
+          0.73
+        ]
+      }
+    ]
+  },
+  "katalog": [
+    {
+      "id": "frostpine-producer-1",
+      "name": "Kardan Adam",
+      "products": [
+        {
+          "id": "frostpine-item-1-1",
+          "name": "Kar topu",
+          "tier": 1
+        },
+        {
+          "id": "frostpine-item-1-2",
+          "name": "Kardan adam gövdesi",
+          "tier": 2
+        },
+        {
+          "id": "frostpine-item-1-3",
+          "name": "Kardan adam başı",
+          "tier": 3
+        },
+        {
+          "id": "frostpine-item-1-4",
+          "name": "Havuç burun",
+          "tier": 4
+        },
+        {
+          "id": "frostpine-item-1-5",
+          "name": "Kömür gözler",
+          "tier": 5
+        },
+        {
+          "id": "frostpine-item-1-6",
+          "name": "Dal kollar",
+          "tier": 6
+        },
+        {
+          "id": "frostpine-item-1-7",
+          "name": "Tamamlanmış kardan adam",
+          "tier": 7
+        }
+      ]
+    },
+    {
+      "id": "frostpine-producer-2",
+      "name": "Zencefilli Fırın",
+      "products": [
+        {
+          "id": "frostpine-item-2-1",
+          "name": "Baharat karışımı",
+          "tier": 1
+        },
+        {
+          "id": "frostpine-item-2-2",
+          "name": "Kurabiye hamuru",
+          "tier": 2
+        },
+        {
+          "id": "frostpine-item-2-3",
+          "name": "Zencefilli kurabiye",
+          "tier": 3
+        },
+        {
+          "id": "frostpine-item-2-4",
+          "name": "Şekerli kurabiye",
+          "tier": 4
+        },
+        {
+          "id": "frostpine-item-2-5",
+          "name": "Kurabiye kutusu",
+          "tier": 5
+        },
+        {
+          "id": "frostpine-item-2-6",
+          "name": "Noel kurabiyesi tabağı",
+          "tier": 6
+        },
+        {
+          "id": "frostpine-item-2-7",
+          "name": "Kurabiye duvarları",
+          "tier": 7
+        },
+        {
+          "id": "frostpine-item-2-8",
+          "name": "Zencefilli ev",
+          "tier": 8
+        },
+        {
+          "id": "frostpine-item-2-9",
+          "name": "Işıklı kurabiye köyü",
+          "tier": 9
+        }
+      ]
+    },
+    {
+      "id": "frostpine-producer-3",
+      "name": "Noel Baba’nın Atölyesi",
+      "products": [
+        {
+          "id": "frostpine-item-3-1",
+          "name": "Baston şeker",
+          "tier": 1
+        },
+        {
+          "id": "frostpine-item-3-2",
+          "name": "Baston şeker demeti",
+          "tier": 2
+        },
+        {
+          "id": "frostpine-item-3-3",
+          "name": "Noel Baba şapkası",
+          "tier": 3
+        },
+        {
+          "id": "frostpine-item-3-4",
+          "name": "Noel çorabı",
+          "tier": 4
+        },
+        {
+          "id": "frostpine-item-3-5",
+          "name": "Noel hediyesi",
+          "tier": 5
+        },
+        {
+          "id": "frostpine-item-3-6",
+          "name": "Hediye çuvalı",
+          "tier": 6
+        },
+        {
+          "id": "frostpine-item-3-7",
+          "name": "Ren geyiği",
+          "tier": 7
+        },
+        {
+          "id": "frostpine-item-3-8",
+          "name": "Noel Baba’nın kızağı",
+          "tier": 8
+        }
+      ]
+    },
+    {
+      "id": "frostpine-producer-4",
+      "name": "Noel Süsü Tezgâhı",
+      "products": [
+        {
+          "id": "frostpine-item-4-1",
+          "name": "Renkli boncuk",
+          "tier": 1
+        },
+        {
+          "id": "frostpine-item-4-2",
+          "name": "Kurdele",
+          "tier": 2
+        },
+        {
+          "id": "frostpine-item-4-3",
+          "name": "Cam top",
+          "tier": 3
+        },
+        {
+          "id": "frostpine-item-4-4",
+          "name": "Kar tanesi süsü",
+          "tier": 4
+        },
+        {
+          "id": "frostpine-item-4-5",
+          "name": "Yıldız süsü",
+          "tier": 5
+        },
+        {
+          "id": "frostpine-item-4-6",
+          "name": "Çan süsü",
+          "tier": 6
+        },
+        {
+          "id": "frostpine-item-4-7",
+          "name": "Kapı çelengi",
+          "tier": 7
+        },
+        {
+          "id": "frostpine-item-4-8",
+          "name": "Çam girlandı",
+          "tier": 8
+        },
+        {
+          "id": "frostpine-item-4-9",
+          "name": "Işık dizisi",
+          "tier": 9
+        },
+        {
+          "id": "frostpine-item-4-10",
+          "name": "Çam tepeliği",
+          "tier": 10
+        },
+        {
+          "id": "frostpine-item-4-11",
+          "name": "Süs seti",
+          "tier": 11
+        },
+        {
+          "id": "frostpine-item-4-12",
+          "name": "Süslenmiş Noel ağacı",
+          "tier": 12
+        }
+      ]
+    },
+    {
+      "id": "frostpine-producer-5",
+      "name": "Oyuncak Atölyesi",
+      "products": [
+        {
+          "id": "frostpine-item-5-1",
+          "name": "Ahşap parça",
+          "tier": 1
+        },
+        {
+          "id": "frostpine-item-5-2",
+          "name": "Tekerlek seti",
+          "tier": 2
+        },
+        {
+          "id": "frostpine-item-5-3",
+          "name": "Oyuncak araba",
+          "tier": 3
+        },
+        {
+          "id": "frostpine-item-5-4",
+          "name": "Oyuncak vagon",
+          "tier": 4
+        },
+        {
+          "id": "frostpine-item-5-5",
+          "name": "Lokomotif",
+          "tier": 5
+        },
+        {
+          "id": "frostpine-item-5-6",
+          "name": "Oyuncak tren",
+          "tier": 6
+        },
+        {
+          "id": "frostpine-item-5-7",
+          "name": "Ray seti",
+          "tier": 7
+        },
+        {
+          "id": "frostpine-item-5-8",
+          "name": "Tren istasyonu",
+          "tier": 8
+        },
+        {
+          "id": "frostpine-item-5-9",
+          "name": "Kış tren seti",
+          "tier": 9
+        },
+        {
+          "id": "frostpine-item-5-10",
+          "name": "Noel ekspresi",
+          "tier": 10
+        }
+      ]
+    }
+  ],
+  "hucreler": [
+    {
+      "r": 1,
+      "c": 1,
+      "x": 163,
+      "y": 826,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 1,
+      "c": 2,
+      "x": 339,
+      "y": 826,
+      "id": "frostpine-item-1-1",
+      "slot": ""
+    },
+    {
+      "r": 1,
+      "c": 3,
+      "x": 515,
+      "y": 826,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 1,
+      "c": 4,
+      "x": 691,
+      "y": 826,
+      "id": "frostpine-item-4-3",
+      "slot": ""
+    },
+    {
+      "r": 1,
+      "c": 5,
+      "x": 867,
+      "y": 826,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 1,
+      "c": 6,
+      "x": 1043,
+      "y": 826,
+      "id": "frostpine-item-2-3",
+      "slot": ""
+    },
+    {
+      "r": 2,
+      "c": 1,
+      "x": 163,
+      "y": 984,
+      "id": "frostpine-item-2-8",
+      "slot": ""
+    },
+    {
+      "r": 2,
+      "c": 2,
+      "x": 339,
+      "y": 984,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 2,
+      "c": 3,
+      "x": 515,
+      "y": 984,
+      "id": "frostpine-item-4-2",
+      "slot": ""
+    },
+    {
+      "r": 2,
+      "c": 4,
+      "x": 691,
+      "y": 984,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 2,
+      "c": 5,
+      "x": 867,
+      "y": 984,
+      "id": "frostpine-item-5-4",
+      "slot": ""
+    },
+    {
+      "r": 2,
+      "c": 6,
+      "x": 1043,
+      "y": 984,
+      "id": "frostpine-item-3-4",
+      "slot": ""
+    },
+    {
+      "r": 3,
+      "c": 1,
+      "x": 163,
+      "y": 1142,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 3,
+      "c": 2,
+      "x": 339,
+      "y": 1142,
+      "id": "frostpine-item-5-5",
+      "slot": ""
+    },
+    {
+      "r": 3,
+      "c": 3,
+      "x": 515,
+      "y": 1142,
+      "id": "frostpine-item-1-7",
+      "slot": 1
+    },
+    {
+      "r": 3,
+      "c": 4,
+      "x": 691,
+      "y": 1142,
+      "id": "frostpine-item-1-1",
+      "slot": ""
+    },
+    {
+      "r": 3,
+      "c": 5,
+      "x": 867,
+      "y": 1142,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 3,
+      "c": 6,
+      "x": 1043,
+      "y": 1142,
+      "id": "frostpine-item-1-1",
+      "slot": ""
+    },
+    {
+      "r": 4,
+      "c": 1,
+      "x": 163,
+      "y": 1300,
+      "id": "frostpine-item-3-1",
+      "slot": ""
+    },
+    {
+      "r": 4,
+      "c": 2,
+      "x": 339,
+      "y": 1300,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 4,
+      "c": 3,
+      "x": 515,
+      "y": 1300,
+      "id": "frostpine-item-2-3",
+      "slot": ""
+    },
+    {
+      "r": 4,
+      "c": 4,
+      "x": 691,
+      "y": 1300,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 4,
+      "c": 5,
+      "x": 867,
+      "y": 1300,
+      "id": "frostpine-item-2-8",
+      "slot": ""
+    },
+    {
+      "r": 4,
+      "c": 6,
+      "x": 1043,
+      "y": 1300,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 5,
+      "c": 1,
+      "x": 163,
+      "y": 1458,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 5,
+      "c": 2,
+      "x": 339,
+      "y": 1458,
+      "id": "frostpine-item-4-3",
+      "slot": ""
+    },
+    {
+      "r": 5,
+      "c": 3,
+      "x": 515,
+      "y": 1458,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 5,
+      "c": 4,
+      "x": 691,
+      "y": 1458,
+      "id": "frostpine-item-5-6",
+      "slot": 2
+    },
+    {
+      "r": 5,
+      "c": 5,
+      "x": 867,
+      "y": 1458,
+      "id": "frostpine-item-4-2",
+      "slot": ""
+    },
+    {
+      "r": 5,
+      "c": 6,
+      "x": 1043,
+      "y": 1458,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 6,
+      "c": 1,
+      "x": 163,
+      "y": 1616,
+      "id": "frostpine-item-1-1",
+      "slot": ""
+    },
+    {
+      "r": 6,
+      "c": 2,
+      "x": 339,
+      "y": 1616,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 6,
+      "c": 3,
+      "x": 515,
+      "y": 1616,
+      "id": "frostpine-item-3-4",
+      "slot": ""
+    },
+    {
+      "r": 6,
+      "c": 4,
+      "x": 691,
+      "y": 1616,
+      "id": "frostpine-item-5-5",
+      "slot": ""
+    },
+    {
+      "r": 6,
+      "c": 5,
+      "x": 867,
+      "y": 1616,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 6,
+      "c": 6,
+      "x": 1043,
+      "y": 1616,
+      "id": "frostpine-item-5-4",
+      "slot": ""
+    },
+    {
+      "r": 7,
+      "c": 1,
+      "x": 163,
+      "y": 1774,
+      "id": "frostpine-item-1-7",
+      "slot": ""
+    },
+    {
+      "r": 7,
+      "c": 2,
+      "x": 339,
+      "y": 1774,
+      "id": "frostpine-item-2-3",
+      "slot": ""
+    },
+    {
+      "r": 7,
+      "c": 3,
+      "x": 515,
+      "y": 1774,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 7,
+      "c": 4,
+      "x": 691,
+      "y": 1774,
+      "id": "frostpine-item-1-1",
+      "slot": ""
+    },
+    {
+      "r": 7,
+      "c": 5,
+      "x": 867,
+      "y": 1774,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 7,
+      "c": 6,
+      "x": 1043,
+      "y": 1774,
+      "id": "frostpine-item-2-8",
+      "slot": ""
+    },
+    {
+      "r": 8,
+      "c": 1,
+      "x": 163,
+      "y": 1932,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 8,
+      "c": 2,
+      "x": 339,
+      "y": 1932,
+      "id": "frostpine-item-4-2",
+      "slot": ""
+    },
+    {
+      "r": 8,
+      "c": 3,
+      "x": 515,
+      "y": 1932,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 8,
+      "c": 4,
+      "x": 691,
+      "y": 1932,
+      "id": "frostpine-item-4-3",
+      "slot": ""
+    },
+    {
+      "r": 8,
+      "c": 5,
+      "x": 867,
+      "y": 1932,
+      "id": "",
+      "slot": ""
+    },
+    {
+      "r": 8,
+      "c": 6,
+      "x": 1043,
+      "y": 1932,
+      "id": "",
+      "slot": ""
+    }
+  ]
+}

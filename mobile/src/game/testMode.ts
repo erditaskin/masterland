@@ -1,5 +1,9 @@
 // Build-time switches are inlined by Expo. Production defaults remain closed.
 export const testModeEnabled = process.env.EXPO_PUBLIC_TEST_MODE === "true";
+export const cityTourTestEnabled = testModeEnabled &&
+  process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL === "local" &&
+  process.env.EXPO_PUBLIC_BACKEND_ENABLED !== "true" &&
+  process.env.EXPO_PUBLIC_CITY_TOUR_QA === "true";
 export const energyBoostTestEnabled = testModeEnabled &&
   process.env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL === "local" &&
   process.env.EXPO_PUBLIC_ENERGY_BOOST_QA === "true";

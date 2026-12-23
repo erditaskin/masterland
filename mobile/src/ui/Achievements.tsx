@@ -12,7 +12,6 @@ import {
   achievementState,
   achievements,
   name,
-  type Achievement,
   type Action,
   type Result,
   type Save,
@@ -21,39 +20,6 @@ import { accountText, contentText } from "../i18n/locale";
 import { Crop } from "./Art";
 import { ActionButton } from "./Controls";
 import { PaperCard } from "./PagePrimitives";
-export function AchievementIcon({
-  kind,
-  size = 40,
-}: {
-  kind: string;
-  size?: number;
-}) {
-  const index = { title: 0, gift: 1, energy: 2, xp: 3 }[kind] ?? 1;
-  return (
-    <Crop
-      source={require("../../assets/art/achievement-icons-v1.png")}
-      x={(index % 2) * 627}
-      y={Math.floor(index / 2) * 627}
-      w={627}
-      h={627}
-      width={size}
-      height={size}
-    />
-  );
-}
-export function rewardText(a: Achievement) {
-  const r = a.reward;
-  return [
-    r.capacity ? `+${r.capacity} kapasite` : null,
-    r.energy ? `+${r.energy} enerji` : null,
-    r.gold ? `${r.gold} altın` : null,
-    r.gems ? `${r.gems} elmas` : null,
-    r.xp ? `${r.xp} XP` : null,
-    r.title ? name(r.title) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
 export function AchievementDetails({
   id,
   save,

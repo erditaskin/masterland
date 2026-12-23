@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { cityProducers, name, producerCatalog as producers, type Save } from "../game/engine";
 import { Button } from "./Controls";
 import { PaperCard } from "./PagePrimitives";
-import { useCityTheme } from "./CityThemeProvider";
+import { pageInk } from "./pageTheme";
 import { DesignContent } from "./DesignContent";
 import { DesignBox, DesignText } from "./DesignSpace";
 import { DesignProgress } from "./DesignProgress";
@@ -17,7 +17,6 @@ export function CollectionPage({
   width: number;
   onProducer: (index: number) => void;
 }) {
-  const theme = useCityTheme();
   const groups = cityProducers(save),
     found = new Set(save.discoveries);
   const total = groups.reduce((sum, p) => sum + p.products.length, 0);
@@ -39,7 +38,7 @@ export function CollectionPage({
       <DesignText rect={[126, 745, 940, 80]} size={62} bold>
         {name(save.cityID)}
       </DesignText>
-      <DesignText rect={[126, 825, 940, 55]} size={38} color="#34852b">
+      <DesignText rect={[126, 825, 940, 55]} size={38} color={pageInk.success}>
         {discovered} / {total} keşif
       </DesignText>
       <DesignProgress
@@ -91,7 +90,7 @@ export function CollectionPage({
                         rect={[x + 158, yy + 160, 50, 52]}
                         size={35}
                         bold
-                        color="#34852b"
+                        color={pageInk.success}
                         align="center"
                       >
                         ✓
@@ -102,7 +101,7 @@ export function CollectionPage({
                       rect={[x, yy, 218, 218]}
                       size={111}
                       bold
-                      color={theme.mutedInk}
+                      color={pageInk.muted}
                       align="center"
                     >
                       ?

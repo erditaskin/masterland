@@ -1,0 +1,56 @@
+[
+  {
+    "avatar": 0,
+    "old": "avatar-1.webp",
+    "current": "avatar-1.png",
+    "localAndCloudMatch": true
+  },
+  {
+    "avatar": 1,
+    "old": "avatar-2.webp",
+    "current": "avatar-2.png",
+    "localAndCloudMatch": true
+  },
+  {
+    "avatar": 2,
+    "old": "avatar-3.webp",
+    "current": "avatar-3.png",
+    "localAndCloudMatch": true
+  },
+  {
+    "avatar": 3,
+    "old": "avatar-4.webp",
+    "current": "avatar-4.png",
+    "localAndCloudMatch": true
+  },
+  {
+    "avatar": 4,
+    "old": "avatar-5.webp",
+    "current": "avatar-5.png",
+    "localAndCloudMatch": true
+  },
+  {
+    "avatar": 5,
+    "old": "avatar-6.webp",
+    "current": "avatar-6.png",
+    "localAndCloudMatch": true
+  },
+  {
+    "avatar": 6,
+    "old": "avatar-7.webp",
+    "current": "avatar-7.png",
+    "localAndCloudMatch": true
+  },
+  {
+    "avatar": 7,
+    "old": "avatar-8.webp",
+    "current": "avatar-8.png",
+    "localAndCloudMatch": true
+  },
+  {
+    "avatar": 8,
+    "old": "avatar-9.webp",
+    "current": "avatar-9.png",
+    "localAndCloudMatch": true
+  }
+]

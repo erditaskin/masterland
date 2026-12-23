@@ -1,0 +1,27 @@
+// Pixel bounds include the original soft shadows. Coordinates are in the 1206 × 2622 design.
+export const cuts = {
+  land: [require("../../assets/art/karbasan/land.png"), 0, 0, 1206, 2622],
+  hud: [require("../../assets/art/karbasan/hud.png"), 20, 169, 1176, 154],
+  board: [require("../../assets/art/karbasan/board.png"), -67, -53, 1190, 1383],
+  ready: [require("../../assets/art/karbasan/ready.png"), -111, -102, 222, 204],
+  ticket: [require("../../assets/art/karbasan/ticket.png"), 1, 0, 781, 240],
+  deliver: [require("../../assets/art/karbasan/deliver.png"), 458, 117, 246, 95],
+  check: [require("../../assets/art/karbasan/check.png"), -31, -32, 63, 64],
+  dotOn: [require("../../assets/art/karbasan/dotOn.png"), -17, -17, 34, 34],
+  dotOff: [require("../../assets/art/karbasan/dotOff.png"), -17, -17, 34, 34],
+  actor1: [require("../../assets/art/karbasan/actor1.png"), 28, 2054, 229, 263],
+  actor2: [require("../../assets/art/karbasan/actor2.png"), 249, 2027, 245, 256],
+  base3: [require("../../assets/art/karbasan/base3.png"), 449, 2004, 308, 329],
+  actor3: [require("../../assets/art/karbasan/actor3.png"), 464, 1983, 279, 285],
+  energy3: [require("../../assets/art/karbasan/energy3.png"), 568, 2244, 40, 48],
+  actor4: [require("../../assets/art/karbasan/actor4.png"), 721, 2036, 228, 246],
+  actor5: [require("../../assets/art/karbasan/actor5.png"), 940, 2094, 245, 219],
+  track: [require("../../assets/art/karbasan/track.png"), 219, 2415, 731, 66],
+  lit: [require("../../assets/art/karbasan/lit.png"), 242, 2438, 355, 20],
+  gemOn: [require("../../assets/art/karbasan/gemOn.png"), -28, -28, 56, 56],
+  gemOff: [require("../../assets/art/karbasan/gemOff.png"), -28, -28, 56, 56],
+  crest: [require("../../assets/art/karbasan/crest.png"), 173, 2374, 129, 145],
+  map: [require("../../assets/art/karbasan/map.png"), 18, 2359, 191, 178],
+  bag: [require("../../assets/art/karbasan/bag.png"), 972, 2343, 216, 194],
+} as const;
+export type Cut = (typeof cuts)[keyof typeof cuts];

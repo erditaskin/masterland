@@ -1,5 +1,17 @@
 # Masterland şehir ekranı standardı
 
+## 23 Aralık 2026 — Karbasan standardı
+
+Oynanabilir on şehir aynı görev şeridini, tahta ölçülerini, dokunma alanlarını, düz beşli üretici sırasını ve ustalık satırını kullanır. Çizim ve dokunma koordinatlarını `fitReferenceBoard` ve `producerSlot` belirler. Şehir kimliğine göre ikinci bir yerleşim hesabı yapılmaz. Sahne, üretici, ürün, başlık ve kışa özgü efektler şehre aittir.
+
+iPhone 16 Pro'da 402 × 874 pt alanda, üstte 62 pt ve altta 34 pt güvenli boşlukla, ilk hücre (17, 233⅓) pt noktasında başlar. Altı sütun ve sekiz satırın her biri 184 × 170 fiziksel pikseldir. Üretici sırası son hücrenin 10 pt altındadır. Dış çerçeve ve rafın görünen kenarı görev kartlarına hizalanır. Farklı ekranlarda güvenli alan ve fiziksel piksel yuvarlaması korunur. Kalıcı kayıt kapasitesi değişmez.
+
+Seçim yeşil köşelerle, birleştirilebilir ürünler altın çerçeveyle, teslime hazır ürünler açık yeşil zemin ve sağ altta küçük, halkasız tikle gösterilir. Kullanıcı hareketi azalttığında vurgular sabit kalır. Teslim sonrasında kartlar aynı süreyle yer değiştirir. Yeni şehir doğrulamasında `tests/layout.test.ts` ve `testSharedPlayfield` kapsamı genişletilir.
+
+[Ölçümler ve on şehrin görselleri](verification/city-standard-perf/README.md)
+
+## Önceki uygulama kararları
+
 18 Kasım 2026 tarihinde onaylanan Yeşildere, diğer şehirler için uygulama referansıdır. Ortak standart katman yapısını, okunabilirliği ve etkileşim yerleşimini belirler. Şehrin sahnesi, malzemesi ve üretici görselleri kendi referansından ve [şehir görsel dilinden](sehir-gorsel-dili.md) gelir.
 
 ## Varlıklar ve canlı içerik

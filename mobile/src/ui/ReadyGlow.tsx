@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -53,23 +54,19 @@ export function ReadyGlow({
     opacity: 0.25 + pulse.get() * 0.5,
   }));
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        {
-          position: "absolute",
-          inset,
-          borderRadius: radius,
-          borderWidth: 2,
-          borderColor: "#bfff8e",
-          shadowColor: "#9bdd65",
-          shadowOpacity: 0.28,
-          shadowRadius: 3,
-          shadowOffset: { width: 0, height: 0 },
-        },
-        style,
-      ]}
-    />
+    // Animate only the wrapper. A bordered Reanimated view rasterizes its outline on every iOS update.
+    <Animated.View pointerEvents="none" style={[{ position: "absolute", inset }, style]}>
+      <View style={{
+        ...StyleSheet.absoluteFill,
+        borderRadius: radius,
+        borderWidth: 2,
+        borderColor: "#bfff8e",
+        shadowColor: "#9bdd65",
+        shadowOpacity: 0.28,
+        shadowRadius: 3,
+        shadowOffset: { width: 0, height: 0 },
+      }} />
+    </Animated.View>
   );
 }
 

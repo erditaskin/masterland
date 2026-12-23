@@ -1,0 +1,204 @@
+{
+  "baseline": [
+    {
+      "view": "reveal-workbench-input-2",
+      "sampledAt": 1798025087367,
+      "count": 35,
+      "duration": 581.6589166820049,
+      "fps": 60.17272149742463,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    {
+      "view": "reveal-workbench-input-4",
+      "sampledAt": 1798025090744,
+      "count": 131,
+      "duration": 2194.5158749967813,
+      "fps": 59.694259445806985,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 1,
+      "framesOver33ms": 0,
+      "longest": 27.84920832514763
+    },
+    {
+      "view": "reveal-workbench-input-6",
+      "sampledAt": 1798025093529,
+      "count": 84,
+      "duration": 1404.2531666606665,
+      "fps": 59.81827350957888,
+      "p95ms": 16.66666668653488,
+      "p99ms": 20.919833332300186,
+      "framesOver20ms": 1,
+      "framesOver33ms": 0,
+      "longest": 20.919833332300186
+    }
+  ],
+  "first": [
+    {
+      "view": "reveal-workbench-input-2",
+      "sampledAt": 1798025282703,
+      "count": 33,
+      "duration": 566.6666666716337,
+      "fps": 58.235294117136604,
+      "p95ms": 16.66666668653488,
+      "p99ms": 36.438333347439766,
+      "framesOver20ms": 1,
+      "framesOver33ms": 1,
+      "longest": 36.438333347439766
+    },
+    {
+      "view": "reveal-workbench-input-4",
+      "sampledAt": 1798025286246,
+      "count": 131,
+      "duration": 2189.8899583369493,
+      "fps": 59.82035741169583,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 1,
+      "framesOver33ms": 0,
+      "longest": 23.223291665315628
+    },
+    {
+      "view": "reveal-workbench-input-6",
+      "sampledAt": 1798025289111,
+      "count": 84,
+      "duration": 1412.9261666685343,
+      "fps": 59.451089506013794,
+      "p95ms": 16.66666668653488,
+      "p99ms": 36.92308333516121,
+      "framesOver20ms": 1,
+      "framesOver33ms": 1,
+      "longest": 36.92308333516121
+    },
+    {
+      "view": "reveal-workbench",
+      "sampledAt": 1798025274069,
+      "count": 110,
+      "duration": 1850.0000000149012,
+      "fps": 59.45945945898053,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 1,
+      "framesOver33ms": 1,
+      "longest": 33.33333334326744
+    }
+  ],
+  "long": [
+    {
+      "view": "reveal-workbench-input-2",
+      "sampledAt": 1798025442666,
+      "count": 34,
+      "duration": 573.2107499837875,
+      "fps": 59.31500761449718,
+      "p95ms": 16.66666668653488,
+      "p99ms": 23.210749998688698,
+      "framesOver20ms": 1,
+      "framesOver33ms": 0,
+      "longest": 23.210749998688698
+    },
+    {
+      "view": "reveal-workbench-input-4",
+      "sampledAt": 1798025450082,
+      "count": 250,
+      "duration": 4171.223208338022,
+      "fps": 59.93445747527132,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 1,
+      "framesOver33ms": 0,
+      "longest": 21.223208352923393
+    },
+    {
+      "view": "reveal-workbench-input-6",
+      "sampledAt": 1798025456031,
+      "count": 283,
+      "duration": 4713.782291665673,
+      "fps": 60.03671414786499,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    }
+  ],
+  "final": [
+    {
+      "view": "reveal-workbench-input-2",
+      "sampledAt": 1798025560416,
+      "count": 34,
+      "duration": 569.798874989152,
+      "fps": 59.67017748262017,
+      "p95ms": 16.66666668653488,
+      "p99ms": 19.798875004053116,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 19.798875004053116
+    },
+    {
+      "view": "reveal-workbench-input-4",
+      "sampledAt": 1798025563847,
+      "count": 131,
+      "duration": 2188.8135000020266,
+      "fps": 59.84977705952504,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 1,
+      "framesOver33ms": 0,
+      "longest": 22.146833345294
+    },
+    {
+      "view": "reveal-workbench-input-6",
+      "sampledAt": 1798025566697,
+      "count": 84,
+      "duration": 1400.0000000149012,
+      "fps": 59.99999999936138,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    {
+      "view": "reveal-workbench",
+      "sampledAt": 1798025551771,
+      "count": 109,
+      "duration": 1850.0000000149012,
+      "fps": 58.91891891844435,
+      "p95ms": 16.66666668653488,
+      "p99ms": 21.907625004649162,
+      "framesOver20ms": 2,
+      "framesOver33ms": 1,
+      "longest": 44.7590416520834
+    }
+  ],
+  "repeat": [
+    {
+      "view": "reveal-workbench",
+      "sampledAt": 1798025639070,
+      "count": 112,
+      "duration": 1866.6666666716337,
+      "fps": 59.99999999984035,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    {
+      "view": "reveal-workbench",
+      "sampledAt": 1798025659502,
+      "count": 111,
+      "duration": 1850,
+      "fps": 60,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    }
+  ]
+}

@@ -726,3 +726,145 @@ Canlı AppConfig’te `masterland-1-0-11-release` fermanı yalnız 1.0.11 için 
 18 Aralık 2026 — İmzalı iPhone 16 Pro (iOS 18.6) Release adayında Google test envanteriyle +25 enerji uçtan uca doğrulandı. Enerji 95'ten 120'ye, kalan günlük reklam hakkı 4/4'ten 3/4'e geçti. Boost hakkı 2/2 kaldı. Buton yeniden etkinleşti. Uygulama sonlandırılıp yeniden açıldığında 120 enerji ve 3/4 reklam hakkı korundu. Canlı SSV isteği HTTP 200 aldı ve ledger'da tek +25 ödülün teslimi onaylandı. [Simülatör kanıtı](verification/2026-12-18-reward-fix/verified-energy-25.png).
 
 1.0.12 (37) imzalı üretim arşivi App Store Connect'e yüklendi, işlendi ve Apple App Review'a gönderildi. Durum `Waiting for Review`. Kullanıcının son kararıyla onay sonrası otomatik yayın ve tüm kullanıcılara doğrudan dağıtım seçildi. 1.0.11 mağaza açıklamaları ve görselleri korundu. Xcode, React, ReactNativeDependencies ve Hermes için dSYM yükleme uyarısı verdi; Apple yüklemeyi ve inceleme gönderimini kabul etti.
+
+### 22 Aralık 2026 — 06 oyun ekranı ve etkileşimler
+
+Onaylanan 06 yerleşimi on şehrin ortak oyun ekranına taşındı. Üç referans şehir için 132 ürün çizimi ve üç manzara, tüm şehirler için 50 üretici görseli eklendi. Diğer yedi şehrin mevcut ürün ve manzara çizimleri korundu. Üretim sırası, sipariş kartları, alt menü, cüzdan, ustalık çubuğu ve öğretici odak alanları aynı yerleşimi kullanıyor. Alt menünün ikinci yuvasından mevcut Siparişler sayfası açılıyor. Sayfalarda ortak başlık, çerçeve ve açılış hareketi güncellendi. Özel sezon çizimleri korundu.
+
+Üreticiye dokununca kutu esniyor. Kullanılabilen üreticiler ortak saatle hafifçe süzülüyor. Ürün, işlem sonucundaki gerçek hücreye yay çizerek iniyor. Birleşmede yeni ürün kısa bir vurgu alıyor. Teslimde işlem öncesi ve sonrasındaki tahta karşılaştırılarak tüketilen ürünler ilgili kartın ürün yuvasına taşınıyor. Ödül animasyonu ayrı çalışıyor ve ödeme yapmıyor. Hareketi azaltma tercihinde uçuşlar ve sürekli süzülme kapatılıyor. Oyun motoru, ekonomi, kayıt biçimi ve dağıtım ayarları değişmedi.
+
+[Release simülatör kontrolü ve kare süreleri](verification/2026-12-22-board06/README.md) ile [oyun kaydı](verification/2026-12-22-board06/oyun-akisi.mp4) yerel inceleme içindir. Mağaza sürümü gönderilmedi.
+
+### 22 Aralık 2026 — 06 renk ve dokunma düzeltmeleri
+
+On şehir kendi manzarasını kullanıyor. Demirocak'a bakır ve lacivert ağırlıklı arka plan ve 25 ürün görseli eklendi. Tahta dokuları, üretici kaideleri, başlıklar, ilerleme rozetleri ve menü çizimleri yenilendi. Üretim sırası tahtayla şehir ustalığı arasındaki konumunu koruyor. Üç referans şehirdeki konumlar iPhone 16 Pro Release simülatöründe ölçüldü.
+
+Sürükleme sırasında ikinci bir ürün oluşturulması kaldırıldı. Tahta dokunma konumlarını mevcut ürünün animasyonuna aktarıyor. İpucu ve sezon rehberi, ekranın tamamını tekrar çizmeden dokunmayı izliyor. Yeni test, ürünü tahtanın karşı ucuna taşıyıp geri sürükleyerek birleştiriyor. Ayrıca ilk dokunuşu, üreticiye çift dokunmayı ve güç menüsünü kontrol ediyor.
+
+TypeScript, 301 otomatik test ve 7 Release arayüz testi geçti. On şehir görüntülendi. Proje genelindeki lint kontrolünde önceden bulunan 18 hata ve 10 uyarı devam ediyor. [Ekran görüntüleri ve kare süreleri](verification/2026-12-22-board06/ince-ayar/README.md) ile [oyun kaydı](verification/2026-12-22-board06/ince-ayar/oyun-akisi.mp4) yerel inceleme içindir. Oyun kuralları ve kalıcı kayıt biçimi değiştirilmedi.
+
+### 22 Aralık 2026 — Karbasan Usta Tezgâhı
+
+Karbasan'ın ana oyun ekranında kilitlenen iPhone 16 Pro çizimine geçildi. 46 ürün, beş atölye, bilet, harita, şehir ilerlemesi ve çanta ayrı katmanlar halinde çalışıyor. Sipariş değişince yalnız seçilen biletin gerekli ürünleri vurgulanıyor. Teslimde tüketilen ürünler biletteki yuvalarına uçuyor. Üretici hareketleri, sürükleme, birleşme, mühür, tren ve ödül efektleri mevcut oyun eylemlerine bağlandı. Diğer şehirlerin görselleri, ekonomisi ve kayıt biçimi korundu.
+
+[Yerleşim ve hareket planı](../design/karbasan-v01/Plan.md) ile [doğrulama kayıtları](verification/karbasan-v01/README.md) ayrı tutuluyor. TypeScript ve 305 otomatik test geçti. Fiziksel cihazda 60 FPS kabulü açık.
+
+Disk alanı için eski Masterland deneme sürümleri, kullanılmayan derlemeler, alternatif görseller, yerel videolar ve eski ekran görüntüleri temizlendi. Önceki kayıtlardaki bu yerel medya bağlantıları artık çalışmayabilir. Ana daldaki takipli dosyalar ve mevcut oyuncu kaydı korundu.
+
+iPhone 16 Pro iOS 18.6 Release simülatöründe Türkçe sabit ekran %99,6498 uyum verdi. RGB kanal başına 8/255 toleransla beş bölümün her biri %99 eşiğini geçti. Dokuz ayrı arayüz senaryosu geçti. Üç turda toplam 60 üretim ve 30 birleşme ortalama 59,96 FPS verdi. Sürükleme 59,21 FPS, teslim 58,38 FPS, XCTest sorgulu karma test 50,18 FPS verdi. [Kare süreleri ve yöntem](verification/karbasan-v01/README.md) içinde tüm turlar bulunuyor. Yerel deneme gerçek oyuncu kaydına yazmıyor.
+
+### 22 Aralık 2026 — Atlas, panayır ve oyuncu sayfaları
+
+Usta Tezgâhı'nın sipariş bileti, cüzdanı, beş üreticili rafı ve 48 hücreli yerleşimi on şehirde ortaklaştı. Şehirlerin kendi manzaraları, ürünleri ve üreticileri kullanılıyor. Kar ve tren Karbasan'a özgü kaldı. Şehir kartları, atlas, yakınlaştırma, şehir ayrıntısı, başarılar, siparişler, koleksiyon, ürün, panayır, bilet cüzdanı, sandıklar, sıralama, profil ve hesap aynı görsel dili kullanıyor.
+
+Şehir listesi açılırken tam harita yüklemesi ve ikinci ölçüm turu kaldırıldı. Atlas görünür parçaları, sıralama ekrana yakın satırları yüklüyor. Sayfa açılınca kar duruyor. Sandık animasyonunda tek zaman çizelgesi, atlama ve azaltılmış hareket desteği var. Yerel önizlemede profil düzenleyicisine hesaptan da erişiliyor. Gerçek hesaplarda mevcut sunucu yetkileri korunuyor.
+
+[Arayüz testleri, ekranlar ve kare süreleri](verification/karbasan-pages/README.md) yerel Release paketinden alındı. TypeScript ve 305 otomatik test geçti.
+
+### 22 Aralık 2026 — Sayfa geçişi ve seri işlem ölçümleri
+
+Menüler açıkken tahta bellekte kalıyor. Oyun alanının dokunma hedefleri, sipariş kartları ve üretici görselleri değişmediklerinde yeniden çizilmiyor. iOS'ta konum ve saydamlık değişiklikleri doğrudan görünüme uygulanıyor. Sayfa çerçevesi, liste ve alt kontrollerin yükü ayrı karelere dağıtıldı.
+
+[Ölçümlerde](verification/karbasan-fps/README.md) dört sayfadan tahtaya dönüş ortalaması 57,17 FPS'den 60 FPS'ye çıktı. Üç kısa işlem serisi 60 FPS kaldı. Sayfa açılışları ve kesintisiz karma girişte hedefin altında kalan ölçümler var. 306 test ve 14 iOS arayüz senaryosu geçti. Sabit Karbasan PNG dosyası değişmedi.
+
+### 23 Aralık 2026 — Yatay görevler, düz üreticiler ve çanta bildirimleri
+
+Oyun alanı on şehirde ekran genişliğini beş üreticiye eşit paylaştırıyor. Görev kartları ürün çeşitlerine göre genişliyor. Kartın ürün bölgeleri kaydırma ve teslim animasyonuyla aynı konum hesabını kullanıyor. Karbasan'ın beş üretim zincirindeki 46 ürün üç boyutlu görünecek şekilde yeniden çizildi. Ürün ve oyun kuralları değişmedi.
+
+Çantada şehir ve oyuncuya göre ayrı görüldü bilgisi, bölüm rozetleri ve iki kısa hatırlatma hareketi var. Duyuru, öğretici, bildirim, ödül ve karar pencereleri lacivert yüzey kullanıyor. Panayır kutusunun dış ve iç kapağı ayrı hareket ediyor. Kayıt işlemi ve ödül mantığı aynı kaldı.
+
+[Simülatör görüntüleri ve test sonuçları](verification/karbasan-rail/README.md) iPhone 16 Pro iOS 18.6 yerel Release test sürümüne ait. TypeScript ve 309 otomatik test geçti. Son sekiz arayüz kontrolünde hata görülmedi.
+
+### 23 Aralık 2026 — Çantanın üçlü sıçraması ve Panayır vitrinindeki hareket
+
+Yeni içerik olduğunda çanta her hatırlatmada azalan yükseklikle üç kez zıplıyor. İlk sıçramada altın görünüyor. Bildirim sayacı ve dokunma alanı sabit kalıyor. Menü açıldığında hareket kesiliyor.
+
+Panayır'ın beş kutusu tek bir yerel animasyon döngüsünü paylaşıyor. Kutular 3,4 saniyede farklı zamanlarda yükselip alçalıyor. Hareket aralığı 4 ekran noktası. Fiyatlar ve dokunma alanları sabit. Kutu açılırken, bilgi veya cüzdan görünürken ve uygulama arka plandayken döngü duruyor. Hareket azaltma ayarı her iki animasyonu da kapatıyor.
+
+Yerel Karbasan önizlemesi `reveal-workbench` 300 biletle başlıyor. Hazır görevin ilk teslimiyle bakiye 301 oluyor. Aynı teslimin tekrarında bakiye değişmiyor. Bu geçici kayıt normal oyuncu bakiyesine yazılmıyor.
+
+iPhone 16 Pro iOS 18.6 Release simülatöründe [çanta](verification/karbasan-bounce/Canta.mp4) ve [kutu hareketi](verification/karbasan-bounce/Panayir.mp4) ayrı ayrı 60,00 FPS ölçüldü. Ekran kaydı kapalıyken Reanimated ile [ölçülen 315 kare aralığında](verification/karbasan-bounce/frames.json) 20 ms aşılmadı. Çanta ölçümü 1,70 saniye, kutu ölçümü 3,55 saniye sürdü. Bunlar simülatördeki arayüz iş parçacığı ölçümleridir. Videolar ayrı turda kaydedildi. TypeScript, değişen dosyalarda ESLint, 309 otomatik test ve dört simülatör kontrolü geçti.
+
+### 23 Aralık 2026 — Panayır kutularının 3B açılışı ve ödül uçuşları
+
+Altı kutu için 180 kare üretildi. Kapak gerçek bir 3B menteşede dönüyor. Telefon, yalnızca seçilen kutunun kare dizisini oynatıyor. Enerji ve elmas simgeleri kutudan ayrı yollarda çıkıyor. Üstteki ilgili sayaç her varışta değerini değiştirip kısa bir sıçrama yapıyor. Ana ve ek ödülün sunumu ayrıldı. Ödeme ve kayıt mantığı korundu.
+
+TypeScript ve 311 otomatik test geçti. iPhone 16 Pro Release simülatöründe kayıt kapalıyken üç açılış 59,99–60,00 FPS ölçüldü. [Video, ölçümler ve model kaynağı](verification/karbasan-fair/README.md) birlikte kaydedildi. Tahta rehberinin mevcut iki ESLint bulgusu açık konular listesinde duruyor.
+
+### 23 Aralık 2026 — Panayır sandıklarında havai fişekler
+
+Sandığın ve uçan ödüllerin üzerindeki yıldız parlaması kaldırıldı. Sandıktan yükselen iki fişek solda ve sağda patlıyor. İki küçük altın patlamanın ardından kıvılcımlar süzülüyor. Altı sandığın mevcut kapak hareketi, sayaç uçuşları ve ödeme akışı korundu. Sürpriz kutunun ilk karesindeki duraklama için hareket, görsel yüklendikten sonraki çizimde başlatıldı.
+
+TypeScript, ilgili dosyalardaki ESLint kontrolleri, 312 otomatik test ve Release simülatörü etkileşim testleri geçti. İlk kayıtlı denemelerden birinde 223,67 ms'lik bir duraklama görüldü. Son üç turdaki dokuz açılışta 20 ms'yi aşan aralık olmadı. [Video, üretim betiği ve ölçümler](verification/karbasan-fireworks/README.md) kaydedildi.
+
+### 23 Aralık 2026 — Ödül kartları ve ortak sayfa zeminleri
+
+Panayır'daki altı kutunun enerji ve elmas kartları yeniden düzenlendi. Simge, miktar ve etiket aynı kartta gruplanıyor. Kaide ile kartlar arasına boşluk eklendi. Sayfa içleri, kartlar, form alanları, ikincil düğmeler, biletler, sıralama, hesap, yükleme, mağaza ve uyarı yüzeyleri ortak lacivert palete geçti. Oyuncu profilinde altta kesilen düğme düzeltildi. Eski parşömen görseli uygulama paketinden çıkarıldı.
+
+TypeScript ve 312 otomatik test geçti. Yerel iPhone 16 Pro Release sürümünde on şehrin sayfaları, İngilizce menü geçişleri, kutu açılışları, atlama ve ödül bakiyeleri doğrulandı. Tahta rehberinin önceki iki ESLint bulgusu korundu. [Karşılaştırmalar ve doğrulama notları](verification/karbasan-surfaces/README.md) kaydedildi.
+
+### 23 Aralık 2026 — Tahtada seçim, birleştirme ve teslim
+
+Seçim altın köşelerle, birleşebilen eşler mor çerçevelerle, teslim edilebilen ürünler yeşil çerçeve ve görev kartındaki tikle gösteriliyor. Teslime ayrılmayan kopyalar tik almıyor. Seçim ve eşler tek kısa animasyonu paylaşıyor. Parmak hedefe gelince çerçeve kalınlaşıyor. Hareketi Azalt seçeneği açıkken işaretler sabit kalıyor.
+
+TypeScript ve 313 otomatik test geçti. Yerel Release sürümünde on şehir doğrulandı. iPhone 16 Pro simülatöründe seçim, taşıma ve birleşme ortalaması 59,93 FPS, üç teslim ortalaması 59,64 FPS oldu. İlk teslimde 44,76 ms süren bir kare görüldü. İki tekrarda 20 ms üzerinde kare yoktu. [Görseller, video ve ölçümler](verification/karbasan-board-cues/README.md)
+
+### 23 Aralık 2026 — Karbasan hizalaması, tik ve fiziksel iPhone teslim ölçümü
+
+Yalnız Karbasan’da görevlerin, çerçevenin ve beş üreticinin görünür dış kenarları hizalandı. iPhone 16 Pro’da hücre ölçüsü 176 × 158 pikselden 184 × 170 piksele çıktı. Mağaza sürümündeki yeşil köşeler ve açık altın eşleşme rengi kullanıldı. Ürünle birlikte büyüyen halkasız tik ilk denemeye göre %15 küçültüldü. Görev kartları teslim sırasında yumuşak geçişle yer değiştiriyor. Ortak animasyonda uçuşu tamamlanan simgeler için hareket hesaplaması duruyor.
+
+iPhone 13 Pro’daki ayrı performans uygulaması 1.0.12 (40) sürümüne güncellendi. Üç teslim ortalaması değişiklik öncesi 119,45 FPS, son sürümde 119,81 FPS oldu. Telefonda en uzun teslim aralığı 16,67 ms. Simülatörde bir turda 36,56 ms’lik tek gecikme görüldü. Telefonda Şehirler ve Profil sayfalarını açarken kısa gecikmeler ölçüldü. TypeScript, 313 otomatik test ve on şehir yerleşim kontrolü geçti. [Karşılaştırma, video ve ham ölçümler](verification/karbasan-device-fps/README.md)
+
+### 23 Aralık 2026 — Şehir geçişi, ısınma, tarif ve ödül denemesi
+
+Güncel sipariş modelinde, hemen önceki şehrin 10/10 olması durumunda genel seviye şartını kaldıran ve geçiş bedelini düşüren yerel aday hazırlandı. Önceki şehir kaydına bakıldığı için başka bir tahtaya geçmek bu seçeneği değiştirmiyor. Oyuncunun mevcut XP'si, açılmış şehirleri ve cüzdanı geriye dönük değiştirilmedi. Deneme tutarları açık konularda izleniyor.
+
+Kısa siparişlerin ilk üç kartta bulunabilmesi, ısınmanın yeniden değerlendirilmesi ve açılış ödülleri tüketilmiş kayıtlarda üretici görevine geçilmesi ele alındı. İlan dokunuşları, tarifte ürün seçimi, teslim mührü, başarı kartı ve Panayır ödül uçuşları güncellendi. TypeScript, değişen dosyalarda ESLint ve 320 test geçti. [Ölçümler ve kayıt](verification/progression-orders-fair/README.md) yerel iPhone 16 Pro simülatörüne aittir.
+
+### 23 Aralık 2026 — Seri teslim, enerji süresi ve üretim kutularının titreşimi
+
+Yeni teslim önceki siparişin uçuşunu kesmiyor. Teslimin bitişi yalnız o işlemle eşleşen animasyonu ve bekleme durumunu temizliyor. Enerjinin bir sonraki dolum süresi ve hızlandırma göstergesi enerji sayacının altına taşındı. Hesap ekranına bağımsız ses ve titreşim ayarları eklendi. Titreşim seçimi olmayan eski kayıtlar açılabiliyor.
+
+iPhone 13 Pro'daki ayrı uygulama 1.0.12 (45) sürümüne güncellendi. [Telefon ölçümünde](verification/progression-iphone/README.md) tek ve seri teslim 119,99 FPS verdi. Dört animasyon da tamamlandı. Üretim ve birleştirme turunda sekiz hafif vuruş çağrısı hatasız döndü. Erdi, hem telefonda ana ekran simgesine basılı tuttuğunda hem de oyunda titreşim hissetmediğini bildirdi. Fiziksel titreşim henüz doğrulanamadı. TypeScript, 322 otomatik test ve beş Release arayüz testi geçti.
+
+### 23 Aralık 2026 — Hafif seçim titreşimi
+
+Erdi iPhone genel ayarını düzelttiğini bildirdi. İsteği üzerine üreticide ve titreşim ayarını açarken hafif darbe yerine tek seçim geri bildirimi kullanıldı. iPhone 13 Pro’daki ayrı test uygulamasında 1.0.12 (46) kurulumu doğrulandı. Kurulum sonrası ekran kilitli olduğundan yeni şiddet fiziksel telefonda tekrar ölçülmedi. Derleme 45 ile alınan FPS değerleri kendi sürüm numarasıyla tutuluyor.
+
+### 23 Aralık 2026 — Ortak tahta, sıfır bakiye ve çerçeve çizimi
+
+On şehirde Karbasan yerleşimi, seçim ve birleştirme işaretleri, hazır ürün tiki ve teslim sonrası kart kayması ortaklaştırıldı. Şehirlerin sahneleri, üreticileri, ürünleri ve yerel efektleri korunuyor. Isınma geri geldiğinde 10/10 şehirlerin kısa ana siparişinin ilk üçten kaybolabildiği durum düzeltildi. XP bonusunun iki durumunda da dokuz normal geçiş ve sıfır altınla yol parası biriktirme senaryoları geçti.
+
+Çanta hesapları, üretim hücresi seçimi ve animasyonlarda iOS çerçeve çizimi iyileştirildi. [Görseller, veriler ve ölçüm sınırları](verification/city-standard-perf/README.md) yerel Release denemesine aittir. Apple'a gönderim yapılmadı.
+
+### 23 Aralık 2026 — Şehirler ve Profil açılışlarının telefon ölçümü
+
+iPhone 13 Pro'daki ayrı uygulamada 48 numaralı derlemenin ilk açılış ve tahta performansı kaydedildi. Kullanılan 450 ms pencerelerin kare aralıkları artık yerel tur kaydına dahil. Şehir listesindeki tutarların biçimlendirmesi, ilk kart sayısı ve Apple düğmesinin ilk yerleşimi düzenlendi. 58 numaralı sürüm telefona kuruldu. Dört simülatör senaryosu ve 323 birim testi geçti. [Kare kayıtları ve koşullar](verification/device-energy-pages/README.md).
+
+### 23 Aralık 2026 — Telefon için şehir turu
+
+iPhone 13 Pro üzerindeki ayrı Masterland test uygulamasına 1.0.12 (61) kuruldu. Kurulumu Xcode doğruladı. Ekran kilitliyken ilk açılış doğrulanamadı. Şehir turu yalnızca yerel test modunda, hesap bağlantısı kapalıyken `EXPO_PUBLIC_CITY_TOUR_QA=true` ile etkinleşir. İlk açılışta ayrı bir kayıt oluşturur. On şehir başlangıç görevleriyle açıktır. Panayır bakiyesi bir kez 200 bilet olarak tanımlanır. Normal kayıt ve yayın ekonomisi korunur.
+
+324 test geçti. Kayıt testi her şehirde üretimi, beş kutuyu ve yeniden açılışta kayıtların ayrılığını doğruladı. Telefona kurulan JavaScript paketiyle iPhone 16 Pro Release simülatöründe [şehir değiştirildi](verification/city-tour-iphone/cities.png). [200 biletle](verification/city-tour-iphone/fair-200.png) Kurdele Kutusu açıldı. Yeniden başlatınca [196 bilet](verification/city-tour-iphone/fair-196.png) kaldı. Telefondaki bakiyeden harcama yapılmadı.
+
+### 23 Aralık 2026 — Üretici kutularında seviye bilgisi
+
+Kilitli üreticilerin ortak durum metni ve erişilebilirlik etiketi [Türkçede “Seviye 2”](verification/producer-level-62/tr-city6.png), [İngilizcede “Level 2”](verification/producer-level-62/en-city4.png) biçiminde güncellendi. Fiyat, enerji, bekleme süresi ve açılma koşulları korundu. iPhone 13 Pro'daki şehir turu uygulaması 1.0.12 (62) sürümüne güncellendi. Aynı paketin iPhone 16 Pro Release simülatöründe on şehirdeki kırk kilitli üreticinin iki dildeki etiketleri doğrulandı. 324 test, TypeScript ve ilgili dosyanın ESLint kontrolü geçti.
+
+### 23 Aralık 2026 — Yayın öncesi kod, kayıt ve paket denetimi
+
+[İnceleme raporu ve ölçümler](verification/release-audit-20261223/README.md) iOS Metro çıktısında 652 dosyadan 502 dosyaya düşüşü gösteriyor. Mobil dizinden 450 kullanılmayan asset kaldırıldı. On şehrin 395 ürün ve 50 üretici eşlemesi aynı kaldı. Eski tahta görünümü, ulaşılmayan görsel dalları ve kullanılmayan kayıt çözücüsü temizlendi.
+
+Dolu 54 hücreli bir kaydın son altı ürünü normal açılışta kaybolabiliyordu. Kayıt biçimi korunarak eski tahta ürünlerinin birleşme veya teslim sonrası açılan hücrelere dönmesi sağlandı. Eski depo içerikleri aktif oyuna taşınmıyor. Şehir dışındayken süresi dolan üreticiler geri dönüşte hazır oluyor. Üretim ve test kredileri birlikte seçilirse Expo yapılandırması işlemi durduruyor.
+
+328 Node testi, 6 görsel kaynak testi ve 92 yerel kayıt şeması kontrolü geçti. Simülatörün son iki turunda seri teslim ve üretim 60 FPS, Şehirler ve Hesap açılışı 54,44 FPS ölçüldü. İmzalı arşiv ve Apple gönderimi yapılmadı.
+
+### 23 Aralık 2026 — Avatarlar ve 1.0.12 (37) güncelleme provası
+
+Dokuz avatarın çizimleri yenilendi. Yerel ve uzak profil kimlikleri aynı kaldı. Avatarlar dışında 493 paket dosyası temizlik öncesiyle bayt düzeyinde eşleşti. Kayıp yerel dosyayla bulut kaydının üzerine boş tahta yazma riski giderildi. Bekleyen son gönderim geri alınabiliyor. Bozuk metinler yeni oyun olarak işlenmiyor.
+
+[Geçiş raporu](verification/upgrade-20261223/README.md) 10 şehir, 395 ürün, 30 yerel şema geçişi, kesintili eşitleme ve iOS simülatöründe eski sürümün üzerine kurulum sonuçlarını içeriyor. 336 Node testi geçti. Canlı hesap veya App Store sürümünde işlem yapılmadı.
+
+### 23 Aralık 2026 — iPhone 13 Pro üzerinde şehir turu güncellemesi
+
+Yerel şehir turu uygulaması kaldırılmadan 1.0.12 (62) sürümünden 1.0.12 (63) sürümüne güncellendi. Yeni Hermes paketi ve 502 dosya aynı geliştirme kimliğiyle imzalandı. Dokuz avatarın paket içindeki dosyaları kaynaklarıyla eşleşti. Xcode kurulu sürümü ve yeni paketten çalışan işlemi doğruladı. Test kaydı sıfırlanmadı. Apple incelemesine gönderim yapılmadı.

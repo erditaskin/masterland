@@ -1,16 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+// Stored profile IDs are zero-based and shared with the ranking API. Never reorder these slots.
 export const avatars = [
-  require("../../assets/art/ranking/avatar-1.webp"),
-  require("../../assets/art/ranking/avatar-2.webp"),
-  require("../../assets/art/ranking/avatar-3.webp"),
-  require("../../assets/art/ranking/avatar-4.webp"),
-  require("../../assets/art/ranking/avatar-5.webp"),
-  require("../../assets/art/ranking/avatar-6.webp"),
-  require("../../assets/art/ranking/avatar-7.webp"),
-  require("../../assets/art/ranking/avatar-8.webp"),
-  require("../../assets/art/ranking/avatar-9.webp"),
-];
+  require("../../assets/art/ranking/avatar-1.png"),
+  require("../../assets/art/ranking/avatar-2.png"),
+  require("../../assets/art/ranking/avatar-3.png"),
+  require("../../assets/art/ranking/avatar-4.png"),
+  require("../../assets/art/ranking/avatar-5.png"),
+  require("../../assets/art/ranking/avatar-6.png"),
+  require("../../assets/art/ranking/avatar-7.png"),
+  require("../../assets/art/ranking/avatar-8.png"),
+  require("../../assets/art/ranking/avatar-9.png"),
+] as const;
 
 export type Profile = { name: string; avatar: number };
 const storageKey = "@masterland/ranking/profile-preview";

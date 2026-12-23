@@ -22,7 +22,9 @@ const layers = [0, 1, 2].map((depth) => ({
 export const FrostpineSnowfall = memo(function FrostpineSnowfall({
   width,
   height,
+  paused,
 }: {
+  paused: boolean;
   width: number;
   height: number;
 }) {
@@ -32,23 +34,23 @@ export const FrostpineSnowfall = memo(function FrostpineSnowfall({
     const subscription = AppState.addEventListener("change", (state) =>
       setForeground(state === "active"),
     );
-    setForeground(AppState.currentState === "active");
     return () => subscription.remove();
   }, []);
 
-  if (!foreground) return null;
+  const running = foreground && !paused;
   return (
     <View pointerEvents="none" accessible={false} accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[StyleSheet.absoluteFill, styles.viewport]}>
+      style={[StyleSheet.absoluteFill, styles.viewport, !running && styles.hidden]}>
       {layers.map((layer) => (
-        <SnowLayer key={layer.depth} layer={layer} width={width} height={height} />
+        <SnowLayer key={layer.depth} layer={layer} width={width} height={height} running={running} />
       ))}
     </View>
   );
 });
 
-function SnowLayer({ layer, width, height }: {
+function SnowLayer({ layer, width, height, running }: {
+  running: boolean;
   layer: (typeof layers)[number];
   width: number;
   height: number;
@@ -57,6 +59,7 @@ function SnowLayer({ layer, width, height }: {
   const [progress] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
+    if (!running) return;
     progress.setValue(0);
     const snowfall = Animated.loop(Animated.timing(progress, {
       toValue: 1,
@@ -67,7 +70,7 @@ function SnowLayer({ layer, width, height }: {
     }));
     snowfall.start();
     return () => snowfall.stop();
-  }, [duration, progress]);
+  }, [duration, progress, running]);
 
   const motion = useMemo(() => ({
     transform: [
@@ -76,20 +79,21 @@ function SnowLayer({ layer, width, height }: {
     ],
   }), [height, progress, xPath]);
 
-  // Two adjacent copies keep the field continuous when the layer loops.
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, motion]}>
-      {[0, 1].map((copy) => flakes.map(({ x, y }, index) => (
-        <View key={copy * flakes.length + index} style={[
-          styles.flake,
-          { left: x * width, top: (y + copy) * height, width: size, height: size, borderRadius: size / 2, opacity },
-        ]} />
-      )))}
-    </Animated.View>
+  const field = useMemo(
+    // Two adjacent copies keep the field continuous when the layer loops.
+    () => [0, 1].map((copy) => flakes.map(({ x, y }, index) => (
+      <View key={copy * flakes.length + index} style={[
+        styles.flake,
+        { left: x * width, top: (y + copy) * height, width: size, height: size, borderRadius: size / 2, opacity },
+      ]} />
+    ))),
+    [flakes, height, opacity, size, width],
   );
+  return <Animated.View style={[StyleSheet.absoluteFill, motion]}>{field}</Animated.View>;
 }
 
 const styles = StyleSheet.create({
+  hidden: { opacity: 0 },
   viewport: { overflow: "hidden" },
   flake: { position: "absolute", backgroundColor: "#f5fbff" },
 });

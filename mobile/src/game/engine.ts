@@ -154,9 +154,12 @@ export const intro: Order[] =
 export const cityIntro = (s: Save) =>
   s.cityID === startingCityID ? [frostpineOpening]
     : plans[Number(s.cityID.slice(4)) - 1]?.intro_quests.map(mapQuest) ?? [];
-export const cityProducers = (s: Save) =>
-  producerCatalog.filter((p) => p.cityID === s.cityID);
 export const cityRules = reference.city_economy;
+const producersByCity = new Map(cityRules.map(({ id }) => [
+  id, Object.freeze(producerCatalog.filter((producer) => producer.cityID === id)),
+]));
+const producersByID = new Map(producerCatalog.map((producer) => [producer.id, producer]));
+export const cityProducers = (s: Save) => producersByCity.get(s.cityID) ?? [];
 const newGameBoost = [100, 60, 30] as const;
 export function newGameXpBoost(s: Save): number {
   if (s.orderModelVersion !== 1 || process.env.EXPO_PUBLIC_NEW_GAME_XP_BOOST === "false") return 0;
@@ -165,13 +168,29 @@ export function newGameXpBoost(s: Save): number {
 function boostedXp(xp: number, percent: number) {
   return xp + Math.round(xp * percent / 100);
 }
-const arcUnlocks = [[1, 0], [8, 4000], [15, 10500], [24, 19000], [33, 30000], [42, 43000]] as const;
-export const cityRule = (id: string, save?: Save) => {
+// General-level route, regular fare, and fare after finishing the previous town.
+// The latter fits the net order income of a single town, including early XP boosts.
+const arcUnlocks = [
+  [1, 0, 0], [8, 4000, 3500], [15, 10500, 5500], [24, 19000, 6500],
+  [30, 30000, 7500], [36, 43000, 8000], [42, 58000, 8000],
+  [48, 75000, 8000], [54, 95000, 8000], [60, 118000, 8000],
+] as const;
+type CityRule = (typeof cityRules)[number] & {
+  route?: { from: string; fare: number; completed: boolean };
+};
+export const cityRule = (id: string, save?: Save): CityRule | undefined => {
   const index = cityRules.findIndex((rule) => rule.id === id);
   const rule = cityRules[index];
-  const unlock = save?.orderModelVersion === 1 ? arcUnlocks[index] : undefined;
-  return rule && unlock ? { ...rule, level: unlock[0], gold: unlock[1] } : rule;
+  const unlock = arcUnlocks[index];
+  const previous = cityRules[index - 1];
+  if (!rule || !unlock || !previous || save?.orderModelVersion !== 1) return rule;
+  const [level, price, fare] = unlock;
+  const completed = save.cities[previous.id]?.arc?.stage === 10;
+  return { ...rule, level, gold: completed ? fare : price, route: { from: previous.id, fare, completed } };
 };
+export function meetsCityLevel(save: Save, rule: CityRule) {
+  return rule.route?.completed || level(save) >= rule.level;
+}
 export interface RewardNotice {
   id: string;
   kind: "discovery" | "level" | "achievement" | "purchase";
@@ -187,7 +206,7 @@ export interface RewardNotice {
   tickets?: number;
 }
 export function newCity(id: string): City {
-  const first = producerCatalog.find((p) => p.cityID === id)!;
+  const first = producersByCity.get(id)![0]!;
   return {
     board: Array(BOARD_CAPACITY).fill(null),
     storage: [],
@@ -250,6 +269,7 @@ export interface Save {
   cityID: string;
   cities: Record<string, City>;
   sound: boolean;
+  haptics?: boolean;
   reducedMotion: boolean;
   serial: number;
   rewardQueue?: RewardNotice[];
@@ -438,9 +458,11 @@ export function cityOrderTierRange(s: Save): readonly [number, number] {
 }
 
 export function missingOrderProducer(s: Save, order: Order) {
-  return order.requirements
-    .map(({ item_id }) => producerCatalog[product(item_id).producer]!)
-    .find((p) => !city(s).owned.includes(p.id));
+  const owned = city(s).owned;
+  for (const line of order.requirements) {
+    const producer = producerCatalog[product(line.item_id).producer]!;
+    if (!owned.includes(producer.id)) return producer;
+  }
 }
 
 const orderSignature = (order: Order) =>
@@ -689,6 +711,7 @@ export type Action =
   | { type: "expand"; gems: boolean }
   | { type: "tick" }
   | { type: "sound" }
+  | { type: "haptics" }
   | { type: "motion" };
 export interface Result {
   state: Save;
@@ -1100,7 +1123,7 @@ export function achievementState(s: Save, a: Achievement) {
         !r.producer_ids.length ||
         r.producer_ids.some(
           (id) =>
-            producerCatalog.find((p) => p.id === id)?.cityID !== a.city_id,
+            producersByID.get(id)?.cityID !== a.city_id,
         ),
     )
   )
@@ -1118,6 +1141,19 @@ function grantEnergy(s: Save, _capacity: number, energy: number, now: number) {
   s.stamina += energy;
   if (s.stamina >= energyCap(s)) s.energyAt = now;
 }
+// The saved board has spare cells. Keep old tiles there until a playable cell opens.
+function restoreBoardTiles(board: City["board"], capacity: number, storage?: Tile[]) {
+  for (let index = capacity; index < board.length; index++) {
+    const item = board[index];
+    if (!item) continue;
+    const slot = board.indexOf(null);
+    if (slot >= 0 && slot < capacity) board[slot] = item;
+    else if (storage) storage.push(item);
+    else break;
+    board[index] = null;
+  }
+}
+
 export function migrateCurrentSave(s: Save, now: number): Save {
   const out = copySave(s);
   if (out.boardLayoutVersion === undefined) {
@@ -1133,14 +1169,7 @@ export function migrateCurrentSave(s: Save, now: number): Save {
     if (!citySave.board.slice(capacity).some(Boolean)) continue;
     const board = [...citySave.board];
     const storage = [...citySave.storage];
-    for (let index = capacity; index < board.length; index++) {
-      const item = board[index];
-      if (!item) continue;
-      const slot = board.findIndex((tile, position) => position < capacity && tile === null);
-      if (slot >= 0) board[slot] = item;
-      else if (!out.season) storage.push(item);
-      board[index] = null;
-    }
+    restoreBoardTiles(board, capacity, out.season ? undefined : storage);
     const storageCapacity = Math.max(citySave.storageCapacity, 12 + Math.ceil((storage.length - 12) / 4) * 4);
     out.cities[id] = { ...citySave, board, storage, storageCapacity };
   }
@@ -1244,7 +1273,7 @@ export function activateOrderModel(save: Save, preserve: boolean): Save {
   }
   upgraded.cityInvitations = save.cityInvitations?.filter((id) => {
     const rule = cityRule(id, upgraded);
-    return rule && level(upgraded) >= rule.level && upgraded.gold >= rule.gold;
+    return rule && meetsCityLevel(upgraded, rule) && upgraded.gold >= rule.gold;
   });
   upgraded.rewardQueue = save.rewardQueue?.filter((notice) =>
     !notice.cityID || upgraded.cityInvitations?.includes(notice.cityID));
@@ -1255,9 +1284,9 @@ export function activateOrderModel(save: Save, preserve: boolean): Save {
 
 function announceCityAccess(s: Save, mutable: () => Save) {
   for (const entry of cityRules) {
+    if (entry.id === startingCityID || !entry.enabled || s.cities[entry.id] || s.cityInvitations?.includes(entry.id)) continue;
     const rule = cityRule(entry.id, s)!;
-    if (rule.id === startingCityID || !rule.enabled || s.cities[rule.id] || level(s) < rule.level ||
-        s.gold < rule.gold || s.cityInvitations?.includes(rule.id)) continue;
+    if (s.gold < rule.gold || !meetsCityLevel(s, rule)) continue;
     const next = mutable();
     next.cityInvitations = [...(next.cityInvitations ?? []), rule.id];
     next.rewardQueue!.push({
@@ -1267,7 +1296,44 @@ function announceCityAccess(s: Save, mutable: () => Save) {
   }
 }
 
-export function advance(s: Save, now: number): Save {
+function nextWarmUp(s: Save, now: number) {
+  const c = city(s);
+  if (!c.arc || c.arc.stage < 3 || c.arc.opening < 2 || (s.onboarding && s.onboarding !== "done") ||
+      (s.warmUp && now - s.warmUp.openedAt < warmUpIntervalMs)) return;
+  const groups = cityProducers(s).filter((p) => c.owned.includes(p.id) && c.arc!.entered.includes(p.id))
+    .map((producer) => {
+      const plan = productionPlan(s, producer);
+      const batch = c.batches[producer.id];
+      return {
+        producer,
+        sources: plan.effective === 1 || !s.discoveries.includes(plan.product.id)
+          ? [{ tier: 1, energy: productionPowerCosts[0]! }]
+          : [{ tier: plan.product.tier, energy: plan.cost }, { tier: 1, energy: productionPowerCosts[0]! }],
+        remaining: batch?.readyAt ? 0 : batch?.remaining ?? productionBatchSize,
+      };
+    });
+  return planWarmUp({
+    cityID: s.cityID, stage: c.arc.stage, now, serial: s.serial,
+    board: playableBoard(s), storage: c.storage, energy: s.stamina, groups,
+    main: c.arc.cards.filter((card) => card.purpose === "normal" || card.purpose === "variety"),
+    gates: c.arc.cards.filter((card) => card.purpose === "gate" && !missingOrderProducer(s, card)),
+    discovered: s.discoveries,
+  });
+}
+
+function refreshedBatches(batches: City["batches"], now: number) {
+  let next = batches;
+  for (const id in batches) {
+    const { readyAt } = batches[id]!;
+    if (readyAt > 0 && readyAt <= now) {
+      if (next === batches) next = { ...batches };
+      next[id] = { remaining: productionBatchSize, readyAt: 0 };
+    }
+  }
+  return next;
+}
+
+export function advance(s: Save, now: number, resumed = false): Save {
   let next: Save | undefined;
   const edit = () => next ?? (next = copySave(s));
   if (s.stamina < energyCap(s)) {
@@ -1279,12 +1345,15 @@ export function advance(s: Save, now: number): Save {
         a.stamina === energyCap(s) ? now : energyDeadline(s, n);
     }
   }
-  for (const [id, b] of Object.entries(city(s).batches)) {
-    if (b.readyAt > 0 && b.readyAt <= now)
-      city(edit()).batches[id] = { remaining: productionBatchSize, readyAt: 0 };
-  }
+  const batches = refreshedBatches(city(s).batches, now);
+  if (batches !== city(s).batches) city(edit()).batches = batches;
   if (s.warmUp?.cards.length && now - s.warmUp.openedAt >= warmUpIntervalMs)
     edit().warmUp = { ...s.warmUp, cards: [] };
+  // Retry on a meaningful change, never poll the planner on every idle tick.
+  if (resumed || next) {
+    const round = nextWarmUp(next ?? s, now);
+    if (round) edit().warmUp = round;
+  }
   announceCityAccess(s, edit);
   return next ?? s;
 }
@@ -1294,16 +1363,15 @@ export function productionCell(
   random = Math.random,
   columns = BOARD_COLUMNS,
 ): number {
-  const empty = board.flatMap((tile, i) => (tile ? [] : [i]));
-  const spaced = empty.filter(
-    (i) =>
-      ![
-        i - columns,
-        i + columns,
-        ...(i % columns ? [i - 1] : []),
-        ...(i % columns < columns - 1 ? [i + 1] : []),
-      ].some((n) => n >= 0 && n < board.length && board[n] !== null),
-  );
+  const empty: number[] = [], spaced: number[] = [];
+  for (let i = 0; i < board.length; i++) {
+    if (board[i]) continue;
+    empty.push(i);
+    if (board[i - columns] || board[i + columns] ||
+        (i % columns !== 0 && board[i - 1]) ||
+        (i % columns !== columns - 1 && board[i + 1])) continue;
+    spaced.push(i);
+  }
   const candidates = spaced.length ? spaced : empty;
   return candidates.length
     ? candidates[Math.floor(random() * candidates.length)]!
@@ -1345,32 +1413,16 @@ export function transition(
         xp: 0,
       });
     }
+    if (s.season && (kind === "merge" || action.type === "deliver"))
+      restoreBoardTiles(c.board, capacity);
     if (city(s).arc && (action.type === "deliver" || action.type === "travel" || action.type === "buy"))
       settleArc(city(s).arc!, s.cityID, cityProducers(s), cityOrderXp(city(s)), s.gold);
     if (action.type === "deliver" && s.cityID === startingCityID)
       repairSkippedFrostpineGate(s);
-    if ((kind === "produce" || kind === "merge") && c.arc && c.arc.stage >= 3 &&
-        c.arc.opening >= 2 && (!s.onboarding || s.onboarding === "done") &&
-        (!s.warmUp || now - s.warmUp.openedAt >= warmUpIntervalMs)) {
-      const groups = cityProducers(s).filter((p) => c.owned.includes(p.id) && c.arc!.entered.includes(p.id))
-        .map((producer) => {
-          const plan = productionPlan(s, producer);
-          const batch = c.batches[producer.id];
-          return {
-            producer,
-            sources: plan.effective === 1 || !s.discoveries.includes(plan.product.id)
-              ? [{ tier: 1, energy: productionPowerCosts[0]! }]
-              : [{ tier: plan.product.tier, energy: plan.cost }, { tier: 1, energy: productionPowerCosts[0]! }],
-            remaining: batch?.readyAt ? 0 : batch?.remaining ?? productionBatchSize,
-          };
-        });
-      const round = planWarmUp({
-        cityID: s.cityID, stage: c.arc.stage, now, serial: s.serial,
-        board: playableBoard(s), storage: c.storage, energy: s.stamina, groups,
-        main: c.arc.cards.filter((card) => card.purpose === "normal" || card.purpose === "variety"),
-        gates: c.arc.cards.filter((card) => card.purpose === "gate" && !missingOrderProducer(s, card)),
-        discovered: s.discoveries,
-      });
+    if (kind === "produce" || kind === "merge" || action.type === "travel" ||
+        action.type === "deliver" || action.type === "restore" || action.type === "emergency-discard" ||
+        action.type === "producer-refill" || s.stamina > base.stamina) {
+      const round = nextWarmUp(s, now);
       if (round) s.warmUp = round;
     }
     announceCityAccess(s, () => s);
@@ -1462,7 +1514,7 @@ export function transition(
         return blocked(message("Bu şehir hazırlanıyor.", "This town is coming soon."));
       if (action.id === s.cityID) return blocked("");
       if (!s.cities[action.id]) {
-        if (level(s) < rule.level)
+        if (!meetsCityLevel(s, rule))
           return blocked(message(`Genel seviye ${rule.level} gerekiyor.`, `Requires general level ${rule.level}.`));
         if (s.gold < rule.gold) return blocked(message(`${rule.gold - s.gold} altın daha gerekiyor.`, `Requires ${rule.gold - s.gold} more gold.`));
         s.gold -= rule.gold;
@@ -1477,7 +1529,11 @@ export function transition(
       }
       retainOrders(c, s.cityID, orders(base));
       const destination = s.cities[action.id]!;
-      if (destination.arc) s.cities[action.id] = { ...destination, arc: { ...destination.arc, cards: [...destination.arc.cards] } };
+      s.cities[action.id] = {
+        ...destination,
+        batches: refreshedBatches(destination.batches, now),
+        ...(destination.arc && { arc: { ...destination.arc, cards: [...destination.arc.cards] } }),
+      };
       s.cityID = action.id;
       return done("tap", message(name(action.id) + " şehrine hoş geldin.", `Welcome to ${name(action.id)}.`));
     }
@@ -1598,7 +1654,7 @@ export function transition(
       );
     }
     case "produce": {
-      const p = producerCatalog.find((p) => p.id === action.id);
+      const p = producersByID.get(action.id);
       if (!p || !c.owned.includes(p.id))
         return blocked(message("Önce bu üreticiyi aç.", "Unlock this producer first."));
       if ((c.batches[p.id]?.readyAt ?? 0) > now)
@@ -1641,7 +1697,7 @@ export function transition(
       return done("produce", name(plan.product.id), undefined, i);
     }
     case "power": {
-      const p = producerCatalog.find((p) => p.id === action.id);
+      const p = producersByID.get(action.id);
       if (
         !p ||
         !c.owned.includes(p.id) ||
@@ -1664,7 +1720,7 @@ export function transition(
       );
     }
     case "producer-refill": {
-      const p = producerCatalog.find((p) => p.id === action.id);
+      const p = producersByID.get(action.id);
       if (
         !p ||
         !c.owned.includes(p.id) ||
@@ -1837,7 +1893,7 @@ export function transition(
       ));
     }
     case "buy": {
-      const p = producerCatalog.find((p) => p.id === action.id);
+      const p = producersByID.get(action.id);
       if (!p || p.cityID !== s.cityID || c.owned.includes(p.id))
         return blocked("");
       const required = producerRequiredLevel(s, p);
@@ -1917,6 +1973,9 @@ export function transition(
     case "sound":
       s.sound = !s.sound;
       return done("tap", "");
+    case "haptics":
+      s.haptics = s.haptics === false;
+      return done("tap", "");
     case "motion":
       s.reducedMotion = !s.reducedMotion;
       return done("tap", "");
@@ -1994,7 +2053,7 @@ export function validateSave(value: unknown): value is Save {
     (s.deliveryProgress !== undefined &&
       !validDeliveryProgress(
         s.deliveryProgress,
-        (id) => producerCatalog.find((p) => p.id === id)?.cityID,
+        (id) => producersByID.get(id)?.cityID,
         (id) => producerCatalog[product(id)?.producer]?.cityID,
       )) ||
     (s.season !== undefined && !validSeason(s.season)) ||
@@ -2052,6 +2111,7 @@ export function validateSave(value: unknown): value is Save {
     !Array.isArray(s.titles) ||
     !s.titles.every((t) => typeof t === "string") ||
     typeof s.sound !== "boolean" ||
+    (s.haptics !== undefined && typeof s.haptics !== "boolean") ||
     typeof s.reducedMotion !== "boolean" ||
     !s.mastery ||
     !Object.values(s.mastery).every(nonNegative) ||
@@ -2094,7 +2154,7 @@ export function validateSave(value: unknown): value is Save {
           typeof c.powers !== "object" ||
           !Object.entries(c.powers).every(
             ([id, power]) =>
-              producerCatalog.some((p) => p.id === id) &&
+              producersByID.has(id) &&
               Number.isInteger(power) &&
               power >= 1 &&
               power <= 4,
@@ -2116,7 +2176,7 @@ export function validateSave(value: unknown): value is Save {
             (id === startingCityID && o.id === frostpineOpening.id) ||
             plans[Number(id.slice(4)) - 1]?.intro_quests.some((entry) => entry.id === o.id))))) ||
       !Array.isArray(c.owned) ||
-      !c.owned.every((id) => producerCatalog.some((p) => p.id === id)) ||
+      !c.owned.every((id) => producersByID.has(id)) ||
       (s.orderModelVersion === 1 && !validCityArc(c.arc!, id, c.owned)) ||
       !Array.isArray(c.opened) ||
       !c.opened.every(known) ||

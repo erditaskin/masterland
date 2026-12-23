@@ -102,7 +102,7 @@ export function createCloudSyncController(deps: {
     }
     if (allowUpload && !remote && canUseProgress && deps.isRegistered?.(owner) &&
         !(deps.local().appStoreCreditTotal ?? 0)) {
-      await useDevice(owner, token, 0);
+      await uploadDeviceSave(owner, token, 0);
       return;
     }
     publish({ phase: "choice", remote });
@@ -129,7 +129,7 @@ export function createCloudSyncController(deps: {
       publish({ phase: "synced", remote: null });
     }
   }
-  async function useDevice(owner: string, token: number, revision: number) {
+  async function uploadDeviceSave(owner: string, token: number, revision: number) {
     await deps.backup();
     if (!valid(token)) return;
     const box = deps.queue(owner);

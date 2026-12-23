@@ -1,6 +1,5 @@
-import { Image, useWindowDimensions } from "react-native";
+import { Image, useWindowDimensions, View } from "react-native";
 import { GuideSpotlight, type FocusRect } from "./GuideSpotlight";
-import { View } from "react-native";
 import Animated, { FadeIn, SlideInLeft } from "react-native-reanimated";
 import { accountText as tx } from "../i18n/locale";
 import { name, startingCityID, type Action, type Save } from "../game/engine";
@@ -100,7 +99,7 @@ export function FirstRunGuide({
         alignItems: "center",
         justifyContent: modal ? "center" : "flex-start",
         paddingTop: modal ? 0 : top,
-        backgroundColor: modal ? "#102419c9" : "transparent",
+        backgroundColor: modal ? "#04132bc9" : "transparent",
       }}
     >
       {!modal && focus.length > 0 && (
@@ -131,7 +130,7 @@ export function FirstRunGuide({
           reduced={reduced}
         >
           {title && (
-            <Label title size={24} style={{ textAlign: "center" }}>
+            <Label color="#ffda8e" title size={24} style={{ textAlign: "center" }}>
               {title}
             </Label>
           )}
@@ -154,7 +153,7 @@ export function FirstRunGuide({
               </Animated.View>
             )}
             <View style={{ flex: 1 }}>
-              <Label size={15}>
+              <Label color="#fff7e6" size={15}>
                 {gift
                   ? gift === "christmas"
                     ? tx("Bizden sana son bir destek daha. Panayırın tadını çıkar! +100 enerji", "One last boost from us. Enjoy the Christmas Market! +100 energy")
@@ -186,7 +185,7 @@ export function FirstRunGuide({
                 style={{ minWidth: 44, minHeight: 44 }}
                 onPress={() => dispatch({ type: "onboarding-finish" })}
               >
-                <Label size={14} title>
+                <Label color="#ffda8e" size={14} title>
                   {tx("Geç", "Skip")}
                 </Label>
               </Button>

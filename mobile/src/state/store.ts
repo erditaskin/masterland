@@ -4,6 +4,7 @@ import * as Crypto from "expo-crypto";
 import { presentationFixture } from "../game/presentationFixture";
 import {
   cloudKeys,
+  recoverMissingSave,
   recoverSignOutReset,
   recordCloudAdoption,
   resumeCloudAdoption,
@@ -15,6 +16,7 @@ import {
 } from "./accountDeletion";
 import { preservePreCloudSave } from "./localBackup";
 import {
+  cityTourTestEnabled,
   energyBoostTestEnabled,
   localRankingBackend,
   testModeEnabled,
@@ -32,6 +34,8 @@ import {
   activateSeason,
   city,
   cityProducers,
+  cityRules,
+  newCity,
   playableBoard,
   fresh,
   transition,
@@ -48,7 +52,9 @@ const namespace = resolveSaveNamespace({
   testMode: process.env.EXPO_PUBLIC_TEST_MODE,
   controlled: process.env.EXPO_PUBLIC_CONTROLLED_ACCEPTANCE,
 });
-const KEY = energyBoostTestEnabled ? "@masterland/save/energy-boost-qa" : namespace.key;
+const isolatedTest = cityTourTestEnabled || energyBoostTestEnabled;
+const KEY = cityTourTestEnabled ? "@masterland/save/city-tour-qa"
+  : energyBoostTestEnabled ? "@masterland/save/energy-boost-qa" : namespace.key;
 export interface Snapshot {
   save: Save;
   ready: boolean;
@@ -204,7 +210,7 @@ async function load(mode: LocalMode = "normal", presentationView?: string) {
         save.stamina = 90;
       }
     } else {
-      if (!energyBoostTestEnabled) {
+      if (!isolatedTest) {
         if (!localRankingBackend) {
           await resumeDeletionReset(AsyncStorage, removeLegacyImports);
           await reconcileProgressGeneration();
@@ -212,22 +218,39 @@ async function load(mode: LocalMode = "normal", presentationView?: string) {
         await resumeCloudAdoption(AsyncStorage, KEY, Crypto.randomUUID);
         await recoverSignOutReset(AsyncStorage, KEY);
       }
-      const stored = await AsyncStorage.getItem(KEY);
-      if (stored) {
+      let stored = await AsyncStorage.getItem(KEY);
+      if (stored === null && !isolatedTest)
+        stored = await recoverMissingSave(AsyncStorage, KEY, Crypto.randomUUID);
+      if (stored !== null) {
         const parsed: unknown = JSON.parse(stored);
         if (!validateSave(parsed)) throw Error("Kayıt doğrulanamadı.");
-        if (!energyBoostTestEnabled && !localRankingBackend) await preservePreCloudSave(AsyncStorage, stored);
-        save = advance(activateOrderModel(migrateCurrentSave(parsed, Date.now()), true), Date.now());
+        if (!isolatedTest && !localRankingBackend) await preservePreCloudSave(AsyncStorage, stored);
+        // Retire old storage before moving the last board row so its tiles stay on the board.
+        const current = activateSeason(parsed, () => Crypto.randomUUID());
+        const now = Date.now();
+        save = advance(activateOrderModel(migrateCurrentSave(current, now), true), now, true);
+        if (!validateSave(save)) throw Error("Güncellenen kayıt doğrulanamadı.");
       } else {
         const initial = fresh(Date.now());
-        if (energyBoostTestEnabled) {
+        if (cityTourTestEnabled) {
+          initial.testOnly = true;
+          initial.onboarding = "done";
+          for (const rule of cityRules) {
+            if (rule.enabled) initial.cities[rule.id] ??= newCity(rule.id);
+          }
+          initial.season = {
+            seed: Crypto.randomUUID(),
+            balances: { [activeSeason.id]: 200 },
+            sequence: 0,
+            guide: { [activeSeason.id]: { affordable: "seen", welcome: "seen" } },
+          };
+        } else if (energyBoostTestEnabled) {
           initial.onboarding = "done";
           initial.stamina = 50;
         }
-        save = activateOrderModel(initial, false);
+        save = activateSeason(activateOrderModel(initial, false), () => Crypto.randomUUID());
       }
     }
-    if (mode === "normal") save = activateSeason(save, () => Crypto.randomUUID());
     if (token !== loadEpoch) return;
     publish({
       save,
@@ -282,7 +305,7 @@ export const gameStore = {
       beforeTutorial = snapshot;
       publish({
         ...snapshot,
-        save: { ...activateOrderModel(fresh(Date.now()), false), sound: previous.sound, reducedMotion: previous.reducedMotion },
+        save: { ...activateOrderModel(fresh(Date.now()), false), sound: previous.sound, haptics: previous.haptics ?? true, reducedMotion: previous.reducedMotion },
         result: null,
         revision: snapshot.revision + 1,
         review: true,

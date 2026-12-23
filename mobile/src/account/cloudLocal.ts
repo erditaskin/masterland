@@ -68,6 +68,27 @@ export async function recordCloudAdoption(
     JSON.stringify({ ...choice, previousOwner: binding?.ownerID ?? null }),
   );
 }
+function localQueue(storage: Storage, namespace: string, ownerID: string, newID: () => string) {
+  return createCloudOutbox({
+    storage, key: cloudKeys(namespace).outbox(ownerID), ownerID, newID,
+    write: async () => {
+      throw Error("Network is forbidden during local recovery");
+    },
+  });
+}
+
+/** A binding alone is not proof that a newly created board is the last synced save. */
+export async function recoverMissingSave(storage: Storage, namespace: string, newID: () => string) {
+  const binding = await readCloudBinding(storage, namespace);
+  if (!binding) return null;
+  const journal = await localQueue(storage, namespace, binding.ownerID, newID).read();
+  const pending = journal.queued ?? journal.inFlight?.save;
+  if (pending) return JSON.stringify(pending);
+  // Force the normal cloud comparison before this device can publish a fresh board.
+  await storage.removeItem(cloudKeys(namespace).binding);
+  return null;
+}
+
 /** Replays only an explicit saved choice; never downloads or decides between accounts. */
 export async function resumeCloudAdoption(
   storage: Storage,
@@ -93,15 +114,7 @@ export async function resumeCloudAdoption(
     keys.backup(choice.previousOwner),
     JSON.stringify(choice.previous),
   );
-  const queue = createCloudOutbox({
-    storage,
-    key: keys.outbox(choice.ownerID),
-    ownerID: choice.ownerID,
-    newID,
-    write: async () => {
-      throw Error("Network is forbidden during local recovery");
-    },
-  });
+  const queue = localQueue(storage, namespace, choice.ownerID, newID);
   await queue.resolve(choice.revision);
   await storage.setItem(namespace, JSON.stringify(choice.payload));
   await storage.setItem(

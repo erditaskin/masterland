@@ -1,8 +1,10 @@
+import { useGameAlert } from "./GameAlerts";
 import { accountAvailability, accountConfig, rankingBackendEnabled } from "../account/client";
+import { rankingPreviewEnabled } from "../game/testMode";
 import { accountStore } from "../account/auth";
 import { fetchCloudSave } from "../account/cloudRepository";
 import { CityThemeProvider } from "./CityThemeProvider";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { CurrentCityPage } from "./CurrentCityPage";
 import { CityNavigation } from "./GameChrome";
 import { PurchaseHistory } from "./PurchaseHistory";
@@ -10,6 +12,7 @@ import { accountText as purchaseText, cityAchievementsTitle } from "../i18n/loca
 import { CloudSyncPanel } from "./CloudSyncPanel";
 import { AccountDeletionPanel } from "./AccountDeletionPanel";
 import { ItemDetails } from "./ItemDetails";
+import { DeliveryStamp } from "./BoardMotion";
 import { OrdersPage } from "./OrdersPage";
 import { CollectionPage } from "./CollectionPage";
 import { SeasonPage } from "./SeasonPage";
@@ -115,12 +118,22 @@ export const Pages = memo(function Pages({
   presentationView?: string | null;
   captureHeight?: number;
 }) {
+  const showAlert = useGameAlert();
   const routeOffset = useRef(0);
   const cityView = useRef({ cityID: save.cityID, achievements: false });
   const [accountEditing, setAccountEditing] = useState(false);
-  const [bodyHeight, setBodyHeight] = useState(0);
   const [cityHeading, setCityHeading] = useState<string | null>(null);
+  const [delivery, setDelivery] = useState<{ id: string; tickets: number }>();
+  useEffect(() => {
+    if (!delivery) return;
+    const timer = setTimeout(() => setDelivery(undefined), 750);
+    return () => clearTimeout(timer);
+  }, [delivery]);
   const [atlasOpen, setAtlasOpen] = useState(false);
+  useEffect(() => {
+    if (page.kind !== "cities") setAtlasOpen(false);
+    if (page.kind !== "profile") setAccountEditing(false);
+  }, [page.kind]);
   const showAtlas = atlasOpen || page.kind === "cities" && page.id === "atlas";
   const w = width - 16,
     c = city(save),
@@ -171,13 +184,14 @@ export const Pages = memo(function Pages({
       }
       routeKey={`${page.kind}:${page.variant ?? ""}:${page.id ?? page.index ?? ""}`}
       dimmed={page.kind === "achievement"}
-      parchment={page.kind === "ranking"}
       scroll={page.kind !== "cities" && page.kind !== "achievements" && page.kind !== "ranking"}
-      onBodyHeight={setBodyHeight}
-      footer={<CityNavigation language={language === "en" ? "en" : "tr"} active={page.kind}
-        onBoard={onBoard} open={open} />}
+      footer={<>
+        <CityNavigation language={language === "en" ? "en" : "tr"} active={page.kind} onBoard={onBoard} open={open} />
+        {page.kind === "orders" && delivery && !reduced &&
+          <DeliveryStamp key={delivery.id} tr={language === "tr"} tickets={delivery.tickets} top={-78} />}
+      </>}
     >
-      {page.kind === "ranking" && <RankingPage key={presentationView ?? page.id ?? "live"} save={save} language={language} preview={presentationView} initial={page.id} />}
+      {page.kind === "ranking" && <RankingPage reduced={reduced} key={presentationView ?? page.id ?? "live"} save={save} language={language} preview={presentationView} initial={page.id} />}
       {page.kind === "town" && <CurrentCityPage save={save}
         onAchievements={() => open({ kind: "achievements", cityID: save.cityID })} />}
       {page.kind === "how-to-play" && <HowToPlay save={save} />}
@@ -225,7 +239,11 @@ export const Pages = memo(function Pages({
       {page.kind === "orders" && (
         <OrdersPage
           save={save}
-          onDeliver={(id) => act({ type: "deliver", id })}
+          onDeliver={(id) => {
+            const result = act({ type: "deliver", id });
+            if (result?.kind === "reward" && !reduced)
+              setDelivery({ id, tickets: result.ticketsEarned ?? 0 });
+          }}
           onGuide={(id, itemID) => {
             const order = orders(save).find((entry) => entry.id === id);
             const locked = order && missingOrderProducer(save, order);
@@ -235,12 +253,10 @@ export const Pages = memo(function Pages({
         />
       )}
       {page.kind === "cities" && (
-        <View testID="city-list-area" collapsable={false}>
+        <View testID="city-list-area" collapsable={false} style={{ flex: 1 }}>
           <CityMap
             onOpenAtlas={() => setAtlasOpen(true)}
-            width={w - 32}
             save={save}
-            height={Math.max(1, bodyHeight)}
             onAchievement={(id) => open({ kind: "achievement", id })}
             onClaim={(id) => act({ type: "claim-achievement", id })}
             initialView={() =>
@@ -265,9 +281,8 @@ export const Pages = memo(function Pages({
             currentCity={save.cityID}
             onReturn={close}
             onInteract={onInteract}
-            reduced={reduced}
           />
-          {showAtlas && <WorldAtlas language={language === "en" ? "en" : "tr"} onClose={() => {
+          {showAtlas && <WorldAtlas reduced={reduced} language={language === "en" ? "en" : "tr"} onClose={() => {
             setAtlasOpen(false);
             if (page.id === "atlas") open({ kind: "cities" });
           }} captureHeight={captureHeight} />}
@@ -300,7 +315,7 @@ export const Pages = memo(function Pages({
           accountDeleted={page.accountDeleted}
           purchaseSignIn={!!page.purchaseSKU}
           onClose={close}
-          onEditRankingProfile={rankingBackendEnabled ? () => setAccountEditing(true) : undefined}
+          onEditRankingProfile={rankingBackendEnabled || rankingPreviewEnabled ? () => setAccountEditing(true) : undefined}
           save={save}
           dispatch={dispatch}
           onDeletion={() => open({ kind: "account-deletion" })}
@@ -308,7 +323,7 @@ export const Pages = memo(function Pages({
         />
       )}
       {page.kind === "profile" && (accountEditing || page.id === "account-edit") && (
-        <RankingPage save={save} language={language} initial="edit"
+        <RankingPage reduced={reduced} save={save} language={language} initial="edit"
           onCloseEditor={() => {
             setAccountEditing(false);
             if (page.id === "account-edit") open({ kind: "profile" });
@@ -328,7 +343,7 @@ export const Pages = memo(function Pages({
               itemID={t.item}
               onDiscard={needsEmergencyBoardSpace(save) ? () => {
                 const itemName = product(t.item).name;
-                Alert.alert(purchaseText("Tahtada yer aç", "Make space"), purchaseText(
+                showAlert(purchaseText("Tahtada yer aç", "Make space"), purchaseText(
                   `${itemName} kalıcı olarak kaldırılacak. Bir alan açılacak.`,
                   `${itemName} will be permanently removed to free one space.`,
                 ), [

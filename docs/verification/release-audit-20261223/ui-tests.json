@@ -1,0 +1,87 @@
+{
+  "distinctTests": 14,
+  "runs": [
+    {
+      "step": "cleanup",
+      "tests": [
+        {
+          "name": "AccountAndTown",
+          "seconds": 23.752
+        },
+        {
+          "name": "AtlasAndMarketPages",
+          "seconds": 19.011
+        },
+        {
+          "name": "BagUpdates",
+          "seconds": 14.941
+        },
+        {
+          "name": "BoardCues",
+          "seconds": 16.998
+        },
+        {
+          "name": "NavigationAndEnglish",
+          "seconds": 30.499
+        },
+        {
+          "name": "SeasonOpening",
+          "seconds": 20.572
+        },
+        {
+          "name": "SharedPlayfield",
+          "seconds": 49.543
+        },
+        {
+          "name": "WorkbenchDelivery",
+          "seconds": 17.275
+        },
+        {
+          "name": "WorkbenchInput",
+          "seconds": 17.665
+        },
+        {
+          "name": "WorkbenchOrderGuide",
+          "seconds": 7.423
+        },
+        {
+          "name": "WorkbenchTicketEdges",
+          "seconds": 10.648
+        }
+      ]
+    },
+    {
+      "step": "save-fix",
+      "tests": [
+        {
+          "name": "AccountAndTown",
+          "seconds": 23.256
+        },
+        {
+          "name": "AtlasAndMarketPages",
+          "seconds": 19.22
+        },
+        {
+          "name": "FairWallet",
+          "seconds": 36.466
+        },
+        {
+          "name": "RankAndAvatars",
+          "seconds": 21.459
+        },
+        {
+          "name": "WorkbenchDelivery",
+          "seconds": 17.111
+        },
+        {
+          "name": "WorkbenchInput",
+          "seconds": 17.679
+        },
+        {
+          "name": "WorkbenchPageDelivery",
+          "seconds": 9.83
+        }
+      ]
+    }
+  ]
+}

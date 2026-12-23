@@ -1121,3 +1121,117 @@ Tüm şehirlerde ilk üreticinin ilk ürünü tek başına 0 XP'li yan görev ol
 AdMob imzalı ödül doğrulaması korunur. Doğrulama kısa süre içinde tamamlanamazsa oyuncu yeni bir reklam isteği başlatabilir. Geç gelen doğrulanmış ödül normal teslim akışıyla bir kez uygulanır. Reklam başına enerji ve günlük kota değişmez.
 
 1.0.12 mağaza sürümünde 1.0.11'in Türkçe ve İngilizce başlıkları, açıklamaları ve mevcut mağaza materyalleri korunur. Sürüm notları reklam ödülü düzeltmesini açıklar. Bu sürüm Apple incelemesinden onay aldığında otomatik olarak tüm kullanıcılara yayınlanır.
+
+## 21 Aralık 2026 — Arayüz yenileme yönü
+
+Erdi, ilk iki Karbasan konseptinin mevcut arayüze fazla benzediğini belirtti ve daha modern bir tasarım istedi. Bu konseptler uygulama hedefi olarak kabul edilmedi. Yeni görsel adayların onayı uygulama değişikliklerinden önce alınacak.
+
+Erdi üçüncü, modern Karbasan konseptinin yönünü daha iyi buldu. Çocuk oyununu andıran görsel üslubu yerine daha premium bir his istedi. Yeni yaklaşım farklı şehirler üzerinde de incelenecek.
+
+Erdi ürün grubu düğmelerinin etkileşim hissinin güçlendirilmesini ve teslim edilen ürünlerin tahta hücrelerinden ilgili siparişe doğru hareket ederek kaybolmasını istedi. Bu davranışın görsel tasarımı, uygulama değişikliklerinden önce incelemeye sunulacak.
+
+Erdi 22.21.33 ekran görüntüsündeki [Karbasan tasarımının](../design/ui-rework-2026-12-21/karbasan-konsept-06.png) sade arka planını ve geçişlerini yeni üçlü için referans seçti. Bu denemelerde üreticiler tahtanın altında yer alacak. Son görünümün seçimi ve mobil uygulamaya geçiş henüz onaylanmadı.
+
+### 22 Aralık 2026 — Alt üretim sıralı 06 tasarımının mobil oyuna geçişi
+
+Erdi, 21 Aralık'taki konsept incelemesinin ardından yeni sürümün oyun ekranı için Karbasan, Yeşildere ve Saklıkoy'un 06 görsellerini seçti. Üç onaylı görsel yerel çalışma alanındaki `masterland-ui-alternatif-06-uretim-altta` klasöründedir. Daha önceki uygulamayı bekletme kararı bu seçimle sona erdi. Tahtanın üstünde siparişler, altında üreticiler, üreticilerin hemen altında şehir ilerlemesi yer alacak.
+
+Oyun işlevleri korunacak. Ürün üreticiden gerçek hedef hücreye gidecek. Siparişin tükettiği ürünler ilgili karta doğru hareket ederek kaybolacak. Üretici kutularında hafif süzülme ve dokunma tepkisi olacak. Erdi üretim, toplama ve diğer animasyonlar için 60 FPS istedi. Görsel seçimi, performansın cihazda doğrulandığı veya sürümün yayımlanmasına onay verildiği anlamına gelmez.
+
+### 22 Aralık 2026 — 06 renkleri, ölçüleri ve dokunma
+
+Erdi, özellikle Demirocak'taki soluk zeminin değişmesini ve bütün şehirlerin görsel kalitesinin onaylı üç çizime yaklaşmasını istedi. Karbasan, Yeşildere ve Saklıkoy'da üst başlığın, görevlerin, tahtanın, üreticilerin, ustalığın ve menünün konumu çizimlerden ölçülür. Diğer şehirler bu ortak ölçüleri kendi manzaralarıyla kullanır. Demirocak için ayrıca onaylı bir çizim bulunmadığından lacivert dağlar, bakır ocaklar ve sıcak kor ışığı uygulama tercihi olarak seçildi.
+
+60 FPS hedefi dokunmayı ve sürüklemeyi de kapsar. Ürün kendi hücresinden parmağı izler. Bırakılıncaya kadar oyun motoruna taşıma komutu gönderilmez. Dokunma, taşıma, birleştirme, iptal ve basılı tutma birbirinden ayrı sınanır. Görsel uyum ve fiziksel cihaz akıcılığı ayrı değerlendirilir.
+
+### 22 Aralık 2026 — Karbasan için Usta Tezgâhı
+
+Erdi, [iPhone 16 Pro çizimini](../design/karbasan-v01/01-Karbasan-1206x2622.png) kilitledi ve Karbasan ile başlayan uygulamayı onayladı. Karbasan'da daha önceki 06 tasarımının yerini bu çizim aldı. Diğer şehirler kendi güncel görünümlerinde kalıyor. Ekran 1206 × 2622 piksel, altı sütun ve sekiz satır. Sipariş bileti tahtanın üstünde, beş üretici şehir seviyesinin üzerinde kalıyor.
+
+Mevcut oyun kuralları ve kayıt korunacak. Hedef görsel uyum %99. Dokunma, sürükleme, üretim, birleştirme, teslim ve diğer hareketlerde hedef 60 FPS. Bu hedefler ölçüm sonucundan bağımsızdır.
+
+Erdi, disk alanı için kullanılmayan Masterland sürümlerini, referansları, videoları ve eski derlemeleri kaldırmayı istedi. Ana dal, aktif çalışma ve oyuncu verileri korunuyor. Önceki yerel medya bağlantılarının bir kısmı bu nedenle artık mevcut değil.
+
+### 22 Aralık 2026 — Usta Tezgâhı diğer ekranlara açılıyor
+
+Erdi, Karbasan için kilitlenen tasarımın atlas, şehirler, kutu açılışları, panayır, sayfalama, avatarlar ve hesap dahil diğer ekranlara uygulanmasını istedi. Bu istek önceki kararın yalnızca Karbasan ile sınırlı kapsamını genişletti. Oyun işlevleri ve kayıt korunacak. Animasyonlar cihazı gereksiz yere çalıştırmadan mümkün olan en yüksek akıcılığı hedefleyecek.
+
+Ortak ölçüler ve görsel dil yeni ekranlar için de geçerli. Birebir görsel ölçümün dayanağı hâlâ yalnızca Karbasan ana ekranının kilitli çizimi.
+
+### 22 Aralık 2026 — Sayfa geçişleri ve seri işlem hedefi
+
+Erdi, sayfa açılışlarında ve peş peşe işlemlerde 60 FPS hedefini yineledi. Görsel tasarım, animasyonların kalitesi ve oyun işlevleri korunacak. Telefonun gereksiz işlem yapmaması isteniyor. Mevcut sürümün görüntüleri değişikliklerden önce ayrı bir Finder klasöründe gösterilecek. Güncel paket fiziksel iPhone'a kurulacak.
+
+### 23 Aralık 2026 — Düz üretici sırası ve yatay görevler
+
+Erdi, alt sıradaki beş üreticinin aynı hizada durmasını ve her birinin ekran genişliğinin beşte birini kullanmasını istedi. Üstteki tek biletin yerini ekran boyunca yatay kaydırılabilen görevler alacak. İlk görünümde üç görev birlikte okunacak. Her kartın genişliğini istediği farklı ürün sayısı belirleyecek. Karbasan için 22 Aralık'ta seçilen tasarımın diğer bölümleri korunuyor.
+
+### 23 Aralık 2026 — Çanta, uyarılar, Karbasan ürünleri ve Panayır
+
+Erdi, çantanın yeni içerik olduğunda kısa bir hareketle dikkat çekmesini istedi. Çanta menüsü Koleksiyon ve Başarılar gibi bölümlerde yeni içerik sayısını gösterecek. Eski uyarılar güncel oyun ekranıyla aynı görsel dili kullanacak. Karbasan ürünleri daha hacimli görünecek. Panayır kutusu daha uzun bir animasyonla gerçek bir kapak gibi açılacak. Hedef 60 FPS.
+
+### 23 Aralık 2026 — Çanta hareketi ve Panayır kutuları
+
+Erdi, yeni içeriğin daha kolay fark edilmesi için çantanın art arda birkaç kez zıplamasını istedi. Panayır'daki kutular beklerken hafifçe aşağı yukarı süzülecek. Kutu açılışlarını deneyebilmek için simülatördeki test kaydına bilet eklenecek.
+
+### 23 Aralık 2026 — Panayır ödüllerinin sayaçlara uçuşu
+
+Erdi, Panayır'daki kutu açılışını yeterince gerçekçi bulmadı. Kapağın daha fazla ara pozla açılmasını istedi. Kutudan çıkan enerji ve elmas simgeleri üstteki ilgili sayaçlara uçacak. Her sayaç kendi simgesi ulaştığında hafifçe zıplayacak. Hedef 60 FPS.
+
+### 23 Aralık 2026 — Panayır kutlaması
+
+Erdi sandığın mevcut açılışını beğendi. Ödüller çıkarken görünen yıldız ve parlama efektini yapay buldu. Sandık korunacak. Kutlama, ödüllerle birlikte kutudan yükselip sağda ve solda açılan havai fişeklerle yapılacak. Simgelerin sayaçlara uçuşu ve sayaç tepkileri korunacak.
+
+### 23 Aralık 2026 — Panayır ödül kartları ve eski sayfa zeminleri
+
+Erdi, sandıktan çıkan enerji ve elmasın altında kalan açık bej kartları eski tasarıma örnek gösterdi. Aynı tarz arka planların tüm arayüzde aranmasını ve güncel tasarımla değiştirilmesini istedi. Önceki parşömen kararının renk ve doku tercihi bu sayfalar için geçerliliğini yitirdi. Ortak bileşenler ve mevcut oyun işlevleri korunuyor.
+
+### 23 Aralık 2026 — Tahta işaretlerinin görünürlüğü
+
+Erdi seçili ürün, birleştirilebilir ürünler ve göreve verilebilecek ürünlerin tahtada fazla silik kaldığını belirtti. Bu üç durumun eskisi gibi belirgin görünmesini ve animasyonların 60 FPS hedefiyle çalışmasını istedi. Önceki hafif vurgu kararı, işaretlerin görünürlüğü açısından bu istekle güncellendi.
+
+### 23 Aralık 2026 — Karbasan tahta oranları ve eski işaret renkleri
+
+Erdi, değişikliklerin önce Karbasan’da denenmesini istedi. Tahtanın dış çerçevesi ve beş üretici ilk üç görev kartıyla aynı kenarlara oturacak. Tahta genişlerken yüksekliği de artacak. Diğer şehirlerin yerleşimi bu aşamada korunacak.
+
+Birleşme adaylarında mor yerine mağaza sürümündeki renk kullanılacak. Tamamlanan ürünün sağ alt köşesinde halkasız, hafifçe büyüyüp küçülen bir tik olacak. Ürün de önceki sürümdeki gibi hareket edecek. Erdi ilk halkasız tiki biraz büyük buldu ve küçültülmesini istedi. Telefonda özellikle görev teslimi sırasında kare süreleri ölçülecek.
+
+### 23 Aralık 2026 — Şehir geçişlerinde oynanabilirlik ve ödüller
+
+Erdi, Mavikoy 10/10 olduktan sonra Demirocak için genel seviye 33'e kadar bekleme sorununu bildirdi. Tüm şehirlerde ilerleme yolu açık kalmalı. Isınma siparişleri ilk üreticinin birinci veya ikinci kademe ürünlerini tekrarlayarak ilerleme açığı yaratmamalı. Önceki düşük kademe korumaları ve mevcut bilet göstergesi korunacak.
+
+Siparişin ürününe yakın dokunulduğunda ilgili tarif açılacak. Erdi teslim, sandık ve başarı için üç kısa oyun kaydı paylaştı. Masterland'in ürünleri, ödül miktarları ve sayaçları bu hareketlerin merkezinde olacak.
+
+### 23 Aralık 2026 — Enerji göstergesi ve üretici titreşimi
+
+Erdi, kalan sürenin enerji sayacının hemen altında görünmesini ve benzer göstergelerin bağlı oldukları sayaca yakın durmasını istedi. Üretim kutusuna kısa dokunuş çok hafif bir titreşim verecek. Hesap ekranında ses ve titreşim aynı bölümde ayrı ayrı açılıp kapanacak. Teslim akışı gerçek telefonda peş peşe işlemlerle de kontrol edilecek.
+
+Erdi, titreşimi telefonun genel ayarının engellediğini doğruladı. Hafif darbe denemesinden sonra daha düşük şiddet istedi. Üreticiye kısa dokunuşta ve titreşim ayarı açıldığında tek bir seçim geri bildirimi kullanılacak.
+
+### 23 Aralık 2026 — Karbasan ölçülerinin bütün şehirlere taşınması
+
+Erdi, yalnız Karbasan ile sınırlı denemeyi bitirip tahta genişliği ve etkileşim standartlarını tüm şehirlere taşıma kararı aldı. Her şehir ayrı incelenecek. Mavikoy geçişi simüle edilecek. Yayın öncesi performans kontrolü mevcut oynanışı koruyacak. [Ortak şehir standardı](sehir-ekrani-standardi.md).
+
+### 23 Aralık 2026 — Telefonda şehir ve Panayır denemesi
+
+Erdi, telefonundaki test uygulamasında oynanabilir bütün şehirleri serbestçe gezmek ve Panayır kutularını açmak için 200 bilet istedi. Bu talep yalnızca test sürümü için geçerli.
+
+### 23 Aralık 2026 — Kilitli üretici kutularındaki seviye etiketi
+
+Erdi, tüm şehirlerde seviye şartı karşılanmamış üretici kutularında “Şehir 2” yerine “Seviye 2” yazılmasını istedi. Sayı, üreticinin açılacağı şehir seviyesini gösterir.
+
+### 23 Aralık 2026 — Apple incelemesinden önce mobil temizlik
+
+Erdi, yeni sürüm Apple incelemesine gönderilmeden önce kullanılmayan eski kod ve görsellerin temizlenmesini, yapılan değişikliklerin risk ve performans açısından topluca incelenmesini istedi.
+
+### 23 Aralık 2026 — Avatarlar ve sürüm geçişinde kayıt sürekliliği
+
+Erdi, avatarların yeni sanat yönüne göre yeniden üretilmesini istedi. Güncellemede öncelik, mevcut oyuncuların cihazda veya bulutta bıraktıkları şehirde aynı ürünlerle aynı tahta konumlarından devam edebilmesi. Paket temizliği görsel kaliteyi düşürmemeli.
+
+### 23 Aralık 2026 — İnceleme öncesi telefon kontrolü
+
+Erdi, güncel sürümü önce kendi telefonunda kontrol etmek istedi. Apple incelemesine gönderim bu kontrolün ardından vereceği onayı bekliyor.
+
+### 23 Aralık 2026 — Telefon kontrolü ve Apple incelemesi
+
+Erdi, iPhone'daki 63 numaralı denemeyi onayladı. Test modu kapatılarak yeni sürümün Apple incelemesine gönderilmesini, tüm mobil değişikliklerin ve gerekli dosyaların `main` dalına aktarılmasını istedi. Şehir turu ve test biletleri yalnızca ayrı deneme uygulamasında kalır.

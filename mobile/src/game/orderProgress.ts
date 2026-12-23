@@ -1,9 +1,6 @@
 import { city, missingOrderProducer, type Order, type Save } from "./engine";
 import { boardCapacity } from "./grid";
 
-export const fulfilledRequirementColor = "rgba(29, 72, 37, 0.43)";
-export const fulfilledRequirementBorder = "#496e39";
-
 export function orderProgress<T extends Order>(orders: readonly T[], save: Save) {
   const inventory = new Map<string, number>();
   const { board, storage } = city(save);
@@ -32,6 +29,22 @@ export function orderProgress<T extends Order>(orders: readonly T[], save: Save)
   });
 }
 
+type Progress = ReturnType<typeof orderProgress>[number];
+
+/** A board move can leave the displayed requirements and rewards unchanged. */
+export function sameOrderProgress(a: Progress, b: Progress) {
+  return a.order.id === b.order.id &&
+    a.order.gold === b.order.gold &&
+    a.order.xp === b.order.xp &&
+    a.order.warmUp === b.order.warmUp &&
+    a.lockedProducer?.id === b.lockedProducer?.id &&
+    a.requirements.length === b.requirements.length &&
+    a.requirements.every((r, index) => {
+      const other = b.requirements[index]!;
+      return r.item_id === other.item_id && r.quantity === other.quantity && r.available === other.available;
+    });
+}
+
 export function orderItemHighlights(input: readonly Order[], save: Save) {
   return orderProgressHighlights(orderProgress(input, save));
 }
@@ -43,6 +56,29 @@ export function orderProgressHighlights(progress: ReturnType<typeof orderProgres
     for (const requirement of entry.requirements) {
       if (requirement.available === requirement.quantity)
         (entry.ready ? ready : partial).add(requirement.item_id);
+    }
+  }
+  for (const id of ready) partial.delete(id);
+  return { ready, partial };
+}
+
+/** Match the engine's board-first consumption order, including spare duplicates. */
+export function ticketHighlights(
+  entries: Progress[],
+  board: ReturnType<typeof city>["board"],
+) {
+  const ready = new Set<string>();
+  const partial = new Set<string>();
+  for (const entry of entries) {
+    for (const requirement of entry.requirements) {
+      let left = requirement.quantity;
+      for (const tile of board) {
+        if (left === 0) break;
+        if (tile?.item === requirement.item_id) {
+          (entry.ready ? ready : partial).add(tile.id);
+          left--;
+        }
+      }
     }
   }
   for (const id of ready) partial.delete(id);

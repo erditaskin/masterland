@@ -1,3 +1,4 @@
+import { pageInk } from "./pageTheme";
 import { useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
 import { accountStore } from "../account/auth";
@@ -34,7 +35,7 @@ export function AccountDeletionView({
         rect={[90, 750, 1026, 130]}
         size={76}
         bold
-        color="#a93929"
+        color={pageInk.warning}
         align="center"
       >
         Hesabımı sil
@@ -45,7 +46,7 @@ export function AccountDeletionView({
         testID="deletionWarning"
         size={56}
         bold
-        color="#a93929"
+        color={pageInk.warning}
         align="center"
       >
         {anonymous

@@ -7,14 +7,13 @@ import {
 } from "react";
 import {
   Image,
-  Platform,
   View,
   type ImageSourcePropType,
   type ViewStyle,
 } from "react-native";
 import { I18nText } from "./I18nText";
 import { fonts } from "./theme";
-import { useCityTheme } from "./CityThemeProvider";
+import { pageInk } from "./pageTheme";
 
 export type DesignRect = readonly [number, number, number, number];
 const Space = createContext({ scale: 1 / 3, x: 0, y: 0 });
@@ -90,6 +89,8 @@ export const DesignSurface = memo(function DesignSurface({
       style={[
         useDesignRect(rect),
         {
+          // These faces have no children. Clipping lets iOS draw a native layer border.
+          overflow: "hidden",
           borderRadius: radius * scale,
           backgroundColor: fill,
           borderColor: stroke,
@@ -127,7 +128,6 @@ export const DesignText = memo(function DesignText({
   fit?: boolean;
 }) {
   const { scale } = useDesignSpace();
-  const theme = useCityTheme();
   return (
     <View
       pointerEvents="none"
@@ -146,8 +146,8 @@ export const DesignText = memo(function DesignText({
         style={{
           fontFamily: font ?? (bold ? fonts.title : fonts.body),
           fontSize: size * scale,
-          fontWeight: Platform.OS === "android" && bold ? "700" : undefined,
-          color: color ?? theme.ink,
+          fontWeight: bold ? "800" : "500",
+          color: color ?? pageInk.text,
           textAlign: align,
           includeFontPadding: false,
         }}

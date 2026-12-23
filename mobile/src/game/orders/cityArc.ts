@@ -78,7 +78,7 @@ function makeOrder(arc: CityArc, cityID: string, items: { product: Product; quan
 
 const distance = (tier: number, min: number, max: number) => Math.max(0, min - tier, tier - max);
 
-export function settleArc(arc: CityArc, cityID: string, producers: Producer[], xp: number, gold: number) {
+export function settleArc(arc: CityArc, cityID: string, producers: readonly Producer[], xp: number, gold: number) {
   const openingItem = producers[0]?.products[0]?.id;
   // Repair the old quantity-only side cards without changing progression cards.
   const protectedSets = new Set(arc.cards.filter((card) => card.purpose !== "support").map((card) => itemSet(card.requirements)));
@@ -89,7 +89,9 @@ export function settleArc(arc: CityArc, cityID: string, producers: Producer[], x
     protectedSets.add(key);
     return true;
   });
-  while (arc.stage < 10 && varietyReady(arc) && xp >= cityThresholds[arc.stage]!) {
+  // An older save may already have consumed both starters with less than 200 XP.
+  // Continue at the producer gate without paying the starter rewards a second time.
+  while (arc.stage < 10 && varietyReady(arc) && (arc.stage === 1 || xp >= cityThresholds[arc.stage]!)) {
     arc.stage++;
     arc.lowerCards = 0;
     arc.used = [];
@@ -163,6 +165,23 @@ export function settleArc(arc: CityArc, cityID: string, producers: Producer[], x
     .map((part) => part.slice(0, part.lastIndexOf(":"))).sort().join(",");
   const diversityDue = needVariety && xp >= cityThresholds[arc.stage]!;
   const mergeItem = producers[0]?.products[1]?.id;
+  // Keep a one-batch route beside the long chains. Only fill a vacant slot,
+  // never exchange a player's active orders or bypass a producer/variety gate.
+  if (arc.stage >= 6 && !pending && (!needVariety || arc.cards.some((c) => c.purpose === "variety" && c.stage === arc.stage))) {
+    const short = candidates.filter(({ items, set }) =>
+      items.length === 1 && items[0]!.quantity === 1 && items[0]!.product.tier === min && set !== lastOrderItems);
+    const alreadyShort = arc.cards.some((card) => {
+      const line = card.requirements[0]!;
+      return card.requirements.length === 1 && line.quantity === 1 && groups.some(({ items }) =>
+        items[0]?.id === line.item_id);
+    });
+    if (!alreadyShort && short.length) {
+      const choice = short.reduce((oldest, item) =>
+        (lastDelivery.get(item.set) ?? -1) < (lastDelivery.get(oldest.set) ?? -1) ? item : oldest);
+      arc.cards.push(makeOrder(arc, cityID, choice.items, "normal"));
+      active.add(choice.set);
+    }
+  }
   while (arc.cards.length < 5) {
     const isTutorialSlot = !pending && cityID === "city6" && arc.stage === 2 && !diversityDue &&
       !!mergeItem && !active.has(mergeItem) && !arc.history.some((entry) => entry === `${mergeItem}:1`);
@@ -222,7 +241,7 @@ export function settleArc(arc: CityArc, cityID: string, producers: Producer[], x
   }
 }
 
-export function deliverArc(arc: CityArc, id: string, producers: Producer[]) {
+export function deliverArc(arc: CityArc, id: string, producers: readonly Producer[]) {
   const card = arc.cards.find((entry) => entry.id === id);
   if (!card) return;
   arc.cards = arc.cards.filter((entry) => entry.id !== id);

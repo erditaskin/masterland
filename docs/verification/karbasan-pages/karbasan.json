@@ -1,0 +1,68 @@
+{
+  "screen": {
+    "area": [
+      0,
+      0,
+      1206,
+      2622
+    ],
+    "total": 3162132,
+    "misses": 11059,
+    "matchPercent": 99.6503
+  },
+  "hud": {
+    "area": [
+      0,
+      186,
+      1206,
+      318
+    ],
+    "total": 159192,
+    "misses": 1367,
+    "matchPercent": 99.1413
+  },
+  "ticket": {
+    "area": [
+      0,
+      480,
+      782,
+      720
+    ],
+    "total": 187680,
+    "misses": 146,
+    "matchPercent": 99.9222
+  },
+  "board": {
+    "area": [
+      36,
+      709,
+      1170,
+      2049
+    ],
+    "total": 1519560,
+    "misses": 0,
+    "matchPercent": 100
+  },
+  "shelf": {
+    "area": [
+      0,
+      2049,
+      1206,
+      2352
+    ],
+    "total": 365418,
+    "misses": 0,
+    "matchPercent": 100
+  },
+  "dock": {
+    "area": [
+      0,
+      2352,
+      1206,
+      2520
+    ],
+    "total": 202608,
+    "misses": 0,
+    "matchPercent": 100
+  }
+}

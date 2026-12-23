@@ -1,3 +1,4 @@
+import { pageSurface } from "./pageTheme";
 import { accountText, contentText, languageStore } from "../i18n/locale";
 import {
   Fragment,
@@ -120,7 +121,7 @@ function TestStore() {
             key={offer.sku}
             style={{
               padding: 12,
-              backgroundColor: "#f9dfac",
+              ...pageSurface.card,
               borderRadius: 12,
             }}
           >

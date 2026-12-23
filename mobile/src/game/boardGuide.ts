@@ -1,7 +1,7 @@
 import { boardCapacity } from "./grid";
-import { city, cityProducers, count, name, producerAccessLevel, producerRequiredLevel, producerUnlockCost, needsEmergencyBoardSpace, productionPlan, product, type Order, type Save } from "./engine";
+import { city, cityProducers, count, producerAccessLevel, producerRequiredLevel, producerUnlockCost, needsEmergencyBoardSpace, productionPlan, product, type Order, type Save } from "./engine";
 import { orderProgress } from "./orderProgress";
-import type { Language } from "../i18n/locale";
+import { contentText, type Language } from "../i18n/locale";
 
 const messages = {
   "guide.tutorial.unlockBakery": ["Sıradaki ürün fırında. Zencefilli Fırın’ı kazandığın altınla aç.", "The next order needs the bakery. Unlock it with your gold."],
@@ -104,12 +104,23 @@ export function renderBoardGuide(guide: BoardGuide, language: Language) {
 export function resolveBoardGuide(
   save: Save, orders: readonly Order[], selected: number | null, now: number,
 ): BoardGuide {
+  return guideForProgress(save, orderProgress(orders, save), selected, undefined, now);
+}
+
+// The live store clears expired producer timers when it advances the board.
+export function guideForProgress(
+  save: Save,
+  progress: ReturnType<typeof orderProgress>,
+  selected: number | null,
+  language: Language | undefined,
+  now = 0,
+): BoardGuide {
+  const name = (id: string) => contentText(id + "_name", language);
   const current = city(save);
   const board = current.board.slice(0, boardCapacity(save.cityID));
   const itemID = selected === null ? undefined : board[selected]?.item;
   const item = itemID ? product(itemID) : undefined;
   const producers = cityProducers(save);
-  const progress = orderProgress(orders, save);
   const ready = progress.find((entry) => entry.ready);
   const full = !board.includes(null);
   const initial = producers[0]!;
@@ -120,7 +131,7 @@ export function resolveBoardGuide(
     case "welcome":
       return save.cityID === "city6" ? hint(current.arc ? "guide.tutorial.firstSnowball" : "guide.city6.a") : hint("guide.board.welcome", { town: name(save.cityID) });
     case "produce":
-      return hint("guide.tutorial.produce", { producer: initial.name });
+      return hint("guide.tutorial.produce", { producer: name(initial.id) });
     case "merge":
       return hint(board.filter((t) => t?.item === initial.products[0]?.id).length >= 2 ? "guide.tutorial.merge" : "guide.tutorial.match");
     case "deliver": {
@@ -159,24 +170,25 @@ export function resolveBoardGuide(
           line.item_id === item.id && count(save, item.id) - 2 < line.quantity));
         if (threatened) return hint("guide.merge.keepForReady", undefined, threatened.order.id);
       }
-      if (match) return hint(afterMergeReady ? "guide.merge.finishesOrder" : "guide.merge.helpsOrder", { next: next.name }, target.order.id);
+      if (match) return hint(afterMergeReady ? "guide.merge.finishesOrder" : "guide.merge.helpsOrder", { next: name(next.id) }, target.order.id);
       if (full) return hint(needsEmergencyBoardSpace(save) ? "guide.board.emergencySpace" : "guide.board.full");
       if (current.storage.some((tile) => tile.item === item.id)) return hint("guide.merge.storageMatch");
-      if ((current.batches[producer.id]?.readyAt ?? 0) > now) return hint("guide.merge.producerCooling", { producer: producer.name });
-      if (save.stamina < productionPlan(save, producer).cost) return hint("guide.board.energy");
-      const direct = productionPlan(save, producer).product?.id === item.id &&
+      if ((current.batches[producer.id]?.readyAt ?? 0) > now) return hint("guide.merge.producerCooling", { producer: name(producer.id) });
+      const plan = productionPlan(save, producer);
+      if (save.stamina < plan.cost) return hint("guide.board.energy");
+      const direct = plan.product?.id === item.id &&
         (item.tier === 1 || save.discoveries.includes(item.id));
-      return hint(direct ? "guide.merge.makeMatch" : "guide.merge.buildMatch", { producer: producer.name });
+      return hint(direct ? "guide.merge.makeMatch" : "guide.merge.buildMatch", { producer: name(producer.id) });
     }
-    if (need > 0) return hint("guide.order.selectedNeedMore", { qty: need, item: item.name }, order!.order.id);
-    if (missing) return hint("guide.order.selectedCovered", { qty: missing.quantity - missing.available, missing: product(missing.item_id).name }, order!.order.id);
+    if (need > 0) return hint("guide.order.selectedNeedMore", { qty: need, item: name(item.id) }, order!.order.id);
+    if (missing) return hint("guide.order.selectedCovered", { qty: missing.quantity - missing.available, missing: name(missing.item_id) }, order!.order.id);
     if (!next) return hint("guide.item.maxTier");
     if (item.id === "frostpine-item-1-2") return hint("guide.frostpine.snowmanBody.quip");
     if (item.id === "frostpine-item-2-3") return hint("guide.frostpine.gingerbread.quip");
     const producerSlot = producers.indexOf(producer!);
     const flavor = `guide.${save.cityID}.producer${producerSlot + 1}`;
     if ((current.arc?.sequence ?? current.repeatIndex) % 2 === 1 && flavor in messages) return hint(flavor as GuideKey);
-    return hint("guide.item.chainTip", { tier: item.tier, next: next.name });
+    return hint("guide.item.chainTip", { tier: item.tier, next: name(next.id) });
   }
   if (ready) return hint("guide.board.readyOrder", undefined, ready.order.id);
   const warmUp = progress.find(({ order }) => order.warmUp);
@@ -185,12 +197,12 @@ export function resolveBoardGuide(
   const gate = current.arc?.cards.find((card) => card.purpose === "gate");
   const gateProducer = gate && producers.find((producer) => producer.id === gate.producerID);
   if (gate && gateProducer && current.owned.includes(gateProducer.id))
-    return hint("guide.board.prepareGate", { producer: gateProducer.name, item: product(gate.requirements[0]!.item_id).name }, gate.id);
+    return hint("guide.board.prepareGate", { producer: name(gateProducer.id), item: name(gate.requirements[0]!.item_id) }, gate.id);
   const locked = producers.find((p) => !current.owned.includes(p.id) && producerAccessLevel(save) >= producerRequiredLevel(save, p));
   if (locked) {
     const cost = producerUnlockCost(save, locked);
     return hint(save.gold >= cost ? "guide.board.unlockProducer" : "guide.board.unlockNeedsGold",
-      { producer: locked.name, gold: Math.max(0, cost - save.gold) });
+      { producer: name(locked.id), gold: Math.max(0, cost - save.gold) });
   }
   if (save.stamina <= 0) return hint("guide.board.energy");
   return townMessages ? hint(townMessages[(current.arc?.sequence ?? current.repeatIndex) % townMessages.length]!) : hint("guide.board.welcome", { town: name(save.cityID) });

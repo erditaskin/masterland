@@ -1,5 +1,6 @@
 import { city, product, type Order, type Save } from "../game/engine";
 import { lateWarmUpStage } from "../game/orders/warmUp";
+import { tierRange } from "../game/orders/cityArc";
 import { orderProgress } from "../game/orderProgress";
 
 export { orderItemHighlights } from "../game/orderProgress";
@@ -69,6 +70,14 @@ export function prioritizeOrderProgress(input: Order[], save: Save) {
       const front = ranked.reduce((last, { ready, order }, index) =>
         ready && (!late || order.xp > 0) ? index + 1 : last, 0);
       ranked.splice(Math.max(front, featured >= 0 ? 1 : 0), 0, ...progress.slice(main.length));
+    }
+    // A returning warm-up must not push the affordable main order off the first page at 10/10.
+    if (arc && arc.stage >= 6 && (!warmUp || arc.stage === 10) && featured < 0 &&
+        !ranked[2]?.ready && !ranked[2]?.order.warmUp) {
+      const [floor] = tierRange(arc.stage);
+      const short = ranked.findIndex(({ order, requirements, lockedProducer }) => !order.warmUp && !lockedProducer &&
+        requirements.length === 1 && requirements[0]!.quantity === 1 && product(requirements[0]!.item_id).tier === floor);
+      if (short > 2) ranked.splice(2, 0, ranked.splice(short, 1)[0]!);
     }
     return ranked;
   }

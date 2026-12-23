@@ -1,8 +1,44 @@
-import { AppleAuthenticationButton, AppleAuthenticationButtonStyle, AppleAuthenticationButtonType } from "expo-apple-authentication";
+import { AppleAuthenticationButton, AppleAuthenticationButtonStyle, AppleAuthenticationButtonType, isAvailableAsync } from "expo-apple-authentication";
+import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import type { LoginProvider } from "../account/auth";
 import { Button } from "./Controls";
 import { useDesignSpace } from "./DesignSpace";
+
+let appleAvailable: boolean | undefined;
+
+export function useAppleButtonAvailability() {
+  const [available, setAvailable] = useState(appleAvailable);
+  useEffect(() => {
+    if (available !== undefined) return;
+    let mounted = true;
+    void isAvailableAsync().then((result) => {
+      appleAvailable = result;
+      if (mounted) setAvailable(result);
+    }).catch(() => {});
+    return () => { mounted = false; };
+  }, [available]);
+  return available === true;
+}
+
+// Let iOS initialize its system button once during startup. Drop it after
+// layout without showing a sign-in action or requesting credentials.
+export function PrepareAppleButton() {
+  const available = useAppleButtonAvailability();
+  const [prepared, setPrepared] = useState(false);
+  if (!available || prepared) return null;
+  return (
+    <View pointerEvents="none" accessibilityElementsHidden style={{ position: "absolute", opacity: 0 }}>
+      <AppleAuthenticationButton
+        buttonType={AppleAuthenticationButtonType.CONTINUE}
+        buttonStyle={AppleAuthenticationButtonStyle.BLACK}
+        style={{ width: 300, height: 48 }}
+        onLayout={() => setPrepared(true)}
+        onPress={() => {}}
+      />
+    </View>
+  );
+}
 
 const providers = {
   google: {

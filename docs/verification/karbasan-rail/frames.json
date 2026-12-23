@@ -1,0 +1,78 @@
+{
+  "duringAccessibilityChecks": [
+    {
+      "view": "fair-regular",
+      "sampledAt": 1797980059814,
+      "count": 128,
+      "duration": 2183.3333333432674,
+      "fps": 58.625954198206536,
+      "p95ms": 16.66666668653488,
+      "p99ms": 35.216916650533676,
+      "framesOver20ms": 3,
+      "framesOver33ms": 2,
+      "longest": 44.65504166483879
+    },
+    {
+      "view": "fair-surprise",
+      "sampledAt": 1797980051681,
+      "count": 148,
+      "duration": 2483.3333333283663,
+      "fps": 59.597315436360816,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 1,
+      "framesOver33ms": 1,
+      "longest": 33.33333334326744
+    },
+    {
+      "view": "fair-bonus",
+      "sampledAt": 1797980054831,
+      "count": 131,
+      "duration": 2183.3333333283663,
+      "fps": 60.0000000001365,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    }
+  ],
+  "withoutAccessibilityChecks": [
+    {
+      "view": "fair-regular",
+      "sampledAt": 1797980084831,
+      "count": 131,
+      "duration": 2183.3333333283663,
+      "fps": 60.0000000001365,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    {
+      "view": "fair-surprise",
+      "sampledAt": 1797980076214,
+      "count": 149,
+      "duration": 2483.3333333432674,
+      "fps": 59.99999999975998,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    },
+    {
+      "view": "fair-bonus",
+      "sampledAt": 1797980079114,
+      "count": 131,
+      "duration": 2183.3333333283663,
+      "fps": 60.0000000001365,
+      "p95ms": 16.66666668653488,
+      "p99ms": 16.66666668653488,
+      "framesOver20ms": 0,
+      "framesOver33ms": 0,
+      "longest": 16.66666668653488
+    }
+  ]
+}

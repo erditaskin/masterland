@@ -1,3 +1,4 @@
+import Motion, { useAnimatedStyle, withTiming } from "react-native-reanimated";
 import { centeredHitRect } from "./layout";
 import { displayText } from "../i18n/display";
 import { languageStore } from "../i18n/locale";
@@ -5,20 +6,17 @@ import { I18nText as Text } from "./I18nText";
 import React, { useMemo, useSyncExternalStore } from "react";
 import {
   Animated,
-  Platform,
   Pressable,
-  TextInput,
-  type TextInputProps,
   type AccessibilityRole,
   View,
   type ViewStyle,
   type StyleProp,
   type TextStyle,
 } from "react-native";
-import { colors, fonts, parchment } from "./theme";
-import { useCityTheme } from "./CityThemeProvider";
-import { semanticColors } from "./cityTheme";
+import { fonts, parchment } from "./theme";
+import { pageInk, pageSurface } from "./pageTheme";
 import {
+  DesignBox,
   DesignSurface,
   DesignText,
   useDesignRect,
@@ -42,7 +40,6 @@ export function Label({
   numberOfLines?: number;
   style?: StyleProp<TextStyle>;
 }) {
-  const theme = useCityTheme();
   return (
     <Text
       numberOfLines={numberOfLines}
@@ -51,15 +48,9 @@ export function Label({
       style={[
         {
           fontFamily: title ? fonts.title : fonts.body,
-          fontWeight: Platform.OS === "android" && title ? "700" : undefined,
+          fontWeight: title ? "800" : "500",
           fontSize: size,
-          color:
-            color ??
-            (tone === "muted"
-              ? theme.mutedInk
-              : tone === "success"
-                ? semanticColors.success
-                : theme.ink),
+          color: color ?? (tone === "muted" ? pageInk.muted : tone === "success" ? pageInk.success : pageInk.text),
           includeFontPadding: false,
         },
         style,
@@ -160,35 +151,16 @@ export function Button({
     </Pressable>
   );
 }
-const paperButtonSurface: ViewStyle = {
-  borderRadius: parchment.radius,
-  backgroundColor: parchment.paper,
-  backgroundImage: parchment.gradient,
-  borderWidth: 1,
-  borderBottomWidth: 2,
-  borderColor: parchment.edge,
+const buttonFaces = {
+  primary: { top: "#14987f", base: "#004544", edge: "#efbc63" },
+  gem: { top: "#8551bf", base: "#472086", edge: "#f3bf75" },
+  secondary: { top: "#375e8c", base: "#102b51", edge: "#dfad61" },
+  muted: { top: "#304d6b", base: "#132b45", edge: "#7293b4" },
+  danger: { top: "#d94746", base: "#821f34", edge: "#f4bf68" },
+  disabled: { top: "#435774", base: "#283950", edge: "#667f99" },
 };
+
 /** Non-interactive face for a button already owned by its surrounding achievement card. */
-export function AppButtonStamp({ text }: { text: string }) {
-  const theme = useCityTheme();
-  return (
-    <View
-      style={[
-        paperButtonSurface,
-        {
-          paddingHorizontal: 10,
-          paddingVertical: 3,
-          backgroundColor: theme.paper,
-          borderColor: theme.edge,
-        },
-      ]}
-    >
-      <Label title size={12} color={parchment.greenInk}>
-        {text}
-      </Label>
-    </View>
-  );
-}
 export function AppProgress({
   value,
   total,
@@ -198,7 +170,6 @@ export function AppProgress({
   total: number;
   label?: string;
 }) {
-  const theme = useCityTheme();
   const fraction = total > 0 ? Math.max(0, Math.min(1, value / total)) : 0;
   return (
     <View
@@ -207,8 +178,8 @@ export function AppProgress({
         width: "100%",
         borderRadius: 5,
         borderWidth: 1,
-        borderColor: theme.edge,
-        backgroundColor: theme.paper,
+        borderColor: "#c59d58",
+        backgroundColor: "#0a1c35",
         overflow: "hidden",
       }}
     >
@@ -219,11 +190,12 @@ export function AppProgress({
           left: 0,
           bottom: 0,
           width: `${fraction * 100}%`,
-          backgroundColor: semanticColors.success,
+          backgroundColor: "#1ec693",
+          backgroundImage: "linear-gradient(180deg,#92ffce,#17be94 48%,#067566)",
         }}
       />
       {label && (
-        <Label title size={11} style={{ textAlign: "center" }}>
+        <Label title size={11} color="#ffffff" style={{ textAlign: "center" }}>
           {label}
         </Label>
       )}
@@ -250,52 +222,35 @@ export function AppButton({
   designRect?: DesignRect;
   selected?: boolean;
 }) {
-  const theme = useCityTheme();
   const space = useDesignSpace();
   const hit = designRect
     ? centeredHitRect(designRect, space.scale)
     : ([0, 0, 0, 0] as const);
   const placement = useDesignRect(hit);
-  const primary = tone === "primary";
-  const gem = tone === "gem";
-  const fill = disabled
-    ? semanticColors.disabled
-    : gem ? "#4d218c" : primary
-      ? theme.primary
-      : theme.paper;
-  const top = disabled
-    ? "#c6c8c4"
-    : gem ? "#8151c8" : primary
-      ? theme.primaryLight
-      : theme.paperLight;
+  const { top, base, edge } = buttonFaces[disabled ? "disabled" : tone];
+  const ink = disabled || tone === "muted" ? pageInk.muted : pageInk.text;
   if (designRect) {
     const [x, y, w, h] = designRect;
-    const ink = disabled
-      ? "#f5f4ef"
-      : gem ? "#fff5ff" : primary
-        ? theme.onPrimary
-        : tone === "danger"
-          ? semanticColors.danger
-          : theme.ink;
     return (
       <>
-        <DesignSurface rect={[x, y + 6, w, h]} fill="#9c6e38" radius={h / 2} />
+        <DesignSurface rect={[x, y + 6, w, h]} fill="#06142c" radius={h / 2} />
         <DesignSurface
           rect={designRect}
-          fill={disabled ? "#d0d1cd" : top}
-          end={fill}
-          stroke={theme.edge}
+          fill={top}
+          end={base}
+          stroke={edge}
           radius={h / 2}
         />
         <DesignSurface
           rect={[x + 6, y + 6, w - 12, h - 12]}
-          stroke="#fff0c5"
+          stroke="#ffffff38"
           radius={h / 2 - 6}
           line={2}
         />
         <DesignText
           rect={[x + 18, y + 4, w - 36, h - 8]}
           size={44}
+          fit
           bold
           color={ink}
           align="center"
@@ -331,17 +286,17 @@ export function AppButton({
       disabled={disabled}
       selected={selected}
       style={[
-        paperButtonSurface,
         {
           minHeight: parchment.controlHeight,
           paddingHorizontal: 14,
           paddingVertical: 9,
           marginVertical: 4,
-          opacity: 1,
-          borderColor: disabled ? "#999b95" : theme.edge,
+          borderWidth: 1,
+          borderBottomWidth: 2,
+          borderColor: edge,
           borderRadius: 18,
-          backgroundColor: fill,
-          backgroundImage: `linear-gradient(180deg, ${top} 0%, ${fill} 100%)`,
+          backgroundColor: base,
+          backgroundImage: `linear-gradient(180deg, ${top} 0%, ${base} 100%)`,
         },
         style,
       ]}
@@ -349,17 +304,7 @@ export function AppButton({
       <Label
         title
         size={parchment.fontSize}
-        color={
-          disabled
-            ? semanticColors.disabledInk
-            : gem ? "#fff5ff" : primary
-              ? theme.onPrimary
-              : tone === "muted"
-                ? theme.mutedInk
-                : tone === "danger"
-                  ? semanticColors.danger
-                  : theme.ink
-        }
+        color={ink}
         style={{ textAlign: "center", lineHeight: 19 }}
       >
         {text}
@@ -370,6 +315,21 @@ export function AppButton({
 // Existing call sites inherit the common parchment button rather than a second design.
 export const ActionButton = AppButton;
 
+function SettingSwitch({ checked, scale, reduced }: { checked: boolean; scale: number; reduced: boolean }) {
+  const movement = useAnimatedStyle(() => {
+    const x = checked ? 66 * scale : 0;
+    return { transform: [{ translateX: reduced ? x : withTiming(x, { duration: 130 }) }] };
+  });
+  return (
+    <Motion.View
+      style={[
+        { width: 62 * scale, height: 62 * scale, borderRadius: 32 * scale, backgroundColor: "#fff8dd" },
+        movement,
+      ]}
+    />
+  );
+}
+
 export function AppCheckbox({
   label,
   checked,
@@ -377,6 +337,7 @@ export function AppCheckbox({
   testID,
   designRect,
   checkPosition = "right",
+  reduced = false,
 }: {
   label: string;
   checked: boolean;
@@ -384,43 +345,54 @@ export function AppCheckbox({
   testID?: string;
   designRect?: DesignRect;
   checkPosition?: "left" | "right";
+  reduced?: boolean;
 }) {
-  const theme = useCityTheme();
   const space = useDesignSpace();
-  const hit = designRect
-    ? centeredHitRect(designRect, space.scale)
-    : ([0, 0, 0, 0] as const);
+  const hit = designRect ? centeredHitRect(designRect, space.scale) : ([0, 0, 0, 0] as const);
   const placement = useDesignRect(hit);
   if (designRect) {
     const [x, y] = designRect;
     const left = checkPosition === "left",
-      box: DesignRect = left ? [x, y + 50, 75, 75] : [x + 830, y + 15, 72, 72];
+      box: DesignRect = left ? [x, y + 50, 75, 75] : [x + 757, y + 10, 153, 85];
     return (
       <>
         <DesignText
-          rect={left ? [x + 115, y, 830, 220] : [x, y, 770, 105]}
+          rect={left ? [x + 115, y, 830, 220] : [x, y, 735, 105]}
           size={left ? 45 : 44}
           accessible={false}
         >
           {label}
         </DesignText>
-        <DesignSurface
-          rect={box}
-          fill={theme.paperLight}
-          stroke={theme.edge}
-          radius={10}
-        />
-        {checked && (
-          <DesignText
-            rect={left ? [x - 5, y + 45, 84, 84] : [x + 825, y + 10, 84, 84]}
-            size={61}
-            bold
-            color="#34852b"
-            align="center"
-            accessible={false}
+        {left ? (
+          <>
+            <DesignSurface rect={box} fill={checked ? "#075b54" : "#091c36"} stroke={checked ? pageInk.success : pageInk.rule} radius={16} />
+            {checked && (
+              <DesignText
+                rect={[x - 5, y + 45, 84, 84]}
+                size={61}
+                bold
+                color={pageInk.success}
+                align="center"
+                accessible={false}
+              >
+                ✓
+              </DesignText>
+            )}
+          </>
+        ) : (
+          <DesignBox
+            rect={box}
+            style={{
+              backgroundColor: checked ? "#087562" : "#465876",
+              borderRadius: 48 * space.scale,
+              borderWidth: 1.2,
+              borderColor: "#ce923f",
+              justifyContent: "center",
+              paddingHorizontal: space.scale * 9,
+            }}
           >
-            ✓
-          </DesignText>
+            <SettingSwitch checked={checked} scale={space.scale} reduced={reduced} />
+          </DesignBox>
         )}
         <Button
           label={label}
@@ -434,7 +406,7 @@ export function AppCheckbox({
             top: (box[1] - hit[1]) * space.scale,
             width: box[2] * space.scale,
             height: box[3] * space.scale,
-            borderRadius: 10 * space.scale,
+            borderRadius: (left ? 10 : 48) * space.scale,
           }}
         >
           <View />
@@ -464,79 +436,24 @@ export function AppCheckbox({
             width: 25,
             height: 25,
             borderWidth: 1.5,
-            borderColor: theme.edge,
-            borderRadius: 4,
-            transform: [{ rotate: "-3deg" }],
-            backgroundColor: "#f0cf8c44",
+            borderColor: checked ? pageInk.success : pageInk.rule,
+            borderRadius: 6,
+            backgroundColor: checked ? "#075b54" : "#091c36",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
           {checked && (
-            <Label
-              size={27}
-              color={parchment.greenInk}
-              style={{ fontStyle: "italic", lineHeight: 29 }}
-            >
+            <Label size={20} color={pageInk.success} style={{ lineHeight: 23 }}>
               ✓
             </Label>
           )}
         </View>
-        <Label size={15} style={{ flex: 1, fontStyle: "italic" }}>
+        <Label size={15} style={{ flex: 1 }}>
           {label}
         </Label>
       </View>
     </Button>
-  );
-}
-
-export function AppInput({ style, ...props }: TextInputProps) {
-  const theme = useCityTheme();
-  return (
-    <TextInput
-      placeholderTextColor={theme.mutedInk}
-      selectionColor={theme.primary}
-      {...props}
-      style={[
-        {
-          minHeight: parchment.controlHeight,
-          borderBottomWidth: 1,
-          borderColor: parchment.edge,
-          backgroundColor: "#f0cf8c33",
-          paddingHorizontal: 10,
-          paddingVertical: 8,
-          borderRadius: 5,
-          color: theme.ink,
-          fontFamily: fonts.body,
-          fontSize: 15,
-          fontStyle: "italic",
-        },
-        style,
-      ]}
-    />
-  );
-}
-
-export function AppChoice({
-  selected,
-  style,
-  ...props
-}: React.ComponentProps<typeof Button>) {
-  const theme = useCityTheme();
-  return (
-    <Button
-      {...props}
-      selected={selected}
-      style={[
-        {
-          borderRadius: parchment.radius,
-          borderWidth: selected ? 2 : 1,
-          borderColor: selected ? theme.primary : theme.edge,
-          backgroundColor: selected ? theme.selected : theme.paper,
-        },
-        style,
-      ]}
-    />
   );
 }
 
@@ -547,7 +464,6 @@ export function AppCloseButton({
   onPress: () => void;
   testID?: string;
 }) {
-  const theme = useCityTheme();
   return (
     <Button
       label="Bitti"
@@ -563,12 +479,10 @@ export function AppCloseButton({
           borderRadius: 16,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: theme.paper,
-          borderColor: theme.edge,
-          borderWidth: 1,
+          ...pageSurface.ruby,
         }}
       >
-        <Label size={23} color={parchment.ink} style={{ lineHeight: 27 }}>
+        <Label size={23} color={pageInk.text} style={{ lineHeight: 27 }}>
           ×
         </Label>
       </View>
@@ -578,7 +492,7 @@ export function AppCloseButton({
 export function Divider() {
   return (
     <View
-      style={{ height: 1, backgroundColor: colors.outline, marginVertical: 12 }}
+      style={{ height: 1, backgroundColor: pageInk.rule, marginVertical: 12 }}
     />
   );
 }

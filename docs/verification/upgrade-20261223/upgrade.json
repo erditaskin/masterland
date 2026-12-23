@@ -1,0 +1,24 @@
+{
+  "iOS": {
+    "sameFirstBoot": true,
+    "sameSecondBoot": true,
+    "cities": 10,
+    "tiles": 395
+  },
+  "api": {
+    "roundTrips": 30,
+    "productionSaveValidation": true
+  },
+  "catalog": {
+    "city6": 46,
+    "city1": 46,
+    "city2": 41,
+    "city3": 39,
+    "city4": 37,
+    "city5": 37,
+    "city17": 34,
+    "city7": 36,
+    "city8": 39,
+    "city9": 40
+  }
+}

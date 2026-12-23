@@ -3,8 +3,7 @@ import * as Apple from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import * as Browser from "expo-web-browser";
 import type { AccountUser } from "./sessionClient";
-import { guestRegistrationRequest, clearGuestRegistrationRequest } from "./client";
-import { accountClient, accountConfig, authRedirect } from "./client";
+import { accountClient, accountConfig, authRedirect, guestRegistrationRequest, clearGuestRegistrationRequest } from "./client";
 import { oauthCode } from "./oauthReturn";
 export type LoginProvider = "apple" | "google" | "facebook";
 interface AccountSnapshot {

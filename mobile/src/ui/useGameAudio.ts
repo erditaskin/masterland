@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/immutability -- Expo Audio volume is a documented native handle property. */
+/* Expo Audio volume is a documented native handle property. */
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { AppState } from "react-native";
 import { setAudioModeAsync, useAudioPlayer } from "expo-audio";

@@ -1,6 +1,6 @@
 import { product, producerCatalog as producers } from "../game/engine";
 import { DesignContent } from "./DesignContent";
-import { DesignText } from "./DesignSpace";
+import { DesignSurface, DesignText } from "./DesignSpace";
 import { DesignItem } from "./BoardChrome";
 import { accountText as tx } from "../i18n/locale";
 import { AppButton } from "./Controls";
@@ -18,11 +18,13 @@ export function ItemDetails({
     producer = producers[item.producer]!;
   return (
     <DesignContent end={2080}>
-      <DesignItem id={itemID} rect={[350, 740, 506, 506]} />
-      <DesignText rect={[90, 1280, 1026, 115]} size={70} bold align="center">
+      <DesignSurface rect={[90, 730, 1026, 532]} fill="#27466f" end="#0d203f" stroke="#dda451" radius={44} line={5} />
+      <DesignSurface rect={[371, 764, 464, 464]} fill="#ffffff22" end="#ffffff06" stroke="#ffd49875" radius={232} />
+      <DesignItem id={itemID} rect={[392, 785, 422, 422]} />
+      <DesignText rect={[90, 1280, 1026, 115]} size={70} bold fit align="center">
         {item.name}
       </DesignText>
-      <DesignText rect={[90, 1410, 1026, 90]} size={42} align="center">
+      <DesignText rect={[90, 1410, 1026, 90]} size={42} fit align="center">
         {tx(`Basamak ${item.tier}`, `Tier ${item.tier}`)} · {producer.name}
       </DesignText>
       <DesignText rect={[130, 1530, 946, 150]} size={43} align="center">
@@ -40,7 +42,7 @@ export function ItemDetails({
       <AppButton
         designRect={[90, onDiscard ? 1910 : 1740, 1026, 132]}
         text={tx("Üreticiyi gör", "View producer")}
-        tone="secondary"
+        tone="primary"
         onPress={onProducer}
       />
     </DesignContent>

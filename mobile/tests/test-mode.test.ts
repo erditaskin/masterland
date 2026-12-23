@@ -1,6 +1,39 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+
+test("the Store preset overrides local QA flags and keeps the shipped save and purchase routes", () => {
+  execFileSync("sh", ["-ec", '. ./scripts/store-release-env.sh; exec "$1" --import tsx -e "$2"', "store", process.execPath, `
+    const assert = require("node:assert/strict");
+    const mode = require("./src/game/testMode.ts");
+    const apple = require("./src/game/appleRelease.ts");
+    const { resolveSaveNamespace } = require("./src/state/saveNamespace.ts");
+    assert.equal(mode.productionRelease, true);
+    for (const key of ["testModeEnabled", "cityTourTestEnabled", "energyBoostTestEnabled",
+      "storeKitTestEnabled", "rankingPreviewEnabled", "localRankingBackend", "testFlightBeta"]) {
+      assert.equal(mode[key], false, key);
+    }
+    assert.equal(apple.needsAppleReleaseRouting(), true);
+    const env = process.env;
+    assert.equal(env.EXPO_PUBLIC_BACKEND_ENABLED, "true");
+    assert.equal(env.EXPO_PUBLIC_BACKEND_ENV, "production");
+    assert.equal(env.EXPO_PUBLIC_API_URL, "https://api.erdapi.com");
+    assert.equal(env.EXPO_PUBLIC_VERIFIED_REWARDS_ENABLED, "true");
+    const saveKey = () => resolveSaveNamespace({
+      channel: env.EXPO_PUBLIC_DISTRIBUTION_CHANNEL, controlled: env.EXPO_PUBLIC_CONTROLLED_ACCEPTANCE,
+      testMode: env.EXPO_PUBLIC_TEST_MODE, appleSandboxRelease: apple.isAppleSandboxRelease(),
+    }).key;
+    apple.selectAppleReleaseEnvironment({ environment: "Production" });
+    assert.equal(saveKey(), "@masterland/save/v3");
+    apple.selectAppleReleaseEnvironment({ environment: "Sandbox" });
+    assert.equal(saveKey(), "@masterland/save/controlled-testflight/v2");
+  `], { env: {
+    ...process.env, EXPO_PUBLIC_TEST_MODE: "true", EXPO_PUBLIC_CITY_TOUR_QA: "true",
+    EXPO_PUBLIC_LOCAL_RANKING_BACKEND: "true", EXPO_PUBLIC_ENERGY_BOOST_QA: "true",
+    EXPO_PUBLIC_APP_STORE_PURCHASES_ENABLED: "false",
+  } });
+});
+
 test("production release rejects test currency and StoreKit credits", () => {
   execFileSync(
     process.execPath,

@@ -1,0 +1,65 @@
+{
+  "source": "iOS QA build before cleanup compared with the current Expo iOS production export",
+  "previousFiles": 701,
+  "previousBytes": 188704052,
+  "files": 502,
+  "bytes": 96025891,
+  "unchangedBytes": 91737963,
+  "identicalFiles": 493,
+  "avatars": [
+    {
+      "path": "assets/art/ranking/avatar-1.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 479986
+    },
+    {
+      "path": "assets/art/ranking/avatar-2.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 443766
+    },
+    {
+      "path": "assets/art/ranking/avatar-3.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 465838
+    },
+    {
+      "path": "assets/art/ranking/avatar-4.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 485578
+    },
+    {
+      "path": "assets/art/ranking/avatar-5.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 483063
+    },
+    {
+      "path": "assets/art/ranking/avatar-6.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 482171
+    },
+    {
+      "path": "assets/art/ranking/avatar-7.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 467657
+    },
+    {
+      "path": "assets/art/ranking/avatar-8.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 496628
+    },
+    {
+      "path": "assets/art/ranking/avatar-9.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 483241
+    }
+  ]
+}

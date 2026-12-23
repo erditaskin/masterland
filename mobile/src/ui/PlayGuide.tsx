@@ -3,14 +3,13 @@ import { accountText as tx } from "../i18n/locale";
 import { cityProducers, name, productionMastery, type Save } from "../game/engine";
 import { Item, Sprite } from "./Art";
 import { Label } from "./Controls";
-import { useCityTheme } from "./CityThemeProvider";
+import { pageSurface } from "./pageTheme";
 
 const citySuffix: Record<string, string> = {
   city1: "nin", city2: "ın", city3: "un", city4: "ın", city5: "nun", city6: "ın", city17: "ın", city7: "nın", city8: "nın", city9: "un",
 };
 
 export function HowToPlay({ save }: { save: Save }) {
-  const theme = useCityTheme();
   const lessons = [
     { title: tx("Üret", "Produce"), copy: tx("Bir üreticiye dokun. Her üretim enerji harcar.", "Tap a producer. Each item costs energy."), icon: <Item id={cityProducers(save)[0]!.products[0]!.id} size={27} /> },
     { title: tx("Birleştir", "Merge"), copy: tx("Bir ürünü eşinin üzerine sürükle. İlk keşif 1 elmas verir.", "Drag an item onto its match. Every first discovery earns 1 gem."), icon: <Sprite kind="icons" index={7} size={24} /> },
@@ -20,7 +19,7 @@ export function HowToPlay({ save }: { save: Save }) {
   return (
     <View testID="howToPlay" style={{ padding: 9, gap: 10 }}>
       {lessons.map(({ title, copy, icon }) => (
-        <View key={title} style={{ padding: 9, gap: 9, flexDirection: "row", alignItems: "center", backgroundColor: theme.paper, borderColor: theme.edge, borderWidth: 1, borderRadius: 12 }}>
+        <View key={title} style={{ padding: 9, gap: 9, flexDirection: "row", alignItems: "center", ...pageSurface.card, borderRadius: 12 }}>
           <View style={{ width: 36, height: 36, justifyContent: "center", alignItems: "center" }}>{icon}</View>
           <View style={{ flex: 1, gap: 2 }}>
             <Label title size={16}>{title}</Label>
@@ -32,7 +31,7 @@ export function HowToPlay({ save }: { save: Save }) {
       {productionMastery(save).map(({ power, required, missing, unlocked }, index) => {
         const cityName = name(save.cityID);
         return (
-          <View key={power} style={{ flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: theme.edge, borderRadius: 10, padding: 9 }}>
+          <View key={power} style={{ flexDirection: "row", alignItems: "center", gap: 8, ...pageSurface.card, borderRadius: 10, padding: 9 }}>
             <Label title size={17} tone={unlocked ? "success" : "default"} style={{ width: 30 }}>{power}×</Label>
             <View style={{ flex: 1, gap: 3 }}>
               <Label title size={13}>{tx(
