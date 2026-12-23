@@ -868,3 +868,7 @@ Dokuz avatarın çizimleri yenilendi. Yerel ve uzak profil kimlikleri aynı kald
 ### 23 Aralık 2026 — iPhone 13 Pro üzerinde şehir turu güncellemesi
 
 Yerel şehir turu uygulaması kaldırılmadan 1.0.12 (62) sürümünden 1.0.12 (63) sürümüne güncellendi. Yeni Hermes paketi ve 502 dosya aynı geliştirme kimliğiyle imzalandı. Dokuz avatarın paket içindeki dosyaları kaynaklarıyla eşleşti. Xcode kurulu sürümü ve yeni paketten çalışan işlemi doğruladı. Test kaydı sıfırlanmadı. Apple incelemesine gönderim yapılmadı.
+
+### 23 Aralık 2026 — Üretim arşivi ve App Store Connect yüklemesi
+
+Erdi'nin telefon kontrolünden sonra 1.0.13 (64) üretim arşivi oluşturuldu. Mağaza ortamı betiği test modlarını kapatıyor ve Apple ödeme yönlendirmesini etkinleştiriyor. Üretim kayıt anahtarı ve Sandbox ayrımı test edildi. Mobil kaynaklar ve görseller `7eea435` ile uzak `main` dalına aktarıldı. [İmzalı arşiv ve test raporu](verification/2026-12-23-release-1.0.13/README.md) Xcode'un kabul edilen yüklemesini ve üç bağımlılığın sembol uyarılarını içeriyor.

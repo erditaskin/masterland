@@ -349,3 +349,5 @@ Mavikoy 10/10 sonunda tüm altını harcayan bir oyuncunun 1× üretimle sadece 
 ### 23 Aralık 2026 — Yeni iOS adayı
 
 [Yayın öncesi raporda](verification/release-audit-20261223/README.md) sürüm numaraları, arşivdeki ödeme ayarı ve henüz Git tarafından izlenmeyen çalışma dosyaları listelendi. Son paketle fiziksel cihazda sayfa açılışları, pil ve termal durum tekrar ölçülmeli. Simülatörde Şehirler, Hesap ve Panayır açılışlarında 33 ms üstü kareler görülüyor.
+
+1.0.13 (64) arşivinde sürüm, ödeme yapılandırması ve Git kapsamı [doğrulandı](verification/2026-12-23-release-1.0.13/README.md). Fiziksel cihazdaki kullanıcı kabulü 63 numaralı denemeye aittir. Apple dağıtım paketi için yeni bir güç veya kare süresi ölçümü yapılmadı.

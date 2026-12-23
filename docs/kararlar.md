@@ -1235,3 +1235,5 @@ Erdi, güncel sürümü önce kendi telefonunda kontrol etmek istedi. Apple ince
 ### 23 Aralık 2026 — Telefon kontrolü ve Apple incelemesi
 
 Erdi, iPhone'daki 63 numaralı denemeyi onayladı. Test modu kapatılarak yeni sürümün Apple incelemesine gönderilmesini, tüm mobil değişikliklerin ve gerekli dosyaların `main` dalına aktarılmasını istedi. Şehir turu ve test biletleri yalnızca ayrı deneme uygulamasında kalır.
+
+Erdi, 1.0.13 için Apple onayının ardından otomatik yayının korunmasını istedi. Güncelleme yedi güne bölünmeden tüm kullanıcılara sunulacak.
